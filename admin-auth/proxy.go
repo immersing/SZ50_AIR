@@ -1363,8 +1363,9 @@ func (m *proxyManager) applyLocked() error {
 		// Stop transparent proxy iptables first
 		_ = exec.Command(m.iptables, "stop").Run()
 		go trafficStats.refresh()
-		// Stop xray
+		// Stop proxy core
 		_ = exec.Command("/sbin/start-stop-daemon", "-K", "-p", m.xrayPID, "-x", m.xrayBin).Run()
+		_ = exec.Command("/sbin/start-stop-daemon", "-K", "-p", m.xrayPID, "-x", "/home/root/admin-auth/sing-box").Run()
 		return nil
 	}
 
@@ -1373,6 +1374,7 @@ func (m *proxyManager) applyLocked() error {
 		_ = exec.Command(m.iptables, "stop").Run()
 		go trafficStats.refresh()
 		_ = exec.Command("/sbin/start-stop-daemon", "-K", "-p", m.xrayPID, "-x", m.xrayBin).Run()
+		_ = exec.Command("/sbin/start-stop-daemon", "-K", "-p", m.xrayPID, "-x", "/home/root/admin-auth/sing-box").Run()
 		return fmt.Errorf("未选择可用代理节点")
 	}
 
@@ -1437,16 +1439,23 @@ func (m *proxyManager) applyLocked() error {
 
 		// 关键防死机治理：坚决杜绝在旧实例存活时再跑重型测试！
 		// 配置在代码内已由 Go 结构完成序列化，在 209MB 物理内存设备上，
+		binPath, isSingBox := getActiveProxyBinary()
+		if isSingBox {
+			if sbCfg, sbErr := GenerateSingBoxConfig(active, m.state.RoutingMode, m.state.BypassList); sbErr == nil {
+				_ = os.WriteFile(m.configPath, sbCfg, 0644)
+			}
+		}
+
 		// 任何多余的测试进程都会引起双实例并发驻留，极易引爆 Linux 内核 OOM-killer 或硬件看门狗复位。
 		// 先杀旧实例彻底释放内存：
-		_ = exec.Command("/sbin/start-stop-daemon", "-K", "-p", m.xrayPID, "-x", m.xrayBin).Run()
+		_ = exec.Command("/sbin/start-stop-daemon", "-K", "-p", m.xrayPID, "-x", binPath).Run()
 		time.Sleep(200 * time.Millisecond)
 
-		// Start xray in background with start-stop-daemon and memory/CPU limits
-		startCmd := exec.Command("/sbin/start-stop-daemon", "-S", "-b", "-m", "-p", m.xrayPID, "-x", m.xrayBin, "--", "run", "-c", m.configPath)
+		// Start proxy core in background with start-stop-daemon and memory/CPU limits
+		startCmd := exec.Command("/sbin/start-stop-daemon", "-S", "-b", "-m", "-p", m.xrayPID, "-x", binPath, "--", "run", "-c", m.configPath)
 		startCmd.Env = append(os.Environ(),
-			"GOGC=20",          // 激进垃圾回收，杜绝常驻内存堆积
-			"GOMEMLIMIT=48MiB", // 放宽至 48MiB，避免冷启动与规则加载阶段因 32MB 频繁垃圾回收颠簸导致超时
+			"GOGC=10",          // 极致垃圾回收，杜绝常驻内存堆积
+			"GOMEMLIMIT=25MiB", // 严控在 25MiB，为基带与网络协议栈留足物理内存
 			"GOMAXPROCS=1",     // 单核并发，杜绝双核 CPU 瞬时拉满引发看门狗或低压复位
 		)
 		if err := startCmd.Run(); err != nil {

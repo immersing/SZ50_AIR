@@ -174,6 +174,9 @@ func authHandler(c credentials, upstream, api string) http.Handler {
   if r.URL.Path=="/air-api/speedtest" {internetSpeed.ServeHTTP(w,r);return}
   if r.URL.Path=="/air-api/wifi-security" {wifiSecurity.ServeHTTP(w,r);return}
   if strings.HasPrefix(r.URL.Path,"/air-api/wifi/") {wifiRadar.ServeHTTP(w,r);return}
+  if strings.HasPrefix(r.URL.Path,"/air-api/cell/") || r.URL.Path=="/air-api/cell-radar" {cellRadar.ServeHTTP(w,r);return}
+  if r.URL.Path=="/cgi-bin/traffic.cgi" {trafficGateway.HandleCGI(w,r);return}
+  if r.URL.Path=="/air-api/traffic/stream" {trafficGateway.ServeStream(w,r);return}
   if r.URL.Path=="/air-api/monitor" {deviceMonitor.ServeHTTP(w,r);return}
   if r.URL.Path=="/air-api/traffic" || strings.HasPrefix(r.URL.Path,"/air-api/traffic/") {
    if r.URL.Path=="/air-api/traffic/daily" {proxyService.ServeDailyVnstat(w,r);return}
@@ -195,6 +198,7 @@ func main() {
  wifiRadar.startSoftapWatchdog()
  deviceMonitor.start()
  trafficStats.start()
+ trafficGateway.start()
  proxyService.start()
  chargeManager.start()
  systemManager.start()

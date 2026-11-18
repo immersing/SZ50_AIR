@@ -452,6 +452,62 @@
                 justify-content: space-between;
             }
         }
+
+        /* USB 虚拟网卡模式按钮组样式 */
+        .usb-mode-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 14px;
+        }
+        @media (max-width: 600px) {
+            .usb-mode-group {
+                grid-template-columns: 1fr;
+            }
+        }
+        .usb-mode-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+        .usb-mode-btn:hover {
+            border-color: #3b82f6;
+            background: #f8fafc;
+        }
+        .usb-mode-btn.active {
+            background: #2563eb !important;
+            border-color: #1d4ed8 !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+        .usb-mode-btn.active .usb-mode-name {
+            color: #ffffff !important;
+        }
+        .usb-mode-btn.active .usb-mode-desc {
+            color: rgba(255, 255, 255, 0.85) !important;
+        }
+        .usb-mode-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .usb-mode-desc {
+            font-size: 11px;
+            color: #64748b;
+            line-height: 1.3;
+        }
     </style>
 <link rel="stylesheet" href="/air-inner.css?v=2.18"><script>if(window.self!==window.top)document.documentElement.classList.add("air-embedded");</script></head>
 <body class="air-inner" data-page="system">
@@ -477,6 +533,39 @@
         </div>
         <div class="card-note">
             <p><strong>说明：</strong>开启后由硬件旁路直接卸载转发数据包，提升极限吞吐并降低 CPU 负载；<strong>若需要精准的设备流量统计与限速功能，请保持关闭</strong>（修改后立即生效）。</p>
+        </div>
+    </div>
+
+    <!-- USB 虚拟网卡模式设置卡片 -->
+    <div class="setting-card">
+        <div class="card-header">
+            <div class="card-title-group">
+                <span class="card-icon">🔌</span>
+                <div>
+                    <h2 class="card-title">USB 虚拟网卡模式</h2>
+                    <p class="card-desc">配置随身 WiFi 连接电脑时的虚拟以太网驱动协议</p>
+                </div>
+            </div>
+            <div class="card-control">
+                <span class="status-badge" id="usb-mode-status-badge">读取中…</span>
+            </div>
+        </div>
+        <div class="usb-mode-group">
+            <button type="button" class="usb-mode-btn active" id="usb-btn-rndis" onclick="switchUsbMode('rndis')">
+                <div class="usb-mode-name">💻 RNDIS 模式</div>
+                <div class="usb-mode-desc">Windows PC 默认高速驱动，开箱即用免装驱动</div>
+            </button>
+            <button type="button" class="usb-mode-btn" id="usb-btn-ncm" onclick="switchUsbMode('ncm')">
+                <div class="usb-mode-name">🚀 NCM 模式</div>
+                <div class="usb-mode-desc">现代网络控制模型，macOS / Linux / Win11 高性能</div>
+            </button>
+            <button type="button" class="usb-mode-btn" id="usb-btn-ecm" onclick="switchUsbMode('ecm')">
+                <div class="usb-mode-name">🌐 ECM 模式</div>
+                <div class="usb-mode-desc">标准以太网模型，跨平台通用免驱兼容协议</div>
+            </button>
+        </div>
+        <div class="card-note" style="margin-top:14px;">
+            <p><strong>说明：</strong>切换模式后，系统后台会自动重新枚举 USB 设备并自愈接入网桥（耗时约 2 秒），以太网将自动刷新重新获得 IP，保持全网畅通。</p>
         </div>
     </div>
 
@@ -744,9 +833,63 @@
             }
         }
 
+        async function fetchUsbMode() {
+            try {
+                const resp = await fetch('/air-api/system/usb-mode', { cache: 'no-store' });
+                if (!resp.ok) return;
+                const d = await resp.json();
+                if (d && d.ok && d.mode) {
+                    applyUsbModeUI(d.mode);
+                }
+            } catch (e) {}
+        }
+
+        function applyUsbModeUI(curMode) {
+            const badge = document.getElementById('usb-mode-status-badge');
+            const modes = ['rndis', 'ncm', 'ecm'];
+            modes.forEach(m => {
+                const btn = document.getElementById('usb-btn-' + m);
+                if (btn) {
+                    if (m === curMode) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                }
+            });
+            if (badge) {
+                badge.className = 'status-badge active';
+                badge.textContent = curMode.toUpperCase() + ' 运行中';
+            }
+        }
+
+        async function switchUsbMode(targetMode) {
+            if (!confirm(`确定切换 USB 虚拟网卡为 ${targetMode.toUpperCase()} 模式吗？\n切换过程中 USB 网卡会重新枚举并自动接入网桥自愈。`)) {
+                return;
+            }
+            showToast('正在切换并自愈网桥...', 'success');
+            try {
+                const resp = await fetch('/air-api/system/usb-mode', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mode: targetMode })
+                });
+                const d = await resp.json();
+                if (resp.ok && d && d.ok) {
+                    applyUsbModeUI(targetMode);
+                    showToast(`USB 网卡已切换至 ${targetMode.toUpperCase()} 模式！`, 'success');
+                } else {
+                    showToast('切换失败: ' + ((d && d.error) || '未知错误'), 'error');
+                }
+            } catch (e) {
+                showToast('请求异常: ' + e.message, 'error');
+            }
+        }
+
         // 初始化页面
         document.addEventListener('DOMContentLoaded', function() {
             fetchSFPStatus();
+            fetchUsbMode();
             document.getElementById('pwd-save').addEventListener('click', saveCredentials);
             document.getElementById('logout-btn').addEventListener('click', showLogoutConfirm);
 

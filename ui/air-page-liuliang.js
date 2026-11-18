@@ -42,9 +42,100 @@
         function showRefreshSuccess() {
         }
         
-        // 从后端加载统计数据
-        function loadStats() {
+        // 渲染统计数据
+        function renderStatsData(data) {
+            currentData = { ...currentData, ...data };
             
+            // 更新流量数据原始节点
+            const todayEl = document.getElementById('today-result');
+            const monthEl = document.getElementById('month-result');
+            if (todayEl) todayEl.textContent = data.today_result || '无数据';
+            if (monthEl) monthEl.textContent = data.month_result || '无数据';
+
+            const todayBadge = document.getElementById('today-total-badge');
+            const monthBadge = document.getElementById('month-total-badge');
+            if (todayBadge && (todayBadge.textContent === '--' || todayBadge.textContent === '') && data.today_result) {
+                const m = data.today_result.match(/总计\s*([0-9.]+\s*[A-Za-z]+)/);
+                todayBadge.textContent = m ? m[1] : data.today_result;
+            }
+            if (monthBadge && (monthBadge.textContent === '--' || monthBadge.textContent === '') && data.month_result) {
+                const m = data.month_result.match(/总计\s*([0-9.]+\s*[A-Za-z]+)/);
+                monthBadge.textContent = m ? m[1] : data.month_result;
+            }
+            
+            // 更新限制状态与滑块
+            const limitStatusEl = document.getElementById('limit-status');
+            const switchLimitEl = document.getElementById('switch-limit');
+            if (data.limit_enabled === "1") {
+                if (limitStatusEl) { limitStatusEl.textContent = "已启用"; limitStatusEl.className = "status enabled"; }
+                if (switchLimitEl) switchLimitEl.checked = true;
+            } else {
+                if (limitStatusEl) { limitStatusEl.textContent = "已禁用"; limitStatusEl.className = "status disabled"; }
+                if (switchLimitEl) switchLimitEl.checked = false;
+            }
+            
+            // 更新飞行模式状态与滑块
+            const flightStatusEl = document.getElementById('flight-status');
+            const switchFlightEl = document.getElementById('switch-flight');
+            const isFlight = (data.flight_status || "").includes("已启用");
+            if (flightStatusEl) {
+                flightStatusEl.textContent = isFlight ? "已启用" : "已禁用";
+                flightStatusEl.className = isFlight ? "status enabled" : "status disabled";
+            }
+            if (switchFlightEl) switchFlightEl.checked = isFlight;
+            
+            // 更新统计服务状态与滑块
+            const vnstatdStatusEl = document.getElementById('vnstatd-status');
+            const switchVnstatdEl = document.getElementById('switch-vnstatd');
+            const isVnstatdRunning = (data.vnstatd_status === "运行中");
+            if (isVnstatdRunning) {
+                if (vnstatdStatusEl) { vnstatdStatusEl.textContent = "运行中"; vnstatdStatusEl.className = "status enabled"; }
+                if (switchVnstatdEl) switchVnstatdEl.checked = true;
+            } else {
+                if (vnstatdStatusEl) { vnstatdStatusEl.textContent = "未运行"; vnstatdStatusEl.className = "status disabled"; }
+                if (switchVnstatdEl) switchVnstatdEl.checked = false;
+            }
+            
+            // 更新限制值输入框
+            if (data.current_limit) {
+                const limitValEl = document.getElementById('limit-value');
+                if (limitValEl && document.activeElement !== limitValEl) {
+                    limitValEl.value = data.current_limit;
+                }
+            }
+            
+            // 显示比较结果
+            const compareAlert = document.getElementById('compare-alert');
+            if (compareAlert) {
+                if (data.compare_result) {
+                    compareAlert.textContent = data.compare_result;
+                    compareAlert.style.display = 'block';
+                } else {
+                    compareAlert.style.display = 'none';
+                }
+            }
+        }
+
+        // 初始化 WebSocket / SSE 流式推送
+        function initTrafficStream() {
+            if (typeof EventSource !== 'undefined') {
+                try {
+                    const es = new EventSource('/air-api/traffic/stream');
+                    es.onmessage = function (e) {
+                        try {
+                            const data = JSON.parse(e.data);
+                            if (data && data.today_result) {
+                                renderStatsData(data);
+                            }
+                        } catch (err) {}
+                    };
+                    es.onerror = function () {};
+                } catch (e) {}
+            }
+        }
+
+        // 从后端加载统计数据 (兼容与初始触发)
+        function loadStats() {
             fetch('/cgi-bin/traffic.cgi?action=get_stats')
                 .then(response => {
                     if (!response.ok) {
@@ -53,81 +144,10 @@
                     return response.json();
                 })
                 .then(data => {
-                    currentData = { ...currentData, ...data };
-                    
-                    // 更新流量数据原始节点
-                    const todayEl = document.getElementById('today-result');
-                    const monthEl = document.getElementById('month-result');
-                    if (todayEl) todayEl.textContent = data.today_result || '无数据';
-                    if (monthEl) monthEl.textContent = data.month_result || '无数据';
-
-                    const todayBadge = document.getElementById('today-total-badge');
-                    const monthBadge = document.getElementById('month-total-badge');
-                    if (todayBadge && todayBadge.textContent === '--' && data.today_result) {
-                        const m = data.today_result.match(/总计\s*([0-9.]+\s*[A-Za-z]+)/);
-                        todayBadge.textContent = m ? m[1] : data.today_result;
-                    }
-                    if (monthBadge && monthBadge.textContent === '--' && data.month_result) {
-                        const m = data.month_result.match(/总计\s*([0-9.]+\s*[A-Za-z]+)/);
-                        monthBadge.textContent = m ? m[1] : data.month_result;
-                    }
-                    
-                    // 更新限制状态与滑块
-                    const limitStatusEl = document.getElementById('limit-status');
-                    const switchLimitEl = document.getElementById('switch-limit');
-                    if (data.limit_enabled === "1") {
-                        limitStatusEl.textContent = "已启用";
-                        limitStatusEl.className = "status enabled";
-                        switchLimitEl.checked = true;
-                    } else {
-                        limitStatusEl.textContent = "已禁用";
-                        limitStatusEl.className = "status disabled";
-                        switchLimitEl.checked = false;
-                    }
-                    
-                    // 更新飞行模式状态与滑块
-                    const flightStatusEl = document.getElementById('flight-status');
-                    const switchFlightEl = document.getElementById('switch-flight');
-                    const isFlight = (data.flight_status || "").includes("已启用");
-                    flightStatusEl.textContent = isFlight ? "已启用" : "已禁用";
-                    flightStatusEl.className = isFlight ? "status enabled" : "status disabled";
-                    switchFlightEl.checked = isFlight;
-                    
-                    // 更新统计服务状态与滑块
-                    const vnstatdStatusEl = document.getElementById('vnstatd-status');
-                    const switchVnstatdEl = document.getElementById('switch-vnstatd');
-                    const isVnstatdRunning = (data.vnstatd_status === "运行中");
-                    if (isVnstatdRunning) {
-                        vnstatdStatusEl.textContent = "运行中";
-                        vnstatdStatusEl.className = "status enabled";
-                        switchVnstatdEl.checked = true;
-                    } else {
-                        vnstatdStatusEl.textContent = "未运行";
-                        vnstatdStatusEl.className = "status disabled";
-                        switchVnstatdEl.checked = false;
-                    }
-                    
-                    // 更新限制值输入框
-                    if (data.current_limit) {
-                        document.getElementById('limit-value').value = data.current_limit;
-                    }
-                    
-                    // 显示比较结果
-                    const compareAlert = document.getElementById('compare-alert');
-                    if (data.compare_result) {
-                        compareAlert.textContent = data.compare_result;
-                        compareAlert.style.display = 'block';
-                    } else {
-                        compareAlert.style.display = 'none';
-                    }
+                    renderStatsData(data);
                 })
                 .catch(error => {
                     console.error('加载数据失败:', error);
-                    const todayEl = document.getElementById('today-result');
-                    const monthEl = document.getElementById('month-result');
-                    if (todayEl) todayEl.textContent = '加载失败';
-                    if (monthEl) monthEl.textContent = '加载失败';
-                    showToast('刷新失败: ' + error.message, 'error');
                 });
         }
 
@@ -951,4 +971,5 @@
         }
   document.addEventListener = _ael; _wrap = false;
     window.airLiuReload = function() { loadStats(); loadDailyChart(); };
+    initTrafficStream();
 })();

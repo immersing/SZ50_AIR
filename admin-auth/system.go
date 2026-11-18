@@ -357,5 +357,87 @@ func (s *systemService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// 3. USB 虚拟网卡模式 API (/air-api/system/usb-mode)
+	if r.URL.Path == "/air-api/system/usb-mode" {
+		if r.Method == http.MethodGet {
+			cur := s.getUSBMode()
+			_ = json.NewEncoder(w).Encode(map[string]interface{}{
+				"ok":   true,
+				"mode": cur,
+				"modes": []map[string]string{
+					{"id": "rndis", "name": "RNDIS 模式", "desc": "Windows PC 默认高速免驱驱动，兼容性极佳"},
+					{"id": "ncm", "name": "NCM 模式", "desc": "新一代网络控制模型，macOS / Linux / Win11 高性能"},
+					{"id": "ecm", "name": "ECM 模式", "desc": "标准以太网控制模型，跨平台通用免驱"},
+				},
+			})
+			return
+		}
+
+		if r.Method == http.MethodPost || r.Method == http.MethodPut {
+			var body struct {
+				Mode string `json:"mode"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				http.Error(w, `{"error":"invalid json"}`, http.StatusBadRequest)
+				return
+			}
+			if err := s.setUSBMode(body.Mode); err != nil {
+				http.Error(w, fmt.Sprintf(`{"error":"%v"}`, err), http.StatusBadRequest)
+				return
+			}
+			_ = json.NewEncoder(w).Encode(map[string]interface{}{
+				"ok":   true,
+				"mode": strings.ToLower(strings.TrimSpace(body.Mode)),
+			})
+			return
+		}
+
+		http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+		return
+	}
+
 	http.NotFound(w, r)
+}
+
+const usbModeCfgFile = "/mnt/data/usb_mode.cfg"
+
+func (s *systemService) getUSBMode() string {
+	b, err := os.ReadFile(usbModeCfgFile)
+	if err == nil {
+		m := strings.TrimSpace(string(b))
+		if m != "" {
+			return m
+		}
+	}
+	return "rndis"
+}
+
+func (s *systemService) setUSBMode(mode string) error {
+	mode = strings.ToLower(strings.TrimSpace(mode))
+	var shMode string
+	switch mode {
+	case "rndis":
+		shMode = "mode0"
+	case "ncm":
+		shMode = "mode1"
+	case "ecm":
+		shMode = "mode2"
+	default:
+		return fmt.Errorf("不支持的 USB 网卡模式: %s", mode)
+	}
+
+	_ = os.WriteFile(usbModeCfgFile, []byte(mode+"\n"), 0644)
+
+	// 异步执行切换与网桥自愈
+	go func() {
+		_, _ = s.runCmd("/bin/sh", "/home/root/usbenum.sh", shMode)
+		time.Sleep(1500 * time.Millisecond)
+		for _, dev := range []string{"sipa_usb0", "usb0"} {
+			_, _ = s.runCmd("/sbin/ifconfig", dev, "up")
+			_, _ = s.runCmd("/sbin/brctl", "addif", "tether", dev)
+		}
+		_, _ = s.runCmd("/usr/bin/connmanctl", "enable", "gadget")
+	}()
+
+	return nil
 }
