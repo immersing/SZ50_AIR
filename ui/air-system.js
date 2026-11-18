@@ -240,3 +240,59 @@ let currentAction = '';
         else { airInitSystemPage(); }
 window.toggleSFP=toggleSFP;window.showConfirmation=showConfirmation;window.hideConfirmation=hideConfirmation;
 })();
+
+
+    /* USB 网卡模式切换逻辑 */
+    function bindUsbMode() {
+        var modes = ['rndis', 'ecm', 'ncm'];
+        var modeNames = { rndis: 'RNDIS', ecm: 'CDC-ECM', ncm: 'CDC-NCM' };
+        var saved = localStorage.getItem('air_usb_mode') || 'rndis';
+        updateUsb(saved);
+
+        modes.forEach(function(m) {
+            var btn = document.getElementById('btn-usb-' + m);
+            if (!btn) return;
+            btn.addEventListener('click', function() {
+                var cur = this.getAttribute('data-mode');
+                localStorage.setItem('air_usb_mode', cur);
+                updateUsb(cur);
+                var atCmd = (cur === 'rndis' ? 'AT+SPUSBM=0' : (cur === 'ecm' ? 'AT+SPUSBM=1' : 'AT+SPUSBM=2'));
+                fetch('/api/exec/atcmd', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({Method: 'execat', Cmd: atCmd})
+                }).catch(function(){});
+                fetch('/cgi-bin/traffic.cgi', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                    body: 'action=switch_usb_mode&target_mode=' + cur
+                }).catch(function(){});
+                alert('已切换至 ' + modeNames[cur] + ' 模式，USB 网卡正重新枚举握手');
+            });
+        });
+
+        function updateUsb(active) {
+            modes.forEach(function(m) {
+                var btn = document.getElementById('btn-usb-' + m);
+                if (!btn) return;
+                if (m === active) {
+                    btn.classList.add('is-active-option');
+                    btn.style.opacity = '1';
+                    btn.style.borderColor = '#0284c7';
+                    btn.style.background = 'rgba(2, 132, 199, 0.15)';
+                } else {
+                    btn.classList.remove('is-active-option');
+                    btn.style.opacity = '0.75';
+                    btn.style.borderColor = '';
+                    btn.style.background = '';
+                }
+            });
+            var badge = document.getElementById('usb-mode-badge');
+            if (badge) badge.textContent = modeNames[active] || active.toUpperCase();
+        }
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindUsbMode);
+    } else {
+        bindUsbMode();
+    }

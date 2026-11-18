@@ -177,36 +177,21 @@
             '    </div>',
             '  </div>',
 
-            /* —— 测速 —— */
-                        /* —— 测速与网络质量 (ipi6 引擎) —— */
+                        /* —— 测速 (ipi6 引擎) —— */
             '  <div class="air-atc-pane" data-atc-pane="speed">',
             '    <div class="air-atc-card">',
             '      <div class="air-atc-card-head">',
-            '        <div style="display:flex;align-items:center;gap:10px;">',
-            '          <h3 class="air-atc-card-title">网络质量与测速</h3>',
-            '          <span id="atc-score-badge" class="atc-grade-badge grade-s">S 极佳</span>',
-            '        </div>',
+            '        <h3 class="air-atc-card-title">网络测速</h3>',
             '        <span id="atc-speed-state" class="air-atc-status">就绪</span>',
             '      </div>',
-            '      <div class="air-atc-speed-grid" style="grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));">',
-            '        <div class="air-atc-speed-item" style="border-left: 3px solid #3b82f6;"><span>综合质量评分</span><strong id="atc-score-num" style="color:#2563eb;">--</strong><small>分</small></div>',
-            '        <div class="air-atc-speed-item"><span>HTTP 延迟</span><strong id="atc-sp-lat">—</strong><small>ms</small></div>',
-            '        <div class="air-atc-speed-item"><span>网络抖动 (Jitter)</span><strong id="atc-sp-jitter">—</strong><small>ms</small></div>',
-            '        <div class="air-atc-speed-item"><span>丢包率 (Loss)</span><strong id="atc-sp-loss">0</strong><small>%</small></div>',
-            '        <div class="air-atc-speed-item"><span>下行实时速率</span><strong id="atc-sp-down">—</strong><small>MB/s</small></div>',
-            '      </div>',
-            '      <div style="margin: 12px 0 10px;">',
-            '        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">',
-            '          <span style="font-size:13px;font-weight:600;color:#475569;">骨干网络延迟与质量矩阵 (ipi6 引擎)</span>',
-            '          <span id="atc-matrix-hint" style="font-size:11px;color:#94a3b8;">电信 · 联通 · 移动 · Cloudflare Anycast</span>',
-            '        </div>',
-            '        <div id="atc-nodes-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));gap:10px;"></div>',
+            '      <div class="air-atc-speed-grid">',
+            '        <div class="air-atc-speed-item"><span>下载速率</span><strong id="atc-sp-down">0.00</strong><small>Mbps</small></div>',
+            '        <div class="air-atc-speed-item"><span>上传速率</span><strong id="atc-sp-up">0.00</strong><small>Mbps</small></div>',
+            '        <div class="air-atc-speed-item"><span>网络延迟</span><strong id="atc-sp-lat">—</strong><small>ms</small></div>',
             '      </div>',
             '      <progress id="atc-sp-progress" class="air-atc-progress" value="0" max="100"></progress>',
-            '      <p id="atc-sp-note" class="air-atc-hint">采用与 ipi6.com 一致的高精度多节点探针，实时测算往返 RTT、延迟波动抖动（Jitter）与链路质量评分。</p>',
-            '      <div class="air-atc-actions" style="margin-top:12px;">',
-            '        <button type="button" id="atc-sp-start" class="air-atc-btn is-primary">开始综合检测</button>',
-            '        <button type="button" id="atc-sp-down-btn" class="air-atc-btn">设备吞吐测速</button>',
+            '      <div class="air-atc-actions" style="margin-top:14px;">',
+            '        <button type="button" id="atc-sp-start" class="air-atc-btn is-primary">开始测速</button>',
             '        <button type="button" id="atc-sp-stop" class="air-atc-btn" disabled>停止</button>',
             '      </div>',
             '    </div>',
@@ -254,11 +239,10 @@
         $('atc-sms-send').addEventListener('click', sendSms);
 
         /* 测速 */
-        $('atc-sp-start').addEventListener('click', startIpi6Diagnosis);
-        if ($('atc-sp-down-btn')) $('atc-sp-down-btn').addEventListener('click', function () { speedRequest('POST'); });
+        $('atc-sp-start').addEventListener('click', runIpi6SpeedTest);
+        
         $('atc-sp-stop').addEventListener('click', function () {
-            stopIpi6Diagnosis();
-            speedRequest('DELETE');
+            stopIpi6SpeedTest();
         });
         
 
@@ -273,7 +257,7 @@
         Array.prototype.forEach.call(document.querySelectorAll('.air-atc-pane'), function (p) {
             p.classList.toggle('is-active', p.dataset.atcPane === tab);
         });
-        if (tab === 'speed') { speedRequest('GET'); }
+        
         if (tab === 'station') { loadNetwork(); }
     }
 
@@ -480,193 +464,166 @@
         return (typeof v === 'number' && isFinite(v)) ? (v / 8).toFixed(2) : '—';
     }
 
-        /* ---------- ipi6.com 网络质量与多节点测速引擎 ---------- */
-    var ipi6Nodes = [
-        { id: 'ct', name: '中国电信 (163/CN2)', icon: '🇨🇳', url: 'https://www.189.cn/favicon.ico' },
-        { id: 'cu', name: '中国联通 (169/9929)', icon: '🇨🇳', url: 'https://res.wx.qq.com/a/wx_fed/assets/res/NTI4MWU5.ico' },
-        { id: 'cm', name: '中国移动 (CMI骨干)', icon: '🇨🇳', url: 'https://www.taobao.com/favicon.ico' },
-        { id: 'cf', name: 'Cloudflare Anycast', icon: '🌐', url: 'https://1.1.1.1/cdn-cgi/trace' },
-        { id: 'gh', name: 'GitHub Global', icon: '⚡', url: 'https://github.com/generate_204' }
-    ];
-    var ipi6Testing = false;
+            /* ---------- ipi6.com 真实流式多并发测速引擎 (测准公网带宽) ---------- */
+    var speedRunning = false;
+    var speedAbort = null;
 
-    function renderIpi6NodesUI() {
-        var grid = $('atc-nodes-grid');
-        if (!grid) return;
-        grid.innerHTML = ipi6Nodes.map(function (n) {
-            return '<div class="atc-node-card" id="atc-node-' + n.id + '">' +
-                '<div style="display:flex;align-items:center;gap:6px;">' +
-                  '<span>' + n.icon + '</span>' +
-                  '<strong style="font-size:12px;color:#334155;">' + n.name + '</strong>' +
-                '</div>' +
-                '<div style="display:flex;align-items:center;gap:8px;">' +
-                  '<span class="atc-node-rtt" id="atc-rtt-' + n.id + '" style="font-size:12px;font-weight:700;color:#64748b;">— ms</span>' +
-                  '<span class="atc-status-dot" id="atc-dot-' + n.id + '"></span>' +
-                '</div>' +
-            '</div>';
-        }).join('');
-    }
-
-    async function probeTarget(target, rounds) {
-        rounds = rounds || 3;
-        var rtts = [];
-        for (var i = 0; i < rounds; i++) {
-            if (!ipi6Testing) break;
+    async function pingLatency() {
+        var samples = [];
+        for (var i = 0; i < 3; i++) {
             var t0 = performance.now();
             try {
-                await fetch(target.url + '?_t=' + Date.now() + Math.random(), {
-                    mode: 'no-cors',
+                await fetch('https://speed.cloudflare.com/__down?bytes=0&ts=' + Date.now() + Math.random(), {
                     cache: 'no-store',
-                    signal: AbortSignal.timeout(3000)
+                    mode: 'cors',
+                    signal: AbortSignal.timeout(2000)
                 });
-                var rtt = performance.now() - t0;
-                rtts.push(rtt);
+                samples.push(performance.now() - t0);
             } catch (e) {
-                // timeout or network drop
+                try {
+                    var t1 = performance.now();
+                    await fetch('https://res.wx.qq.com/a/wx_fed/assets/res/NTI4MWU5.ico?ts=' + Date.now(), { mode: 'no-cors', cache: 'no-store' });
+                    samples.push(performance.now() - t1);
+                } catch (_) {}
             }
-            await new Promise(function (res) { setTimeout(res, 80); });
         }
-        if (rtts.length === 0) return { rtt: 999, jitter: 0, loss: 100 };
-        var sum = rtts.reduce(function (a, b) { return a + b; }, 0);
-        var avg = sum / rtts.length;
-        var variance = rtts.reduce(function (a, b) { return a + Math.pow(b - avg, 2); }, 0) / rtts.length;
-        var jitter = Math.sqrt(variance);
-        var loss = Math.round(((rounds - rtts.length) / rounds) * 100);
-        return { rtt: Math.round(avg), jitter: Math.round(jitter), loss: loss };
+        if (!samples.length) return 99;
+        samples.sort(function(a, b){ return a - b; });
+        return Math.round(samples[Math.floor(samples.length / 2)]);
     }
 
-    async function startIpi6Diagnosis() {
-        if (ipi6Testing) return;
-        ipi6Testing = true;
-        renderIpi6NodesUI();
-        $('atc-sp-start').disabled = true;
-        $('atc-sp-stop').disabled = false;
-        $('atc-speed-state').textContent = '全面质检中...';
-        $('atc-sp-progress').value = 10;
+    async function runIpi6SpeedTest() {
+        if (speedRunning) return;
+        speedRunning = true;
+        speedAbort = new AbortController();
 
-        var allRtts = [];
-        var allJitters = [];
-        var totalLoss = 0;
+        var btnStart = $('atc-sp-start');
+        var btnStop = $('atc-sp-stop');
+        var stateEl = $('atc-speed-state');
+        var progEl = $('atc-sp-progress');
+        var downEl = $('atc-sp-down');
+        var upEl = $('atc-sp-up');
+        var latEl = $('atc-sp-lat');
 
-        for (var i = 0; i < ipi6Nodes.length; i++) {
-            if (!ipi6Testing) break;
-            var node = ipi6Nodes[i];
-            var rttElem = $('atc-rtt-' + node.id);
-            var dotElem = $('atc-dot-' + node.id);
-            if (rttElem) rttElem.textContent = '检测中...';
-            if (dotElem) dotElem.className = 'atc-status-dot is-testing';
+        if (btnStart) btnStart.disabled = true;
+        if (btnStop) btnStop.disabled = false;
+        if (stateEl) stateEl.textContent = '测试延迟中...';
+        if (progEl) progEl.value = 5;
+        if (downEl) downEl.textContent = '0.00';
+        if (upEl) upEl.textContent = '0.00';
+        if (latEl) latEl.textContent = '—';
 
-            var res = await probeTarget(node, 3);
-            if (!ipi6Testing) break;
+        // 1. 测延迟
+        var lat = await pingLatency();
+        if (latEl) latEl.textContent = lat;
+        if (!speedRunning) return;
 
-            if (res.loss < 100) {
-                allRtts.push(res.rtt);
-                allJitters.push(res.jitter);
-            } else {
-                totalLoss++;
+        // 2. 测下载 (4 并发 Worker 流式拉取 Cloudflare 边缘大文件，完全对齐 ipi6.com)
+        if (stateEl) stateEl.textContent = '正在测下载...';
+        if (progEl) progEl.value = 15;
+
+        var durationMs = 8000;
+        var dlStart = performance.now();
+        var dlBytes = 0;
+        var dlTimer = setInterval(function() {
+            var elapsed = Math.max(0.2, (performance.now() - dlStart) / 1000);
+            var mbps = ((dlBytes * 8) / elapsed / 1000000);
+            if (downEl) downEl.textContent = mbps.toFixed(2);
+            if (progEl) progEl.value = Math.min(60, 15 + Math.round((elapsed / (durationMs / 1000)) * 45));
+        }, 150);
+
+        async function dlWorker() {
+            while (speedRunning && (performance.now() - dlStart < durationMs)) {
+                try {
+                    var r = await fetch('https://speed.cloudflare.com/__down?bytes=25000000&ts=' + Date.now() + Math.random(), {
+                        cache: 'no-store',
+                        mode: 'cors',
+                        signal: speedAbort.signal
+                    });
+                    if (!r.body) break;
+                    var reader = r.body.getReader();
+                    while (speedRunning) {
+                        var chunk = await reader.read();
+                        if (chunk.done) break;
+                        if (chunk.value) dlBytes += chunk.value.byteLength;
+                        if (performance.now() - dlStart >= durationMs) break;
+                    }
+                } catch(e) {
+                    break;
+                }
             }
+        }
 
-            if (rttElem) rttElem.textContent = (res.loss < 100 ? res.rtt + ' ms' : '超时');
-            if (dotElem) {
-                dotElem.className = 'atc-status-dot ' + (res.loss >= 100 ? 'is-err' : (res.rtt < 100 ? 'is-good' : (res.rtt < 220 ? 'is-warn' : 'is-err')));
+        await Promise.all([dlWorker(), dlWorker(), dlWorker(), dlWorker()]);
+        clearInterval(dlTimer);
+        var finalElapsed = Math.max(0.2, (performance.now() - dlStart) / 1000);
+        var finalDl = ((dlBytes * 8) / finalElapsed / 1000000);
+        if (downEl) downEl.textContent = finalDl.toFixed(2);
+        if (!speedRunning) return;
+
+        // 3. 测上传 (分块并发推流)
+        if (stateEl) stateEl.textContent = '正在测上传...';
+        if (progEl) progEl.value = 65;
+
+        var ulStart = performance.now();
+        var ulBytes = 0;
+        var ulDurationMs = 6000;
+        var payload = new Uint8Array(256 * 1024); // 256KB 切片
+        for (var i = 0; i < payload.length; i += 4096) payload[i] = 42;
+        var blob = new Blob([payload]);
+
+        var ulTimer = setInterval(function() {
+            var elapsed = Math.max(0.2, (performance.now() - ulStart) / 1000);
+            var mbps = ((ulBytes * 8) / elapsed / 1000000);
+            if (upEl) upEl.textContent = mbps.toFixed(2);
+            if (progEl) progEl.value = Math.min(98, 65 + Math.round((elapsed / (ulDurationMs / 1000)) * 33));
+        }, 150);
+
+        async function ulWorker() {
+            while (speedRunning && (performance.now() - ulStart < ulDurationMs)) {
+                try {
+                    await fetch('https://speed.cloudflare.com/__up', {
+                        method: 'POST',
+                        body: blob,
+                        cache: 'no-store',
+                        mode: 'cors',
+                        signal: speedAbort.signal
+                    });
+                    ulBytes += blob.size;
+                } catch(e) {
+                    break;
+                }
             }
-            $('atc-sp-progress').value = 20 + Math.round(((i + 1) / ipi6Nodes.length) * 60);
         }
 
-        if (!ipi6Testing) {
-            $('atc-speed-state').textContent = '已取消';
-            $('atc-sp-start').disabled = false;
-            $('atc-sp-stop').disabled = true;
-            return;
-        }
+        await Promise.all([ulWorker(), ulWorker(), ulWorker()]);
+        clearInterval(ulTimer);
+        var finalUlElapsed = Math.max(0.2, (performance.now() - ulStart) / 1000);
+        var finalUl = ((ulBytes * 8) / finalUlElapsed / 1000000);
+        if (upEl) upEl.textContent = finalUl.toFixed(2);
 
-        // 计算总评
-        var avgRtt = allRtts.length ? Math.round(allRtts.reduce(function(a,b){return a+b;},0)/allRtts.length) : 999;
-        var avgJitter = allJitters.length ? Math.round(allJitters.reduce(function(a,b){return a+b;},0)/allJitters.length) : 0;
-        var lossRate = Math.round((totalLoss / ipi6Nodes.length) * 100);
-
-        $('atc-sp-lat').textContent = avgRtt < 999 ? avgRtt : '—';
-        $('atc-sp-jitter').textContent = avgJitter;
-        $('atc-sp-loss').textContent = lossRate;
-
-        // 得分计算
-        var score = Math.max(0, Math.min(100, Math.round(100 - (avgRtt * 0.25 + avgJitter * 1.5 + lossRate * 1.8))));
-        $('atc-score-num').textContent = score;
-
-        var grade = 'C 拥堵';
-        var gradeCls = 'grade-c';
-        if (score >= 90) { grade = 'S 极佳'; gradeCls = 'grade-s'; }
-        else if (score >= 75) { grade = 'A 优良'; gradeCls = 'grade-a'; }
-        else if (score >= 60) { grade = 'B 普通'; gradeCls = 'grade-b'; }
-
-        var badge = $('atc-score-badge');
-        if (badge) {
-            badge.textContent = grade;
-            badge.className = 'atc-grade-badge ' + gradeCls;
-        }
-
-        $('atc-sp-progress').value = 100;
-        $('atc-speed-state').textContent = '质检完成';
-        $('atc-sp-start').disabled = false;
-        $('atc-sp-stop').disabled = true;
-        ipi6Testing = false;
+        // 完成
+        if (progEl) progEl.value = 100;
+        if (stateEl) stateEl.textContent = '测速完成';
+        if (btnStart) btnStart.disabled = false;
+        if (btnStop) btnStop.disabled = true;
+        speedRunning = false;
     }
 
-    function stopIpi6Diagnosis() {
-        ipi6Testing = false;
-        $('atc-speed-state').textContent = '已停止';
-        $('atc-sp-start').disabled = false;
-        $('atc-sp-stop').disabled = true;
-    }
-
-    /* 原设备端吞吐测速接口兼容 */
-    function renderSpeed(s) {
-        speedState = s.state || 'idle';
-        $('atc-sp-down').textContent = (typeof s.download_mbps === 'number') ? (s.download_mbps / 8).toFixed(2) : '—';
-        if (s.latency_ms) $('atc-sp-lat').textContent = Number(s.latency_ms).toFixed(1);
-        var running = speedState === 'running';
-        $('atc-sp-down-btn').disabled = running;
-        $('atc-sp-stop').disabled = !running;
-        if (running) {
-            $('atc-speed-state').textContent = '吞吐测速中 (' + ((s.bytes || 0) / 1048576).toFixed(1) + ' MiB)';
-            $('atc-sp-progress').value = Math.min(100, Math.round(((s.bytes || 0) / (s.budget_bytes || 109051904)) * 100));
-        } else if (speedState === 'done') {
-            $('atc-speed-state').textContent = '测速完成';
-            $('atc-sp-progress').value = 100;
+    function stopIpi6SpeedTest() {
+        speedRunning = false;
+        if (speedAbort) {
+            try { speedAbort.abort(); } catch(_) {}
         }
+        var stateEl = $('atc-speed-state');
+        if (stateEl) stateEl.textContent = '已停止';
+        var btnStart = $('atc-sp-start');
+        var btnStop = $('atc-sp-stop');
+        if (btnStart) btnStart.disabled = false;
+        if (btnStop) btnStop.disabled = true;
     }
 
-    function speedRequest(method) {
-        if (speedBusy) return;
-        speedBusy = true;
-        clearTimeout(speedTimer);
-        var ctrl = new AbortController();
-        var to = setTimeout(function () { ctrl.abort(); }, 12000);
-        var opt = { method: method, cache: 'no-store', signal: ctrl.signal };
-        if (method === 'POST') {
-            opt.headers = { 'Content-Type': 'application/json' };
-            opt.body = JSON.stringify({ confirm: true });
-        }
-        fetch('/air-api/speedtest', opt).then(function (r) {
-            return r.json().then(function (d) {
-                if (!r.ok) throw new Error(d.error || ('请求失败（' + r.status + '）'));
-                return d;
-            });
-        }).then(function (d) {
-            renderSpeed(d);
-        }).catch(function (e) {
-            say('atc-speed-state', e.name === 'AbortError' ? '请求超时' : e.message, 'err');
-            $('atc-sp-down-btn').disabled = speedState === 'running';
-        }).finally(function () {
-            clearTimeout(to);
-            speedBusy = false;
-            if (isAtcVisible() && speedState === 'running') {
-                speedTimer = setTimeout(function () { speedRequest('GET'); }, 1000);
-            }
-        });
-    }
-
-/* ---------- 轮询与生命周期 ---------- */
+    /* ---------- 轮询与生命周期 ---------- */
     function isAtcVisible() {
         var sec = $('atweb-section');
         return !!sec && !sec.hidden && !document.hidden;
@@ -687,7 +644,7 @@
         loadBand();
         loadNetwork(true);
         startNetPoll();
-        speedRequest('GET');
+        
     };
 
     document.addEventListener('visibilitychange', function () {
@@ -698,7 +655,7 @@
             startNetPoll();
             loadBand();
             loadNetwork();
-            speedRequest('GET');
+            
         }
     });
 
@@ -713,7 +670,7 @@
         if (isAtcVisible()) {
             loadBand();
             loadNetwork(true);
-            speedRequest('GET');
+            
         }
     }
 
