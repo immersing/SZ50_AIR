@@ -494,13 +494,31 @@
                 <span class="status-badge" id="usb-mode-badge" style="background:rgba(2,132,199,0.12);color:#0284c7;border:1px solid rgba(2,132,199,0.3);padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;">RNDIS</span>
             </div>
         </div>
-        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
-            <button class="action-button is-active-option" id="btn-usb-rndis" data-mode="rndis" type="button" style="padding:8px 16px;">RNDIS (Windows首选)</button>
-            <button class="action-button" id="btn-usb-ecm" data-mode="ecm" type="button" style="padding:8px 16px;">CDC-ECM (Mac/Linux免驱)</button>
-            <button class="action-button" id="btn-usb-ncm" data-mode="ncm" type="button" style="padding:8px 16px;">CDC-NCM (高速现代标准)</button>
+        <div class="usb-mode-group">
+            <button class="usb-mode-btn is-active" id="btn-usb-rndis" data-mode="rndis" type="button">
+                <div class="mode-header">
+                    <span class="mode-dot"></span>
+                    <span class="mode-name">RNDIS</span>
+                </div>
+                <span class="mode-tag">Windows 首选免驱</span>
+            </button>
+            <button class="usb-mode-btn" id="btn-usb-ecm" data-mode="ecm" type="button">
+                <div class="mode-header">
+                    <span class="mode-dot"></span>
+                    <span class="mode-name">CDC-ECM</span>
+                </div>
+                <span class="mode-tag">Mac / iPad 免驱</span>
+            </button>
+            <button class="usb-mode-btn" id="btn-usb-ncm" data-mode="ncm" type="button">
+                <div class="mode-header">
+                    <span class="mode-dot"></span>
+                    <span class="mode-name">CDC-NCM</span>
+                </div>
+                <span class="mode-tag">高速现代推荐</span>
+            </button>
         </div>
         <div class="card-note" style="margin-top:12px;">
-            <p><strong>说明：</strong>切换后随身 WiFi 将向电脑主机重新发起 USB 枚举握手（约需 3~5 秒恢复连接）。</p>
+            <p id="usb-mode-tip"><strong>说明：</strong>切换后随身 WiFi 将向电脑主机重新发起 USB 枚举握手（约需 3~5 秒恢复连接）。</p>
         </div>
     </div>
 
