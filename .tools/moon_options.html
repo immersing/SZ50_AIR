@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>月亮造型对照 · 弯月三档</title>
+<style>
+    body { margin: 0; padding: 32px 28px 48px; background: #f5f7fb; color: #1f2937;
+           font: 14px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+    h1 { font-size: 17px; margin: 0 0 6px; }
+    p.note { color: #6b7280; margin: 0 0 24px; font-size: 12.5px; }
+    .grid { display: flex; gap: 20px; flex-wrap: wrap; }
+    .card { background: #fff; border: 1px solid #e5e9f2; border-radius: 16px; padding: 16px 18px 18px;
+            box-shadow: 0 6px 18px rgba(30, 50, 90, .06); min-width: 226px; }
+    .card h2 { font-size: 13.5px; margin: 0 0 4px; font-weight: 600; }
+    .card .why { color: #8b93a5; font-size: 12px; margin: 0 0 12px; min-height: 30px; }
+    .row { display: flex; gap: 12px; align-items: flex-start; }
+    .stage { width: 74px; height: 74px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+    .stage.dark { background: #0b101b; }
+    .stage.blue { background: linear-gradient(160deg, #5589ff, #356ae6); }
+    .stage svg { width: 42px; height: 42px; }
+    .cap { font-size: 11px; color: #97a0b3; text-align: center; margin-top: 5px; }
+    .m-dark { fill: #ffd257; }
+    .m-light { fill: #ffffff; }
+    footer { margin-top: 26px; color: #6b7280; font-size: 12.5px; }
+    code { background: #eef1f7; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>弯月三档（纯 path 绘制，不用 mask）</h1>
+<p class="note">外缘一律是半径 8.6 的球体边缘；内缘挖掉圆用半径 10.5（更缓）——所以弧线不会像镰刀那样夸张。三档只差月牙厚度。</p>
+<div class="grid">
+    <div class="card">
+        <h2>① 薄（弧度最小）</h2>
+        <p class="why">像初三的细月牙，比旧版稍厚</p>
+        <div class="row">
+            <div><div class="stage dark"><svg class="icon m-dark" viewBox="0 0 24 24"><path d="M 10.57 3.43 A 8.6 8.6 0 0 0 10.57 20.57 A 10.5 10.5 0 0 1 10.57 3.43 Z"/></svg></div><div class="cap">彩蛋态（黄）</div></div>
+            <div><div class="stage blue"><svg class="icon m-light" viewBox="0 0 24 24"><path d="M 10.57 3.43 A 8.6 8.6 0 0 0 10.57 20.57 A 10.5 10.5 0 0 1 10.57 3.43 Z"/></svg></div><div class="cap">普通态（白）</div></div>
+        </div>
+    </div>
+    <div class="card">
+        <h2>② 中（现在用的）</h2>
+        <p class="why">最接近肉眼看的月亮，厚 27%</p>
+        <div class="row">
+            <div><div class="stage dark"><svg class="icon m-dark" viewBox="0 0 24 24"><path d="M 11.80 3.41 A 8.6 8.6 0 0 0 11.80 20.59 A 10.5 10.5 0 0 1 11.80 3.41 Z"/></svg></div><div class="cap">彩蛋态（黄）</div></div>
+            <div><div class="stage blue"><svg class="icon m-light" viewBox="0 0 24 24"><path d="M 11.80 3.41 A 8.6 8.6 0 0 0 11.80 20.59 A 10.5 10.5 0 0 1 11.80 3.41 Z"/></svg></div><div class="cap">普通态（白）</div></div>
+        </div>
+    </div>
+    <div class="card">
+        <h2>③ 厚（接近半月）</h2>
+        <p class="why">更饱满，弧度最缓</p>
+        <div class="row">
+            <div><div class="stage dark"><svg class="icon m-dark" viewBox="0 0 24 24"><path d="M 12.83 3.54 A 8.6 8.6 0 0 0 12.83 20.46 A 10.5 10.5 0 0 1 12.83 3.54 Z"/></svg></div><div class="cap">彩蛋态（黄）</div></div>
+            <div><div class="stage blue"><svg class="icon m-light" viewBox="0 0 24 24"><path d="M 12.83 3.54 A 8.6 8.6 0 0 0 12.83 20.46 A 10.5 10.5 0 0 1 12.83 3.54 Z"/></svg></div><div class="cap">普通态（白）</div></div>
+        </div>
+    </div>
+    <div class="card">
+        <h2>对照：旧版两个</h2>
+        <p class="why">左边是原来那个细弯钩（你说弧度过大），右边是上一版满月（你说不是要这种）。</p>
+        <div class="row">
+            <div><div class="stage dark"><svg class="icon m-dark" viewBox="0 0 24 24"><path d="M12.6 3.2a9 9 0 1 0 8.2 11.9A7.2 7.2 0 0 1 12.6 3.2z"/></svg></div><div class="cap">旧：细弯钩</div></div>
+            <div><div class="stage dark"><svg class="icon m-dark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><circle cx="9.2" cy="9.3" r="1.7" style="fill:rgba(0,0,0,.15)"/><circle cx="14.6" cy="13.4" r="1.15" style="fill:rgba(0,0,0,.125)"/></svg></div><div class="cap">上一版：满月</div></div>
+        </div>
+    </div>
+</div>
+<footer>线上用的是 <code>②中</code>。想换 ① / ③ 或"再厚半档"说一声。</footer>
+</body>
+</html>

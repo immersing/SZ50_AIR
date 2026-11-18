@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电池充电控制</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f0f0;
+            height: calc(100% - 20px);
+            overflow-y: auto;
+        }
+
+        .container {
+            background-color: white;
+            padding: 10px 0px;
+            min-height: calc(100% - 20px);
+            box-sizing: border-box;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin: 0 0 12px 0;
+            font-size: 18px;
+            border-bottom: 1px solid #4CAF50;
+            padding-bottom: 8px;
+        }
+        
+        .stats-box {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            border-left: 3px solid #2196F3;
+        }
+        
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        
+        .stats-box h2 {
+            margin: 0;
+            font-size: 15px;
+            color: #444;
+        }
+        
+        .stats-content {
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        
+        .alert {
+            color: #d32f2f;
+            padding: 6px;
+            margin: 8px 0;
+            background-color: #ffebee;
+            border-radius: 3px;
+            font-size: 13px;
+            white-space: pre-line;
+        }
+        
+        .setting-group {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            position: relative;
+        }
+        
+        .setting-group h2 {
+            margin: 0 0 16px 0;
+            font-size: 15px;
+            color: #444;
+        }
+        
+        .btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            font-size: 11px;
+            margin: 2px 0;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-danger {
+            background-color: #f44336;
+        }
+        
+        .btn-warning {
+            background-color: #ff9800;
+        }
+        
+        .btn-disabled {
+            background-color: #9E9E9E;
+            cursor: not-allowed;
+        }
+        
+        .btn:active {
+            opacity: 0.8;
+        }
+        
+        input[type="number"] {
+            width: 65px;
+            padding: 4px;
+            margin: 0 6px 0 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        
+        .status {
+            display: inline-block;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        
+        .enabled {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .disabled {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .control-group {
+            margin: 6px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .control-group.justify-between {
+            justify-content: space-between;
+        }
+        
+        .message {
+            display: none;
+        }
+        
+        .action-buttons {
+            position: absolute;
+            top: 10px;
+            display: flex;
+            gap: 5px;
+            justify-content: center; /* 添加这一行实现水平居中 */
+        }
+        
+        .action-btn {
+            padding: 4px 11px;
+            font-size: 12px;
+        }
+        
+        .usage-text {
+            font-size: 13px;
+            margin: 8px 0;
+            font-weight: bold;
+        }
+        
+        .setting-label {
+            display: inline-block;
+            width: 80px;
+            text-align: left;
+        }
+        
+        .battery-level {
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin: 8px 0;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .battery-fill {
+            height: 100%;
+            background-color: #4CAF50;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .battery-percent-text {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: #333;
+            pointer-events: none;
+        }
+        
+        .threshold-label {
+            display: block;
+            width: 80px;
+            text-align: left;
+            margin: 10px 0 5px 0;
+        }
+        
+        .threshold-input-container {
+            margin: 0 0 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+        
+        .threshold-inputs {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .status-value {
+            min-width: 100px;
+            display: inline-block;
+            text-align: left;
+        }
+        
+        .charge-control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #save-threshold {
+            width: 80px;
+            white-space: nowrap;
+        }
+        
+        .refresh-timer {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* 自控插件小标签样式 */
+        .refresh-timer .status {
+            font-size: 11px;
+            padding: 1px 4px;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            transform: translateY(-100%);
+            background-color: #a4eeba;
+            color: rgb(24, 24, 24);
+            padding: 8px 16px;
+            border-radius: 0 0 6px 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+            font-size: 14px;
+            z-index: 9999;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+        }
+        
+        .toast.error {
+            background-color: #ffcdd2;
+            color: #c62828;
+        }
+
+        /* 开关样式 */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #4CAF50;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        input:disabled + .slider {
+            background-color: #9E9E9E;
+            cursor: not-allowed;
+        }
+
+        input:disabled + .slider:before {
+            background-color: #f5f5f5;
+        }
+
+        /* 开关容器样式 */
+        .switch-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 8px 0;
+        }
+
+        .switch-label {
+            font-size: 13px;
+            color: #444;
+            width: 80px;
+            text-align: left;
+        }
+
+        .switch-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex: 1;
+        }
+
+        .status-display {
+            min-width: 100px;
+            text-align: left;
+            margin-right: 10px;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        .charge-enabled {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .charge-disabled {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>充电控制管理</h1>
+        <div class="stats-box">
+            <div class="stats-header">
+                <h2>电池状态</h2>
+                <div class="refresh-timer" id="refresh-timer">实时更新中</div>
+            </div>
+            <div class="battery-level">
+                <div id="battery-fill" class="battery-fill"></div>
+                <div id="battery-percent-text" class="battery-percent-text">0%</div>
+            </div>
+            <div class="stats-content">
+                <div class="control-group">
+                    <span class="setting-label">当前状态：</span>
+                    <span id="battery-status" class="status-value">加载中...</span>
+                </div>
+                <div class="control-group">
+                    <span class="setting-label">当前电量：</span>
+                    <span id="battery-percent" class="status-value">--%</span>
+                </div>
+                <div class="control-group">
+                    <span class="setting-label">当前电流：</span>
+                    <span id="battery-current" class="status-value">-- mA</span>
+                </div>
+                <!-- 新增：电源连接状态 -->
+                <div class="control-group">
+                    <span class="setting-label">电源状态：</span>
+                    <span id="power-status" class="status-value">加载中...</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="setting-group">
+            <h2>充电控制</h2>
+            
+            <!-- 充电开关 -->
+            <div class="switch-container">
+                <span class="switch-label">充电开关：</span>
+                <div class="switch-content">
+                    <span id="charge-control" class="status-display charge-disabled">--</span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-charge">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <!-- 自动控制开关 -->
+            <div class="switch-container">
+                <span class="switch-label">自动控制：</span>
+                <div class="switch-content">
+                    <span id="auto-status" class="status-display status disabled">已禁用</span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-auto">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="threshold-label">充电范围：</div>
+            
+            <div class="threshold-input-container">
+                <div class="threshold-inputs">
+                    <input type="number" id="min-threshold" min="1" max="99" value="20">
+                    <span>至</span>
+                    <input type="number" id="max-threshold" min="2" max="100" value="80">
+                </div>
+                <button class="btn action-btn" id="save-threshold">保存设置</button>
+            </div>
+            
+            <div id="auto-message" class="message"></div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">
+        <span id="toast-text"></span>
+    </div>
+
+    <script>
+        // 页面加载时初始化数据
+        let currentData = {}; // 初始化数据对象，避免undefined问题
+        let refreshIntervalId; // 所有数据的刷新定时器
+        let thresholdsInitialized = false; // 标记阈值是否已初始化
+
+        window.onload = function() {
+            startRealTimeRefresh();
+            
+            // 添加开关事件监听
+            document.getElementById('toggle-charge').addEventListener('change', toggleCharging);
+            document.getElementById('toggle-auto').addEventListener('change', toggleAutoCharge);
+        };
+        
+        // 实时刷新所有数据（除了阈值）
+        function startRealTimeRefresh() {
+            // 立即加载一次数据
+            loadBatteryData();
+            
+            // 设置定时器，每2秒刷新一次所有数据
+            refreshIntervalId = setInterval(() => {
+                loadBatteryData();
+            }, 2000);
+        }
+        
+        // 更新实时状态显示
+        function updateRealTimeStatus() {
+            const timerEl = document.getElementById('refresh-timer');
+            
+            let statusHtml = '';
+            if (currentData && currentData.cgi_charge) {
+                const statusClass = currentData.cgi_charge === '运行中' ? 'status enabled' : 'status disabled';
+                statusHtml = ` | 自控插件: <span class="${statusClass}">${currentData.cgi_charge}</span>`;
+            }
+            
+            timerEl.innerHTML = `实时更新中${statusHtml}`;
+        }
+        
+        function loadBatteryData() {
+            fetch('/cgi-bin/traffic.cgi?action=get_battery')
+                .then(response => {
+                    if (!response.ok) throw new Error('网络请求失败');
+                    return response.json();
+                })
+                .then(data => {
+                    currentData = { ...currentData, ...data }; // 合并数据，保留原有属性
+                    
+                    // 更新电池状态显示
+                    document.getElementById('battery-status').textContent = data.status || '未知';
+                    document.getElementById('battery-percent').textContent = (data.capacity || '--') + '%';
+                    
+                    // 更新电流显示
+                    if (data.current) {
+                        document.getElementById('battery-current').textContent = data.current + ' ';
+                    }
+                    
+                    // 更新电源状态 - 使用后端返回的power_connected字段
+                    const powerStatusEl = document.getElementById('power-status');
+                    if (data.power_connected === '已连接') {
+                        powerStatusEl.textContent = '已连接电源';
+                    } else if (data.power_connected === '未连接') {
+                        powerStatusEl.textContent = '未连接电源';
+                    } else {
+                        powerStatusEl.textContent = data.power_connected || '未知状态';
+                    }
+                    
+                    // 更新充电控制状态显示 - 使用和自动控制相同的样式
+                    const chargeControlEl = document.getElementById('charge-control');
+                    if (data.charge_control && data.charge_control.includes('未连接电源')) {
+                        chargeControlEl.textContent = "未连接电源";
+                        chargeControlEl.className = "status-display charge-disabled";
+                    } 
+                    else if (data.status && data.status.includes('充满')) {
+                        chargeControlEl.textContent = "已充满";
+                        chargeControlEl.className = "status-display charge-enabled";
+                    } else if (data.charge_control && data.charge_control.includes('停止')) {
+                        chargeControlEl.textContent = "已停止";
+                        chargeControlEl.className = "status-display charge-disabled";
+                    } else {
+                        chargeControlEl.textContent = "充电中";
+                        chargeControlEl.className = "status-display charge-enabled";
+                    }
+                    
+                    // 更新电池进度条
+                    const batteryFill = document.getElementById('battery-fill');
+                    const percentText = document.getElementById('battery-percent-text');
+                    const capacity = parseInt(data.capacity) || 0;
+                    batteryFill.style.width = capacity + '%';
+                    percentText.textContent = capacity + '%';
+                    
+                    // 根据状态设置进度条颜色
+                    if (data.status && data.status.includes('充电')) {
+                        batteryFill.style.backgroundColor = '#4CAF50';
+                        percentText.style.color = '#333';
+                    } else if (data.status && data.status.includes('放电')) {
+                        batteryFill.style.backgroundColor = '#2196F3';
+                        percentText.style.color = '#fff';
+                    } else if (data.status && data.status.includes('充满')) {
+                        batteryFill.style.backgroundColor = '#FF9800';
+                        percentText.style.color = '#333';
+                    } else {
+                        batteryFill.style.backgroundColor = '#9E9E9E';
+                        percentText.style.color = '#fff';
+                    }
+                    
+                    // 更新自动控制状态和开关
+                    const autoStatus = document.getElementById('auto-status');
+                    const autoSwitch = document.getElementById('toggle-auto');
+                    if (data.charge_auto === "1") {
+                        autoStatus.textContent = "已启用";
+                        autoStatus.className = "status-display status enabled";
+                        autoSwitch.checked = true;
+                    } else {
+                        autoStatus.textContent = "已禁用";
+                        autoStatus.className = "status-display status disabled";
+                        autoSwitch.checked = false;
+                    }
+                    
+                    // 更新充电控制开关状态
+                    const chargeSwitch = document.getElementById('toggle-charge');
+                    
+                    // 检查是否未连接电源
+                    if (data.charge_control && data.charge_control.includes('未连接电源')) {
+                        chargeSwitch.disabled = true;
+                        chargeSwitch.checked = false;
+                    } 
+                    else if (data.status && data.status.includes('充满')) {
+                        chargeSwitch.disabled = true;
+                        chargeSwitch.checked = true;
+                    } else if (data.charge_control && data.charge_control.includes('停止')) {
+                        chargeSwitch.disabled = false;
+                        chargeSwitch.checked = false;
+                    } else {
+                        chargeSwitch.disabled = false;
+                        chargeSwitch.checked = true;
+                    }
+                    
+                    // 只在第一次加载时设置阈值，之后不再更新
+                    if (!thresholdsInitialized) {
+                        if (data.charge_max) document.getElementById('max-threshold').value = data.charge_max;
+                        if (data.charge_min) document.getElementById('min-threshold').value = data.charge_min;
+                        thresholdsInitialized = true;
+                    }
+                    
+                    // 更新实时状态显示
+                    updateRealTimeStatus();
+                })
+                .catch(error => {
+                    console.error('加载电池数据失败:', error);
+                    const timerEl = document.getElementById('refresh-timer');
+                    timerEl.innerHTML = `更新失败 | 自控插件: <span class="status disabled">异常</span>`;
+                });
+        }
+        
+        // 切换充电状态
+        function toggleCharging() {
+            const chargeSwitch = document.getElementById('toggle-charge');
+            if (chargeSwitch.disabled) return;
+            
+            const isTurningOn = chargeSwitch.checked;
+            fetch('/cgi-bin/traffic.cgi', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: 'action=toggle_charging'
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('操作失败');
+                return response.text();
+            })
+            .then(() => {
+                const message = isTurningOn ? '已开启充电' : '已关闭充电';
+                showToast(message);
+                // 不需要手动刷新，实时更新会自动处理
+            })
+            .catch(error => {
+                // 操作失败时恢复开关状态
+                chargeSwitch.checked = !isTurningOn;
+                const message = '操作失败: ' + error.message;
+                showToast(message, 'error');
+            });
+        }
+        
+        // 切换自动控制
+        function toggleAutoCharge() {
+            const autoSwitch = document.getElementById('toggle-auto');
+            const newState = autoSwitch.checked ? "1" : "0";
+            
+            fetch('/cgi-bin/traffic.cgi', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: `action=set_auto_charge&charge_auto=${newState}`
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('操作失败');
+                return response.text();
+            })
+            .then(() => {
+                const message = newState === "1" ? '自动充电已启用' : '自动充电已禁用';
+                showToast(message);
+                // 不需要手动刷新，实时更新会自动处理
+            })
+            .catch(error => {
+                // 操作失败时恢复开关状态
+                autoSwitch.checked = !autoSwitch.checked;
+                const message = '操作失败: ' + error.message;
+                showToast(message, 'error');
+            });
+        }
+        
+        // 保存阈值设置
+        document.getElementById('save-threshold').addEventListener('click', function() {
+            const min = document.getElementById('min-threshold').value;
+            const max = document.getElementById('max-threshold').value;
+            
+            if (parseInt(min) >= parseInt(max)) {
+                const message = '最小阈值必须小于最大阈值';
+                showToast(message, 'error');
+                return;
+            }
+            
+            fetch('/cgi-bin/traffic.cgi', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: `action=set_charge_threshold&charge_min=${min}&charge_max=${max}`
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('保存失败');
+                return response.json();
+            })
+            .then(data => {
+                const message = data.message || '阈值设置已保存';
+                showToast(message);
+                // 阈值设置成功后，不需要实时更新，保持用户设置的值
+            })
+            .catch(error => {
+                const message = '保存失败: ' + error.message;
+                showToast(message, 'error');
+            });
+        });
+        
+        function showToast(text, type = '') {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            
+            toastText.textContent = text;
+            toast.className = type === 'error' ? 'toast error' : 'toast';
+            toast.classList.add('show');
+            
+            if (toast.timeoutId) {
+                clearTimeout(toast.timeoutId);
+            }
+            
+            toast.timeoutId = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

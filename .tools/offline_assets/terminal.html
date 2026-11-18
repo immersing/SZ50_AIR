@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网页终端 · SZ50 AIR</title>
+<link rel="stylesheet" href="air-inner.css">
+<style>
+  :root { --term-bg:#0b1220; --term-fg:#d7e3f4; --term-dim:#7d90ad; --term-green:#4ade80; --term-cyan:#67e8f9; }
+  html,body{height:auto!important;min-height:0!important;margin:0;padding:0;background:transparent!important;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;}
+  .term-card{border-radius:16px;overflow:hidden;border:1px solid rgba(148,163,184,.28);
+    box-shadow:0 18px 38px -22px rgba(15,23,42,.5);background:#0b1220;}
+  .term-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(148,163,184,.12);
+    border-bottom:1px solid rgba(148,163,184,.18);color:#e2e8f0;font-size:12.5px;}
+  .term-dots{display:flex;gap:6px;}
+  .term-dots i{width:10px;height:10px;border-radius:50%;display:block;}
+  .term-dots i:nth-child(1){background:#ff5f57}.term-dots i:nth-child(2){background:#febc2e}.term-dots i:nth-child(3){background:#28c840}
+  .term-title{font-weight:600;letter-spacing:.2px;}
+  .term-tag{margin-left:auto;font-size:11.5px;color:#94a3b8;border:1px solid rgba(148,163,184,.28);
+    border-radius:999px;padding:2px 10px;}
+  .term-body{background:var(--term-bg);color:var(--term-fg);font:13px/1.6 "Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+    padding:14px 16px 18px;}
+  #term-out{margin:0;white-space:pre-wrap;word-break:break-word;min-height:340px;max-height:600px;overflow:auto;}
+  .term-line-in{display:flex;align-items:baseline;gap:8px;margin-top:2px;flex-wrap:nowrap;}
+  .term-prompt{color:var(--term-green);white-space:nowrap;}
+  #term-in{flex:1;min-width:40px;background:transparent;border:0;outline:0;color:var(--term-fg);
+    font:inherit;padding:0;}
+  .term-cursor{display:inline-block;width:8px;height:15px;background:var(--term-cyan);opacity:.85;
+    animation:blink 1.05s step-end infinite;vertical-align:-2px;}
+  @keyframes blink{50%{opacity:0}}
+  .ok{color:var(--term-green)}.dim{color:var(--term-dim)}.cy{color:var(--term-cyan)}.yl{color:#fcd34d}
+</style>
+</head>
+<body class="air-inner" data-page="terminal">
+<main class="container">
+  <div class="term-card">
+    <div class="term-bar">
+      <span class="term-dots"><i></i><i></i><i></i></span>
+      <span class="term-title">root@SZ50-AIR: ~</span>
+      <span class="term-tag">ttyd · 离线演示数据</span>
+    </div>
+    <div class="term-body">
+      <pre id="term-out">SZ50 AIR 设备终端（离线演示版）
+此处的命令输出为演示数据，不会在真实设备上执行。
+
+<span class="ok">root@SZ50-AIR</span>:<span class="cy">~</span># uname -a
+Linux SZ50-AIR 4.14.199-sprd #1 SMP PREEMPT Wed Sep 10 09:12:44 CST 2026 aarch64 GNU/Linux
+<span class="ok">root@SZ50-AIR</span>:<span class="cy">~</span># uptime
+ 14:26:03 up 3 days,  2:21,  load average: 0.42, 0.38, 0.31
+<span class="ok">root@SZ50-AIR</span>:<span class="cy">~</span># cat /proc/uptime
+268213.44 1042914.02
+<span class="dim">（输入 help 查看可用的演示命令）</span>
+</pre>
+      <div class="term-line-in">
+        <span class="term-prompt">root@SZ50-AIR:~#</span>
+        <input id="term-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="终端输入">
+        <span class="term-cursor" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="mock/mock-data.js"></script>
+<script src="mock/air-mock.js"></script>
+<script>
+(function(){
+  var out = document.getElementById('term-out');
+  var input = document.getElementById('term-in');
+  var hist = [], hp = 0;
+  var FILES = ['admin-auth','media','webui','tmp','dev'];
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  function echo(cmd){ out.textContent += 'root@SZ50-AIR:~# ' + cmd + '\n'; }
+  function print(t){ out.textContent += t + '\n'; }
+  function cmdline(){ return 'root@SZ50-AIR:~# '; }
+
+  var CMDS = {
+    'help': function(){
+      print('可用演示命令：uname / uptime / date / df / free / ls / ps / ifconfig / ip / hostname / whoami / cat / ping / clear');
+    },
+    'uname': function(){ print('Linux SZ50-AIR 4.14.199-sprd #1 SMP PREEMPT Wed Sep 10 09:12:44 CST 2026 aarch64 GNU/Linux'); },
+    'uptime': function(){ print(' 14:26:31 up 3 days,  2:21,  load average: 0.42, 0.38, 0.31'); },
+    'date': function(){ print(new Date().toString()); },
+    'hostname': function(){ print('SZ50-AIR'); },
+    'whoami': function(){ print('root'); },
+    'df': function(){
+      print('Filesystem                Size      Used Available Use% Mounted on');
+      print('/dev/root                16.0M     11.2M      4.8M  70% /');
+      print('tmpfs                   237.7M    124.0K    237.6M   0% /tmp');
+      print('tmpfs                   237.7M     28.0K    237.7M   0% /run');
+      print('/dev/mmcblk0p23           1.9G      1.1G    780.9M  59% /home/root');
+      print('none                     35.0M     27.6M      7.4M  79% /webui');
+    },
+    'free': function(){
+      print('              total        used        free      shared  buff/cache   available');
+      print('Mem:         512.0M      286.4M       74.2M        1.1M      151.4M      214.8M');
+      print('Swap:             0           0           0');
+    },
+    'ls': function(){ print('admin-auth  media  webui  tmp  dev'); },
+    'ps': function(){
+      print('  PID USER       VSZ STAT COMMAND');
+      print('    1 root      1696 S    init');
+      print('  184 root      2156 S    admin-auth -listen 127.0.0.1:18080');
+      print('  336 root      4820 S    xray run -c /home/root/proxy/config.json');
+      print('  402 root      1264 S    vnstatd -d');
+      print('  518 root      3408 S    ttyd -p 7681 -W login');
+      print('  561 root      1860 S    dnsmasq -C /etc/dnsmasq.conf');
+    },
+    'ifconfig': function(){
+      print('sipa_eth0  Link encap:Ethernet  HWaddr 5A:11:8C:2D:44:9F');
+      print('           inet addr:10.114.82.31  Bcast:10.114.82.255  Mask:255.255.255.0');
+      print('           RX bytes:1421834052 (1.3 GiB)  TX bytes:214958312 (205.0 MiB)');
+      print('br0        Link encap:Ethernet  HWaddr 12:C4:6A:D2:17:D0');
+      print('           inet addr:192.168.0.1  Bcast:192.168.0.255  Mask:255.255.255.0');
+      print('wlan0      Link encap:Ethernet  HWaddr 12:C4:6A:D2:17:D6');
+    },
+    'ip': function(){ print('1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue'); print('7: sipa_eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP'); },
+    'cat': function(){ print('cat: 离线演示版只提供固定示例输出'); },
+    'ping': function(){ print('PING 223.5.5.5 (223.5.5.5): 56 data bytes'); print('64 bytes from 223.5.5.5: seq=0 ttl=116 time=18.4 ms'); print('64 bytes from 223.5.5.5: seq=1 ttl=116 time=17.9 ms'); print('--- 223.5.5.5 ping statistics ---\n2 packets transmitted, 2 packets received, 0% packet loss'); },
+    'clear': function(){ out.textContent = ''; return true; }
+  };
+
+  function run(line){
+    var raw = line.trim();
+    if (!raw) return;
+    var parts = raw.split(/\s+/);
+    var key = parts[0];
+    if (CMDS[key]) { var r = CMDS[key](parts, raw); if (r === true) return; }
+    else if (key === 'exit') { print('logout'); print('（离线演示版终端保持打开）'); }
+    else { print(key + ': not found'); }
+  }
+
+  input.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') {
+      var v = input.value; input.value = '';
+      if (v.trim()) { hist.push(v); hp = hist.length; }
+      echo(v);
+      run(v);
+      out.scrollTop = out.scrollHeight;
+      return;
+    }
+    if (e.key === 'ArrowUp') { if (hp > 0) { hp--; input.value = hist[hp] || ''; } e.preventDefault(); }
+    if (e.key === 'ArrowDown') { if (hp < hist.length - 1) { hp++; input.value = hist[hp] || ''; } else { hp = hist.length; input.value = ''; } e.preventDefault(); }
+  });
+  document.addEventListener('click', function(){ input.focus(); });
+  setTimeout(function(){ input.focus(); }, 200);
+})();
+</script>
+<script src="air-embed.js"></script>
+</body>
+</html>

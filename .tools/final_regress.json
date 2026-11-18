@@ -1,0 +1,108 @@
+{
+ "彩蛋期内_半径一致": true,
+ "彩蛋期内_颜色一致": true,
+ "彩蛋期内_位移(3秒)": [
+  6.6,
+  5.8,
+  14.2,
+  16.6,
+  10.1,
+  12.5
+ ],
+ "退出_碎星淡出与控件时机": [
+  {
+   "fade": 0.878,
+   "phase": "out",
+   "stars": 372,
+   "starA": 0.848,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 0.756,
+   "phase": "out",
+   "stars": 372,
+   "starA": 0.619,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 0.633,
+   "phase": "out",
+   "stars": 372,
+   "starA": 0.39,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 0.5,
+   "phase": "out",
+   "stars": 372,
+   "starA": 0.14,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 0.367,
+   "phase": "out",
+   "stars": 372,
+   "starA": 0,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 0.244,
+   "phase": "out",
+   "stars": 372,
+   "starA": 0,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 0.111,
+   "phase": "out",
+   "stars": 372,
+   "starA": 0,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 0,
+   "phase": "out",
+   "stars": 372,
+   "starA": 0,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "mainOpacity": 0.085032
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "mainOpacity": 0.590263
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "mainOpacity": 0.884422
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "mainOpacity": 0.979099
+  }
+ ],
+ "结束后": {
+  "fade": 0,
+  "phase": "",
+  "stars": 0,
+  "starA": 0,
+  "particles": 186,
+  "mainOpacity": 1
+ },
+ "点击星星之后的导航事件": [],
+ "报错": []
+}

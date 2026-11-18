@@ -1,0 +1,203 @@
+{
+  "log": {
+    "loglevel": "debug",
+    "access": "/tmp/dnstest_d5.log",
+    "error": "/tmp/dnstest_d5.err"
+  },
+  "dns": {
+    "queryStrategy": "UseIP",
+    "servers": [
+      {
+        "address": "223.5.5.5",
+        "domains": [
+          "domain:cn",
+          "domain:baidu.com",
+          "domain:bdstatic.com",
+          "domain:baidupcs.com",
+          "domain:hao123.com",
+          "domain:sohu.com",
+          "domain:sina.com.cn",
+          "domain:sina.com",
+          "domain:weibo.com",
+          "domain:weibocdn.com",
+          "domain:163.com",
+          "domain:126.net",
+          "domain:netease.com",
+          "domain:ydstatic.com",
+          "domain:qq.com",
+          "domain:tencent.com",
+          "domain:weixin.com",
+          "domain:wechat.com",
+          "domain:qpic.cn",
+          "domain:qzone.com",
+          "domain:gtimg.com",
+          "domain:myqcloud.com",
+          "domain:tencent-cloud.com",
+          "domain:alipay.com",
+          "domain:taobao.com",
+          "domain:tmall.com",
+          "domain:aliyun.com",
+          "domain:alicdn.com",
+          "domain:alibaba.com",
+          "domain:1688.com",
+          "domain:dingtalk.com",
+          "domain:cainiao.com",
+          "domain:ele.me",
+          "domain:jd.com",
+          "domain:360buyimg.com",
+          "domain:jdpay.com",
+          "domain:pinduoduo.com",
+          "domain:yangkeduo.com",
+          "domain:meituan.com",
+          "domain:dianping.com",
+          "domain:meituan.net",
+          "domain:suning.com",
+          "domain:vip.com",
+          "domain:bilibili.com",
+          "domain:bilivideo.com",
+          "domain:hdslb.com",
+          "domain:biliapi.net",
+          "domain:bytedance.com",
+          "domain:douyin.com",
+          "domain:tiktokcdn.com",
+          "domain:snssdk.com",
+          "domain:pstatp.com",
+          "domain:toutiao.com",
+          "domain:ixigua.com",
+          "domain:feishu.cn",
+          "domain:iqiyi.com",
+          "domain:youku.com",
+          "domain:kuaishou.com",
+          "domain:gifshow.com",
+          "domain:mgtv.com",
+          "domain:ximalaya.com",
+          "domain:zhihu.com",
+          "domain:zhimg.com",
+          "domain:xiaomi.com",
+          "domain:mi.com",
+          "domain:xiaomi.net",
+          "domain:miui.com",
+          "domain:huawei.com",
+          "domain:vmall.com",
+          "domain:hihonor.com",
+          "domain:hicloud.com",
+          "domain:oppo.com",
+          "domain:vivo.com",
+          "domain:oneplus.com",
+          "domain:speedtest.cn",
+          "domain:nuaa.edu.cn",
+          "domain:tsinghua.edu.cn",
+          "domain:ustc.edu.cn",
+          "domain:upaiyun.com",
+          "domain:qiniu.com",
+          "domain:baishancloud.com",
+          "domain:apple.com",
+          "domain:icloud.com",
+          "domain:aaplimg.com",
+          "domain:apple-cloudkit.com",
+          "domain:microsoft.com",
+          "domain:windowsupdate.com",
+          "domain:msftconnecttest.com",
+          "domain:azure.cn",
+          "domain:360.cn",
+          "domain:360.com",
+          "domain:so.com",
+          "domain:gov.cn",
+          "domain:edu.cn"
+        ],
+        "skipFallback": true
+      },
+      {
+        "address": "1.1.1.1",
+        "port": 53
+      }
+    ]
+  },
+  "inbounds": [
+    {
+      "listen": "0.0.0.0",
+      "port": 15354,
+      "protocol": "dokodemo-door",
+      "settings": {
+        "address": "1.1.1.1",
+        "port": 53,
+        "network": "udp",
+        "timeout": 30
+      },
+      "tag": "dns-in2"
+    }
+  ],
+  "outbounds": [
+    {
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "192.69.94.58",
+            "port": 443,
+            "users": [
+              {
+                "encryption": "none",
+                "flow": "xtls-rprx-vision",
+                "id": "de04c259-c5ab-48b5-c37b-7ba81cb5b87b"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "realitySettings": {
+          "publicKey": "HZGPszzvC-uyGbifMlourvNe9Ugt2KSpefTrXjDOASA",
+          "serverName": "aws.amazon.com",
+          "shortId": "d61eef",
+          "spiderX": "/NZyUIerYJnJUTZ0"
+        },
+        "security": "reality"
+      },
+      "tag": "proxy"
+    },
+    {
+      "protocol": "dns",
+      "tag": "dns-out",
+      "settings": {
+        "nonIPQuery": "skip"
+      }
+    },
+    {
+      "protocol": "freedom",
+      "settings": {},
+      "tag": "direct"
+    },
+    {
+      "protocol": "blackhole",
+      "settings": {},
+      "tag": "block"
+    }
+  ],
+  "routing": {
+    "rules": [
+      {
+        "inboundTag": [
+          "dns-in2"
+        ],
+        "outboundTag": "dns-out",
+        "type": "field"
+      },
+      {
+        "ip": [
+          "223.5.5.5/32"
+        ],
+        "outboundTag": "direct",
+        "type": "field"
+      },
+      {
+        "ip": [
+          "1.1.1.1/32"
+        ],
+        "outboundTag": "proxy",
+        "type": "field"
+      }
+    ]
+  }
+}

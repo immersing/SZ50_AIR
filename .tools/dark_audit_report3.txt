@@ -1,0 +1,88 @@
+theme = dark
+
+================ 网络概览 (dashboard) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 状态监测 (monitor) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 网络与SIM (clashweb) : 文字低对比度 3 (3 类) / 浅底亮块 0 ================
+  [ 3.57] span.badge-arrow                                   字rgb(37, 99, 235)       底rgb(13,20,35)     L=0.007 13px x1 :: ↓
+  [ 3.57] span.badge-label                                   字rgb(37, 99, 235)       底rgb(13,20,35)     L=0.007 11px x1 :: 下载
+  [ 3.57] span#rate-direct-down.badge-num                    字rgb(37, 99, 235)       底rgb(13,20,35)     L=0.007 12px x1 :: 0.001 MB/s
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ WiFi设置 (usbmodeweb) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 连接设备 (devices) : 文字低对比度 2 (1 类) / 浅底亮块 0 ================
+  [ 2.71] span.badge-tag                                     字rgb(29, 78, 216)       底rgb(14,21,39)     L=0.008 10px x2 :: 直连
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 流量管理 (tfcweb) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 代理设置 (proxyweb) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 电池设置 (chargeweb) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 快捷调试 (atcommand) : 文字低对比度 1 (1 类) / 浅底亮块 0 ================
+  [ 3.31] div                                                字rgb(102, 102, 102)     底rgb(11,16,27)     L=0.005 13px x1 :: IMEI 1：
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 系统设置 (clashui) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+-> .tools/dark_audit.json

@@ -1,0 +1,352 @@
+{
+ "进入时序": [
+  {
+   "fade": 0.136,
+   "phase": "in",
+   "stars": 48,
+   "starA": 0.091,
+   "lines": 443,
+   "ink": 59.85,
+   "particles": 231,
+   "mainOpacity": 0.953264
+  },
+  {
+   "fade": 0.258,
+   "phase": "in",
+   "stars": 88,
+   "starA": 0.193,
+   "lines": 670,
+   "ink": 62.7,
+   "particles": 271,
+   "mainOpacity": 0.692718
+  },
+  {
+   "fade": 0.364,
+   "phase": "in",
+   "stars": 128,
+   "starA": 0.299,
+   "lines": 834,
+   "ink": 61.62,
+   "particles": 311,
+   "mainOpacity": 0.336865
+  },
+  {
+   "fade": 0.485,
+   "phase": "in",
+   "stars": 176,
+   "starA": 0.42,
+   "lines": 1112,
+   "ink": 68.18,
+   "particles": 359,
+   "mainOpacity": 0.145709
+  },
+  {
+   "fade": 0.606,
+   "phase": "in",
+   "stars": 208,
+   "starA": 0.541,
+   "lines": 1415,
+   "ink": 74.03,
+   "particles": 391,
+   "mainOpacity": 0.0600349
+  },
+  {
+   "fade": 0.727,
+   "phase": "in",
+   "stars": 256,
+   "starA": 0.663,
+   "lines": 1628,
+   "ink": 72.87,
+   "particles": 439,
+   "mainOpacity": 0.0129314
+  },
+  {
+   "fade": 0.833,
+   "phase": "in",
+   "stars": 296,
+   "starA": 0.769,
+   "lines": 1852,
+   "ink": 75.49,
+   "particles": 479,
+   "mainOpacity": 0.000183056
+  },
+  {
+   "fade": 0.955,
+   "phase": "in",
+   "stars": 336,
+   "starA": 0.89,
+   "lines": 2101,
+   "ink": 72.45,
+   "particles": 519,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 1,
+   "phase": "in",
+   "stars": 360,
+   "starA": 0.969,
+   "lines": 2174,
+   "ink": 70.37,
+   "particles": 543,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 1,
+   "phase": "in",
+   "stars": 372,
+   "starA": 1,
+   "lines": 2149,
+   "ink": 75.59,
+   "particles": 555,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 1,
+   "phase": "in",
+   "stars": 372,
+   "starA": 1,
+   "lines": 2176,
+   "ink": 85.63,
+   "particles": 555,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 1,
+   "phase": "in",
+   "stars": 372,
+   "starA": 1,
+   "lines": 2169,
+   "ink": 95.78,
+   "particles": 555,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 1,
+   "phase": "in",
+   "stars": 372,
+   "starA": 1,
+   "lines": 2170,
+   "ink": 102.68,
+   "particles": 555,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 1,
+   "phase": "in",
+   "stars": 372,
+   "starA": 1,
+   "lines": 2170,
+   "ink": 110.3,
+   "particles": 555,
+   "mainOpacity": 0
+  }
+ ],
+ "进入_连线着墨最大跳变%": 11.7,
+ "退出时序": [
+  {
+   "fade": 0.818,
+   "phase": "out",
+   "stars": 372,
+   "starA": 0.778,
+   "lines": 2165,
+   "ink": 109.33,
+   "particles": 555,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 0.712,
+   "phase": "out",
+   "stars": 372,
+   "starA": 0.648,
+   "lines": 2167,
+   "ink": 127.17,
+   "particles": 555,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 0.591,
+   "phase": "out",
+   "stars": 372,
+   "starA": 0.5,
+   "lines": 2172,
+   "ink": 147.57,
+   "particles": 555,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 0.485,
+   "phase": "out",
+   "stars": 372,
+   "starA": 0.37,
+   "lines": 2172,
+   "ink": 92.29,
+   "particles": 555,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 0.349,
+   "phase": "out",
+   "stars": 372,
+   "starA": 0.204,
+   "lines": 2168,
+   "ink": 104.66,
+   "particles": 555,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 0.227,
+   "phase": "out",
+   "stars": 372,
+   "starA": 0.056,
+   "lines": 199,
+   "ink": 30.2,
+   "particles": 555,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 0.106,
+   "phase": "out",
+   "stars": 372,
+   "starA": 0,
+   "lines": 230,
+   "ink": 38.04,
+   "particles": 555,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 0,
+   "phase": "out",
+   "stars": 372,
+   "starA": 0,
+   "lines": 261,
+   "ink": 46.23,
+   "particles": 555,
+   "mainOpacity": 0
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "lines": 261,
+   "ink": 46.23,
+   "particles": 187,
+   "mainOpacity": 0.0217831
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "lines": 261,
+   "ink": 46.23,
+   "particles": 187,
+   "mainOpacity": 0.175231
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "lines": 261,
+   "ink": 46.23,
+   "particles": 189,
+   "mainOpacity": 0.549089
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "lines": 261,
+   "ink": 46.23,
+   "particles": 185,
+   "mainOpacity": 0.77546
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "lines": 261,
+   "ink": 46.23,
+   "particles": 185,
+   "mainOpacity": 0.909738
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "lines": 261,
+   "ink": 46.23,
+   "particles": 185,
+   "mainOpacity": 0.968766
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "lines": 261,
+   "ink": 46.23,
+   "particles": 184,
+   "mainOpacity": 0.995185
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "lines": 261,
+   "ink": 46.23,
+   "particles": 186,
+   "mainOpacity": 1
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "lines": 261,
+   "ink": 46.23,
+   "particles": 186,
+   "mainOpacity": 1
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "lines": 261,
+   "ink": 46.23,
+   "particles": 185,
+   "mainOpacity": 1
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "lines": 261,
+   "ink": 46.23,
+   "particles": 185,
+   "mainOpacity": 1
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "lines": 261,
+   "ink": 46.23,
+   "particles": 185,
+   "mainOpacity": 1
+  }
+ ],
+ "退出_连线着墨最大跳变%": 71.1,
+ "退出_碎星alpha最大跳变%": 0,
+ "常规态帧率": 61,
+ "彩蛋态帧率": 61,
+ "报错": []
+}

@@ -1,0 +1,50 @@
+{
+  "log": { "loglevel": "debug", "access": "/tmp/udptest_direct.log", "error": "/tmp/udptest_direct.err" },
+  "inbounds": [
+    {
+      "listen": "0.0.0.0",
+      "port": 15354,
+      "protocol": "dokodemo-door",
+      "settings": { "address": "1.1.1.1", "port": 53, "network": "udp", "timeout": 10 },
+      "tag": "udp-direct-test"
+    }
+  ],
+  "outbounds": [
+    {
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "192.69.94.58",
+            "port": 443,
+            "users": [
+              {
+                "encryption": "none",
+                "flow": "xtls-rprx-vision",
+                "id": "de04c259-c5ab-48b5-c37b-7ba81cb5b87b"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "realitySettings": {
+          "publicKey": "HZGPszzvC-uyGbifMlourvNe9Ugt2KSpefTrXjDOASA",
+          "serverName": "aws.amazon.com",
+          "shortId": "d61eef",
+          "spiderX": "/NZyUIerYJnJUTZ0"
+        },
+        "security": "reality"
+      },
+      "tag": "proxy"
+    },
+    { "protocol": "freedom", "settings": {}, "tag": "direct" },
+    { "protocol": "blackhole", "settings": {}, "tag": "block" }
+  ],
+  "routing": {
+    "rules": [
+      { "inboundTag": ["udp-direct-test"], "outboundTag": "direct", "type": "field" }
+    ]
+  }
+}

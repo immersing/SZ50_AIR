@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>预览 · 浅色粒子跟随（B-light）</title>
+<style>
+    :root {
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --border-radius: 10px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; }
+
+    html, body { height: 100%; }
+
+    body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eef2f8;
+        overflow: hidden;
+    }
+
+    #bg { position: fixed; inset: 0; z-index: 0; display: block; }
+
+    /* 四周很淡的冷色晕染，避免纯色平面显得死 */
+    .wash {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background:
+            radial-gradient(60% 50% at 12% 8%, rgba(120, 160, 255, .14) 0%, rgba(120, 160, 255, 0) 70%),
+            radial-gradient(55% 45% at 92% 88%, rgba(180, 140, 255, .12) 0%, rgba(180, 140, 255, 0) 70%);
+    }
+
+    .login-card {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 360px;
+        margin: 20px;
+        background: rgba(255, 255, 255, .92);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(226, 232, 240, .95);
+        border-radius: var(--border-radius);
+        padding: 32px 28px 28px;
+        box-shadow: 0 18px 48px rgba(35, 48, 74, .12);
+    }
+
+    .login-head { text-align: center; margin-bottom: 24px; }
+    .login-head .logo {
+        width: 46px; height: 46px; margin: 0 auto 14px;
+        display: flex; align-items: center; justify-content: center;
+        background: #eff6ff; border-radius: 12px;
+    }
+    .login-head .logo svg { width: 24px; height: 24px; stroke: var(--primary); stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .login-head h1 { font-size: 19px; font-weight: 600; color: #1e293b; margin-bottom: 6px; }
+    .login-head p { font-size: 13px; color: #64748b; }
+
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 7px; }
+    .field input {
+        width: 100%; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 8px;
+        font-size: 15px; color: #1e293b; background: #f8fafc; transition: all .25s ease;
+    }
+    .field input:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+
+    .login-submit {
+        width: 100%; padding: 13px; margin-top: 4px; border: none; border-radius: 8px;
+        background: var(--primary); color: #fff; font-size: 16px; font-weight: 600;
+        cursor: pointer; transition: all .25s ease;
+    }
+    .login-submit:hover { background: var(--primary-hover); }
+    .login-submit:active { transform: scale(.99); }
+
+    .hint { position: fixed; left: 18px; bottom: 16px; z-index: 3; font-size: 12px; color: #94a3b8; }
+</style>
+</head>
+<body>
+    <canvas id="bg"></canvas>
+    <div class="wash"></div>
+
+    <form class="login-card" onsubmit="return false">
+        <div class="login-head">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="10.5" width="16" height="10" rx="2"></rect>
+                    <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path>
+                </svg>
+            </div>
+            <h1>SZ50 后台</h1>
+            <p>请输入账号密码登录</p>
+        </div>
+        <div class="field">
+            <label for="username">用户名</label>
+            <input id="username" type="text">
+        </div>
+        <div class="field">
+            <label for="password">密码</label>
+            <input id="password" type="password">
+        </div>
+        <button class="login-submit" type="submit">登录</button>
+    </form>
+
+    <div class="hint">预览 · 浅色粒子跟随鼠标</div>
+
+<script>
+/* 浅色底上的粒子星座：点 + 近邻连线 + 指针牵引；浅底不做"发光"，靠颜色与连线体现层次 */
+(function () {
+    var cv = document.getElementById('bg');
+    var ctx = cv.getContext('2d');
+    var DPR = Math.min(window.devicePixelRatio || 1, 2);
+    var W = 0, H = 0;
+
+    function resize() {
+        W = window.innerWidth; H = window.innerHeight;
+        cv.width = W * DPR; cv.height = H * DPR;
+        cv.style.width = W + 'px'; cv.style.height = H + 'px';
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // 冷色为主、少量暖色点缀 —— 浅底上要"看得见但不脏"，所以整体偏中低饱和
+    var COLORS = [
+        'rgba(72,118,226,',   // 蓝
+        'rgba(124,99,232,',   // 紫
+        'rgba(38,160,190,',   // 青
+        'rgba(206,96,158,',   // 品红
+        'rgba(230,150,70,'    // 暖橙（点缀）
+    ];
+    var N = Math.max(80, Math.min(170, Math.round(W * H / 7200)));
+    var ps = [];
+    for (var i = 0; i < N; i++) {
+        ps.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: (Math.random() - 0.5) * 0.26,
+            vy: (Math.random() - 0.5) * 0.26,
+            r: 1.0 + Math.random() * 1.9,
+            c: COLORS[(Math.random() * COLORS.length) | 0],
+            ph: Math.random() * Math.PI * 2
+        });
+    }
+
+    var mx = -9999, my = -9999;
+    window.addEventListener('mousemove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
+    window.addEventListener('mouseleave', function () { mx = my = -9999; });
+
+    var t0 = performance.now(), autoMode = matchMedia('(hover: none)').matches;
+    var LINK2 = 20000;
+    var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) autoMode = true;   // 尊重"减少动态效果"：不跟随鼠标，只保留极缓的漂移
+
+    function frame(now) {
+        var t = (now - t0) / 1000;
+        if (autoMode) {
+            mx = W * (0.5 + Math.sin(t * 0.33) * 0.34);
+            my = H * (0.5 + Math.cos(t * 0.24) * 0.32);
+        }
+        ctx.clearRect(0, 0, W, H);
+
+        var R = 220, R2 = R * R;
+        for (var i = 0; i < ps.length; i++) {
+            var p = ps[i];
+            var dx = mx - p.x, dy = my - p.y;
+            var d2 = dx * dx + dy * dy;
+            var near = 0;
+            if (d2 < R2) {
+                var d = Math.sqrt(d2) || 1;
+                near = 1 - d / R;
+                p.vx += (dx / d) * 0.028 * near;
+                p.vy += (dy / d) * 0.028 * near;
+            }
+            p.vx += Math.sin(t * 0.7 + p.ph) * 0.0016;
+            p.vy += Math.cos(t * 0.6 + p.ph) * 0.0016;
+
+            p.x += p.vx; p.y += p.vy;
+            p.vx *= 0.986; p.vy *= 0.986;
+
+            if (p.x < -20) p.x = W + 20; else if (p.x > W + 20) p.x = -20;
+            if (p.y < -20) p.y = H + 20; else if (p.y > H + 20) p.y = -20;
+        }
+
+        // 先画粒子之间的连线（浅灰蓝，浅底上要够淡）
+        for (var i2 = 0; i2 < ps.length; i2++) {
+            var p2 = ps[i2];
+            for (var j = i2 + 1; j < ps.length; j++) {
+                var q = ps[j];
+                var ex = q.x - p2.x, ey = q.y - p2.y;
+                var e2 = ex * ex + ey * ey;
+                if (e2 < LINK2) {
+                    var a = (1 - e2 / LINK2) * 0.42;
+                    ctx.strokeStyle = 'rgba(104,134,196,' + a.toFixed(3) + ')';
+                    ctx.lineWidth = 0.7;
+                    ctx.beginPath(); ctx.moveTo(p2.x, p2.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+                }
+            }
+        }
+
+        // 指针牵引线：让"跟着鼠标"看得见
+        if (mx > -9000) {
+            for (var k = 0; k < ps.length; k++) {
+                var pk = ps[k];
+                var kx = pk.x - mx, ky = pk.y - my;
+                var k2 = kx * kx + ky * ky;
+                if (k2 < 40000) {
+                    ctx.strokeStyle = 'rgba(70,110,200,' + ((1 - k2 / 40000) * 0.30).toFixed(3) + ')';
+                    ctx.lineWidth = 0.8;
+                    ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(pk.x, pk.y); ctx.stroke();
+                }
+            }
+        }
+
+        // 粒子本体：浅底上用实心点（不做发光，避免发灰）
+        for (var m = 0; m < ps.length; m++) {
+            var pm = ps[m];
+            var ddx = mx - pm.x, ddy = my - pm.y;
+            var dd2 = ddx * ddx + ddy * ddy;
+            var nn = dd2 < R2 ? 1 - Math.sqrt(dd2) / R : 0;
+            ctx.fillStyle = pm.c + (0.5 + nn * 0.45).toFixed(3) + ')';
+            ctx.beginPath(); ctx.arc(pm.x, pm.y, pm.r * (1 + nn * 0.55), 0, 6.2832); ctx.fill();
+        }
+        requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

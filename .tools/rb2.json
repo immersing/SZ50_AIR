@@ -1,0 +1,75 @@
+{
+ "彩蛋态": {
+  "fade": 1,
+  "phase": "in",
+  "particles": 555,
+  "eggStars": 370,
+  "band": 24,
+  "ridgePts": 31,
+  "trees": 13,
+  "smokes": 5,
+  "towerX": 0.61,
+  "天顶色": [
+   11,
+   16,
+   27
+  ],
+  "中部色": [
+   11,
+   16,
+   27
+  ],
+  "底部色": [
+   5,
+   9,
+   16
+  ]
+ },
+ "状态字段清单": [
+  "egg",
+  "phase",
+  "fade",
+  "particles",
+  "meteors",
+  "eggStars",
+  "nebulas",
+  "band",
+  "ridgePts",
+  "towerX",
+  "trees",
+  "smokes",
+  "treeList",
+  "house",
+  "houseBaseY",
+  "houseDrawY",
+  "lines",
+  "lineInk",
+  "eggStarAlpha",
+  "eggStarsPending",
+  "mouseNear",
+  "mouseDist",
+  "palette",
+  "maxRad",
+  "sample"
+ ],
+ "点星之后": {
+  "天顶色": [
+   11,
+   16,
+   27
+  ],
+  "中部色": [
+   11,
+   16,
+   27
+  ],
+  "底部色": [
+   5,
+   9,
+   15
+  ]
+ },
+ "背景是否未变": true,
+ "退出后 phase": "",
+ "报错": []
+}

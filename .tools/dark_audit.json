@@ -1,0 +1,90 @@
+{
+ "dashboard": {
+  "low": [],
+  "bright": [],
+  "darkbg": []
+ },
+ "monitor": {
+  "low": [],
+  "bright": [],
+  "darkbg": []
+ },
+ "clashweb": {
+  "low": [],
+  "bright": [],
+  "darkbg": []
+ },
+ "usbmodeweb": {
+  "low": [
+   {
+    "sel": "button#btn-auto-switch-channel.btn-auto-switch",
+    "text": "⚡ 一键应用",
+    "color": "rgb(55, 108, 244)",
+    "bgcolor": "rgb(25,40,74)",
+    "bgL": 0.022,
+    "contrast": 3.2,
+    "font": 12,
+    "grad": true,
+    "area": 2620,
+    "parent": "div.radar-meta-line.radar-meta-rec-line",
+    "rules": [
+     ".btn-auto-switch => color:rgb(255, 255, 255);bg:rgb(22, 163, 74);bgimg:initial",
+     ".btn, .air-inner .btn, .air-charge-btn-save, .air-charge-btn, .pwd-s => color:var(--ui-ink)",
+     ".btn.primary, .btn-primary, .pwd-save, .radar-scan-btn, .btn-auto-sw => color:var(--ui-blue);bg:rgba(55, 108, 244, 0.14);bgimg:initial"
+    ],
+    "n": 1
+   }
+  ],
+  "bright": [],
+  "darkbg": []
+ },
+ "devices": {
+  "low": [],
+  "bright": [],
+  "darkbg": []
+ },
+ "tfcweb": {
+  "low": [],
+  "bright": [],
+  "darkbg": []
+ },
+ "proxyweb": {
+  "low": [],
+  "bright": [],
+  "darkbg": []
+ },
+ "chargeweb": {
+  "low": [],
+  "bright": [],
+  "darkbg": []
+ },
+ "atweb": {
+  "low": [],
+  "bright": [],
+  "darkbg": [
+   {
+    "sel": "pre#atc-out.air-atc-out",
+    "bg": "rgba(10, 15, 26, 0.85)",
+    "bgL": 0.0057,
+    "area": 245860
+   }
+  ]
+ },
+ "atcommand": {
+  "low": [],
+  "bright": [],
+  "darkbg": [
+   {
+    "sel": "textarea#atCommandResponse.layui-textarea",
+    "bg": "rgba(10, 15, 26, 0.85)",
+    "bgL": 0.0057,
+    "area": 464400
+   }
+  ]
+ },
+ "clashui": {
+  "low": [],
+  "bright": [],
+  "darkbg": []
+ }
+}

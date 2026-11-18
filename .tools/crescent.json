@@ -1,0 +1,49 @@
+{
+ "chromium": {
+  "图标": "#i-moon-crescent",
+  "path条目": {
+   "hasPath": true,
+   "d": "M 11.80 3.41 A 8.6 8.6 0 0 0 11.80 20.59"
+  },
+  "进入前": {
+   "avgRGB": [
+    173,
+    194,
+    243
+   ],
+   "brightPx": 2097,
+   "left": 669,
+   "right": 1033,
+   "leftMinusRight": -364
+  },
+  "点亮_fill": "rgb(255, 210, 87)",
+  "点亮态": {
+   "avgRGB": [
+    62,
+    81,
+    122
+   ],
+   "brightPx": 1384,
+   "left": 495,
+   "right": 139,
+   "leftMinusRight": 356
+  },
+  "彩蛋_fill": "rgb(255, 210, 87)",
+  "彩蛋_底色": "rgba(0, 0, 0, 0)",
+  "彩蛋态": {
+   "avgRGB": [
+    28,
+    30,
+    33
+   ],
+   "brightPx": 202,
+   "left": 118,
+   "right": 0,
+   "leftMinusRight": 118
+  },
+  "报错": []
+ },
+ "firefox": {
+  "跳过": "BrowserType.launch: Executable doesn't exist at C:\\Users\\19835\\AppData\\Local\\ms-playwright"
+ }
+}

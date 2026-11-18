@@ -1,0 +1,158 @@
+theme = dark
+
+================ 网络概览 (dashboard) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 状态监测 (monitor) : 文字低对比度 1 (1 类) / 浅底亮块 0 ================
+  [ 3.04] strong.trend-value                                 字rgb(37, 99, 235)       底rgb(31,35,45)     L=0.017 14px x1 :: 49.6 °C
+          rule> .trend-value => color:rgb(38, 60, 88)
+          rule> .trend-row:hover .trend-value => color:var(--trend-color,#2563eb)
+          rule> html[data-theme="dark"] .stat-value, html[data-theme="dark"] .card-t => color:rgb(241, 245, 249)
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 网络与SIM (clashweb) : 文字低对比度 5 (5 类) / 浅底亮块 2 ================
+  [ 1.35] span#current-network-mode.sim-status-display.curre 字rgb(94, 234, 212)      底rgb(236,247,242)  L=0.908 14px x1 :: 自动模式
+          rule> .sim-status-display => color:rgb(51, 51, 51)
+          rule> .current-network => color:rgb(76, 175, 80)
+          rule> html[data-theme="dark"] .metric-kicker, html[data-theme="dark"] .sta => color:rgb(147, 197, 253)
+  [ 1.59] span#current-sim.sim-status-display.current-sim    字rgb(147, 197, 253)     底rgb(234,241,255)  L=0.876 14px x1 :: SIM2
+          rule> .air-inner .sim-status-display => color:rgb(79, 121, 206);bg:rgb(234, 241, 255);bgimg:initial
+          rule> .sim-status-display => color:rgb(51, 51, 51)
+          rule> .current-sim => color:rgb(33, 150, 243)
+  [ 3.57] span.badge-arrow                                   字rgb(37, 99, 235)       底rgb(13,20,35)     L=0.007 13px x1 :: ↓
+  [ 3.57] span.badge-label                                   字rgb(37, 99, 235)       底rgb(13,20,35)     L=0.007 11px x1 :: 下载
+  [ 3.57] span#rate-direct-down.badge-num                    字rgb(37, 99, 235)       底rgb(13,20,35)     L=0.007 12px x1 :: 0.066 MB/s
+  [BRIGHT 0.908 area=   2522] span#current-network-mode.sim-status-display.current rgb(236, 247, 242) +grad
+          rule> .sim-status-display => color:rgb(51, 51, 51)
+          rule> .current-network => color:rgb(76, 175, 80)
+  [BRIGHT 0.876 area=   1740] span#current-sim.sim-status-display.current-sim      rgb(234, 241, 255) +grad
+          rule> .air-inner .sim-status-display => color:rgb(79, 121, 206);bg:rgb(234, 241, 255);bgimg:initial
+          rule> .sim-status-display => color:rgb(51, 51, 51)
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ WiFi设置 (usbmodeweb) : 文字低对比度 2 (2 类) / 浅底亮块 2 ================
+  [ 1.36] span#radar-ap-count.radar-ap-count-tag             字rgb(203, 213, 225)     底rgb(241,245,249)  L=0.908 11px x1 :: 16 个热点
+          rule> .radar-ap-count-tag => color:rgb(100, 116, 139);bg:rgb(241, 245, 249);bgimg:initial
+          rule> html[data-theme="dark"] .trend-name, html[data-theme="dark"] .device => color:rgb(203, 213, 225)
+  [ 1.42] span.radar-ap-crypto-tag                           字rgb(203, 213, 225)     底rgb(248,250,252)  L=0.954 11px x1 :: WPA2-PSK
+          rule> .radar-ap-crypto-tag => color:rgb(71, 85, 105);bg:rgb(248, 250, 252);bgimg:initial
+          rule> html[data-theme="dark"] .trend-name, html[data-theme="dark"] .device => color:rgb(203, 213, 225)
+  [BRIGHT 0.954 area=   1416] span.radar-ap-crypto-tag                             rgb(248, 250, 252) +grad
+          rule> .radar-ap-crypto-tag => color:rgb(71, 85, 105);bg:rgb(248, 250, 252);bgimg:initial
+          rule> html[data-theme="dark"] .trend-name, html[data-theme="dark"] .device => color:rgb(203, 213, 225)
+  [BRIGHT 0.908 area=   1187] span#radar-ap-count.radar-ap-count-tag               rgb(241, 245, 249) +grad
+          rule> .radar-ap-count-tag => color:rgb(100, 116, 139);bg:rgb(241, 245, 249);bgimg:initial
+          rule> html[data-theme="dark"] .trend-name, html[data-theme="dark"] .device => color:rgb(203, 213, 225)
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 连接设备 (devices) : 文字低对比度 5 (5 类) / 浅底亮块 6 ================
+  [ 1.31] span.rate-val.val-orange                           字rgb(252, 211, 77)      底rgb(245,243,255)  L=0.907 11px x1 :: ↑0 B/s
+          rule> .val-orange => color:rgb(217, 119, 6)
+          rule> html[data-theme="dark"] .stat-proxy-up, html[data-theme="dark"] .val => color:rgb(252, 211, 77)
+  [  1.6] span.rate-val.val-green                            字rgb(74, 222, 128)      底rgb(239,246,255)  L=0.915 11px x1 :: ↑0 B/s
+          rule> .val-green => color:rgb(16, 185, 129)
+          rule> html[data-theme="dark"] .stat-direct-up, html[data-theme="dark"] .va => color:rgb(74, 222, 128)
+  [ 1.66] span.rate-val.val-blue                             字rgb(147, 197, 253)     底rgb(239,246,255)  L=0.915 11px x1 :: ↓0 B/s
+          rule> .val-blue => color:rgb(37, 99, 235)
+          rule> html[data-theme="dark"] .metric-kicker, html[data-theme="dark"] .sta => color:rgb(147, 197, 253)
+  [ 1.68] span.rate-val.val-purple                           字rgb(196, 181, 253)     底rgb(245,243,255)  L=0.907 11px x1 :: ↓0 B/s
+          rule> .val-purple => color:rgb(139, 92, 246)
+          rule> html[data-theme="dark"] .stat-proxy-down, html[data-theme="dark"] .v => color:rgb(196, 181, 253)
+  [ 2.43] span.device-proxy-txt                              字rgb(71, 85, 105)       底rgb(13,20,35)     L=0.007 11px x1 :: 代理
+          rule> .device-proxy-txt => color:rgb(71, 85, 105)
+  [BRIGHT 0.915 area=   2516] span.rate-badge.rate-direct                          rgb(239, 246, 255) +grad
+          rule> .rate-direct => color:rgb(29, 78, 216);bg:rgb(239, 246, 255);bgimg:initial
+  [BRIGHT 0.915 area=    663] span.rate-val.val-blue                               rgba(0, 0, 0, 0) +grad
+          rule> .val-blue => color:rgb(37, 99, 235)
+          rule> html[data-theme="dark"] .metric-kicker, html[data-theme="dark"] .sta => color:rgb(147, 197, 253)
+  [BRIGHT 0.915 area=    663] span.rate-val.val-green                              rgba(0, 0, 0, 0) +grad
+          rule> .val-green => color:rgb(16, 185, 129)
+          rule> html[data-theme="dark"] .stat-direct-up, html[data-theme="dark"] .va => color:rgb(74, 222, 128)
+  [BRIGHT 0.907 area=   2516] span.rate-badge.rate-proxy                           rgb(245, 243, 255) +grad
+          rule> .rate-proxy => color:rgb(124, 58, 237);bg:rgb(245, 243, 255);bgimg:initial
+  [BRIGHT 0.907 area=   1012] span.rate-val.val-purple                             rgba(0, 0, 0, 0) +grad
+          rule> .val-purple => color:rgb(139, 92, 246)
+          rule> html[data-theme="dark"] .stat-proxy-down, html[data-theme="dark"] .v => color:rgb(196, 181, 253)
+  [BRIGHT 0.907 area=    952] span.rate-val.val-orange                             rgba(0, 0, 0, 0) +grad
+          rule> .val-orange => color:rgb(217, 119, 6)
+          rule> html[data-theme="dark"] .stat-proxy-up, html[data-theme="dark"] .val => color:rgb(252, 211, 77)
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 流量管理 (tfcweb) : 文字低对比度 1 (1 类) / 浅底亮块 0 ================
+  [ 2.18] div.breakdown-card-title                           字rgb(107, 33, 168)      底rgb(11,16,27)     L=0.005 11px x1 :: 代理通道
+          rule> .card-proxy .breakdown-card-title => color:rgb(107, 33, 168)
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 代理设置 (proxyweb) : 文字低对比度 3 (3 类) / 浅底亮块 0 ================
+  [  1.3] strong                                             字rgb(30, 41, 59)        底rgb(11,16,27)     L=0.005 13px x1 :: 全接口覆盖：
+          rule> .feature-list strong => color:rgb(30, 41, 59)
+  [ 2.51] li                                                 字rgb(71, 85, 105)       底rgb(11,16,27)     L=0.005 13px x1 :: Wi-Fi 局域网（热点设备）与 USB / 有线直
+  [    4] button#tab-btn-sub.tab-btn                         字rgb(100, 116, 139)     底rgb(11,16,27)     L=0.005 14px x1 :: 订阅链接拉取
+          rule> .tab-btn => color:rgb(100, 116, 139);bg:initial
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 电池设置 (chargeweb) : 文字低对比度 1 (1 类) / 浅底亮块 1 ================
+  [ 3.68] span#air-charge-est                                字rgb(37, 99, 235)       底rgb(11,16,27)     L=0.005 16px x1 :: 约 6 小时
+  [BRIGHT 0.865 area=   1533] span#air-charge-master-tag                           rgb(224, 242, 254) +grad
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 快捷调试 (atcommand) : 文字低对比度 1 (1 类) / 浅底亮块 0 ================
+  [ 3.31] div                                                字rgb(102, 102, 102)     底rgb(11,16,27)     L=0.005 13px x1 :: IMEI 1：
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 系统设置 (clashui) : 文字低对比度 1 (1 类) / 浅底亮块 0 ================
+  [ 1.84] strong                                             字rgb(51, 65, 85)        底rgb(11,16,27)     L=0.005 12px x1 :: 说明：
+          rule> .card-note strong => color:rgb(51, 65, 85)
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+-> .tools/dark_audit.json

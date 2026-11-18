@@ -1,0 +1,52 @@
+C:\Users\19835\Desktop\SZ50_AIR_远程工具\.tools\egg_moon_check.py:16: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  px = list(box.getdata())
+{
+ "图标": "#i-moon-full",
+ "进入前_fill": "rgb(255, 255, 255)",
+ "进入前_品牌区": {
+  "avgRGB": [
+   180,
+   199,
+   244
+  ],
+  "lum": 198.7,
+  "std": 68.4,
+  "brightPx": 2340,
+  "darkPx": 1233
+ },
+ "点亮态_fill": "rgb(255, 210, 87)",
+ "点亮态_发光": true,
+ "点亮态_品牌区": {
+  "avgRGB": [
+   73,
+   87,
+   114
+  ],
+  "lum": 85.7,
+  "std": 60.5,
+  "brightPx": 1418,
+  "darkPx": 1843
+ },
+ "彩蛋态_fill": "rgb(255, 210, 87)",
+ "彩蛋态_底色": "rgba(0, 0, 0, 0)",
+ "彩蛋态_品牌区": {
+  "avgRGB": [
+   50,
+   49,
+   43
+  ],
+  "lum": 48.9,
+  "std": 61.5,
+  "brightPx": 527,
+  "darkPx": 1882
+ },
+ "彩蛋态_帧率": [
+  64,
+  60,
+  60,
+  60,
+  60,
+  60
+ ],
+ "报错": []
+}

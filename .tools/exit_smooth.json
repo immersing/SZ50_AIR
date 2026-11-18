@@ -1,0 +1,293 @@
+{
+ "进入稳定": {
+  "fade": 1,
+  "phase": "in",
+  "stars": 371,
+  "starA": 1,
+  "particles": 555,
+  "mainOpacity": 0,
+  "linePx": 35905,
+  "starPx": 23,
+  "sampled": 36000
+ },
+ "退出时序": [
+  {
+   "fade": 0.848,
+   "phase": "out",
+   "stars": 371,
+   "starA": 0.815,
+   "particles": 555,
+   "mainOpacity": 0,
+   "linePx": 35911,
+   "starPx": 11,
+   "sampled": 36000
+  },
+  {
+   "fade": 0.742,
+   "phase": "out",
+   "stars": 371,
+   "starA": 0.685,
+   "particles": 555,
+   "mainOpacity": 0,
+   "linePx": 5290,
+   "starPx": 9,
+   "sampled": 36000
+  },
+  {
+   "fade": 0.651,
+   "phase": "out",
+   "stars": 371,
+   "starA": 0.574,
+   "particles": 555,
+   "mainOpacity": 0,
+   "linePx": 4898,
+   "starPx": 7,
+   "sampled": 36000
+  },
+  {
+   "fade": 0.545,
+   "phase": "out",
+   "stars": 371,
+   "starA": 0.444,
+   "particles": 555,
+   "mainOpacity": 0,
+   "linePx": 5238,
+   "starPx": 5,
+   "sampled": 36000
+  },
+  {
+   "fade": 0.439,
+   "phase": "out",
+   "stars": 371,
+   "starA": 0.315,
+   "particles": 555,
+   "mainOpacity": 0,
+   "linePx": 5089,
+   "starPx": 6,
+   "sampled": 36000
+  },
+  {
+   "fade": 0.333,
+   "phase": "out",
+   "stars": 371,
+   "starA": 0.185,
+   "particles": 555,
+   "mainOpacity": 0,
+   "linePx": 4518,
+   "starPx": 7,
+   "sampled": 36000
+  },
+  {
+   "fade": 0.227,
+   "phase": "out",
+   "stars": 371,
+   "starA": 0.056,
+   "particles": 555,
+   "mainOpacity": 0,
+   "linePx": 4873,
+   "starPx": 8,
+   "sampled": 36000
+  },
+  {
+   "fade": 0.136,
+   "phase": "out",
+   "stars": 371,
+   "starA": 0,
+   "particles": 555,
+   "mainOpacity": 0,
+   "linePx": 532,
+   "starPx": 1,
+   "sampled": 36000
+  },
+  {
+   "fade": 0.045,
+   "phase": "out",
+   "stars": 371,
+   "starA": 0,
+   "particles": 555,
+   "mainOpacity": 0,
+   "linePx": 520,
+   "starPx": 1,
+   "sampled": 36000
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "particles": 187,
+   "mainOpacity": 0.000748273,
+   "linePx": 561,
+   "starPx": 1,
+   "sampled": 36000
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "particles": 187,
+   "mainOpacity": 0.0467332,
+   "linePx": 568,
+   "starPx": 1,
+   "sampled": 36000
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "particles": 187,
+   "mainOpacity": 0.259291,
+   "linePx": 584,
+   "starPx": 1,
+   "sampled": 36000
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "particles": 187,
+   "mainOpacity": 0.590259,
+   "linePx": 578,
+   "starPx": 1,
+   "sampled": 36000
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "particles": 186,
+   "mainOpacity": 0.797887,
+   "linePx": 578,
+   "starPx": 1,
+   "sampled": 36000
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "particles": 186,
+   "mainOpacity": 0.90968,
+   "linePx": 571,
+   "starPx": 2,
+   "sampled": 36000
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "particles": 185,
+   "mainOpacity": 0.962685,
+   "linePx": 545,
+   "starPx": 3,
+   "sampled": 36000
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "particles": 185,
+   "mainOpacity": 0.992955,
+   "linePx": 550,
+   "starPx": 2,
+   "sampled": 36000
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "particles": 185,
+   "mainOpacity": 1,
+   "linePx": 531,
+   "starPx": 3,
+   "sampled": 36000
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "particles": 185,
+   "mainOpacity": 1,
+   "linePx": 522,
+   "starPx": 2,
+   "sampled": 36000
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "particles": 185,
+   "mainOpacity": 1,
+   "linePx": 512,
+   "starPx": 2,
+   "sampled": 36000
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "particles": 185,
+   "mainOpacity": 1,
+   "linePx": 504,
+   "starPx": 2,
+   "sampled": 36000
+  },
+  {
+   "fade": 0,
+   "phase": "",
+   "stars": 0,
+   "starA": 0,
+   "particles": 185,
+   "mainOpacity": 1,
+   "linePx": 503,
+   "starPx": 1,
+   "sampled": 36000
+  }
+ ],
+ "连线着墨单调收敛": true,
+ "星点着墨单调收敛": true,
+ "连线着墨序列": [
+  35911,
+  5290,
+  4898,
+  5238,
+  5089,
+  4518,
+  4873,
+  532,
+  520
+ ],
+ "星点着墨序列": [
+  11,
+  9,
+  7,
+  5,
+  6,
+  7,
+  8,
+  1,
+  1
+ ],
+ "fade序列": [
+  0.848,
+  0.742,
+  0.651,
+  0.545,
+  0.439,
+  0.333,
+  0.227,
+  0.136,
+  0.045
+ ],
+ "报错": []
+}

@@ -1,0 +1,1607 @@
+/* ============================================================================
+   SZ50 AIR 全站深色模式完整样式表 (air-dark.css)
+   全面覆盖网络概览、状态监测、连接设备、网络与SIM、WiFi、电池、代理等全部分页卡片
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   深浅色「平滑渐变」过渡（2026-09-30）
+   问题：CSS 不能对 background-image（渐变）做过渡 —— 切主题时整块背景是「啪」地跳变。
+   做法：
+     ① `--air-mix` 注册为可插值的数字（0 = 浅色 / 1 = 深色），在 html 上过渡 0.55s；
+        大面积渐变的每个色标写成 color-mix(浅值, 深值, var(--air-mix)) —— 渐变本身不插值，
+        但色标随变量连续变化，于是整块背景是逐帧真渐变。
+     ② 已有的主题变量（--ink/--muted/--line/--ui-* 等）注册为 <color> 并纳入同一时间轴，
+        所有引用它们的地方（文字、边框、图标、底纹）自动跟着渐变。
+     ③ 直接写死半透明底色的规则（air-dark.css 里其余上百处）由 html.air-theme-fading
+        期间的兜底 transition 处理（见文件末尾；切换时由顶栏按钮临时加类，约 0.6s 后移除，
+        所以不影响各组件平时自带的 hover 动效）。
+   兼容：@property 需 Chrome/Edge 111+、Safari 16.4+、Firefox 128+；旧浏览器上
+         --air-mix 只是一个普通变量（取 0 或 1），过渡退化为瞬时切换，不影响可用性。
+   ---------------------------------------------------------------------------- */
+@property --air-mix {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #172b4d; }
+@property --muted { syntax: "<color>"; inherits: true; initial-value: #718198; }
+@property --blue { syntax: "<color>"; inherits: true; initial-value: #376cf4; }
+@property --blue-light { syntax: "<color>"; inherits: true; initial-value: #eef3ff; }
+@property --line { syntax: "<color>"; inherits: true; initial-value: #e9edf4; }
+@property --canvas { syntax: "<color>"; inherits: true; initial-value: #f5f7fb; }
+@property --green { syntax: "<color>"; inherits: true; initial-value: #20846b; }
+@property --ui-ink { syntax: "<color>"; inherits: true; initial-value: #3d5878; }
+@property --ui-mute { syntax: "<color>"; inherits: true; initial-value: #7a8aa3; }
+@property --ui-line { syntax: "<color>"; inherits: true; initial-value: #e6ecf5; }
+@property --ui-fill { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.62); }
+@property --ui-fill-hover { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.86); }
+
+html {
+  --air-mix: 0;
+  transition:
+    --air-mix .55s cubic-bezier(.45, .05, .25, 1),
+    --ink .55s cubic-bezier(.45, .05, .25, 1),
+    --muted .55s cubic-bezier(.45, .05, .25, 1),
+    --blue .55s cubic-bezier(.45, .05, .25, 1),
+    --blue-light .55s cubic-bezier(.45, .05, .25, 1),
+    --line .55s cubic-bezier(.45, .05, .25, 1),
+    --canvas .55s cubic-bezier(.45, .05, .25, 1),
+    --green .55s cubic-bezier(.45, .05, .25, 1),
+    --ui-ink .55s cubic-bezier(.45, .05, .25, 1),
+    --ui-mute .55s cubic-bezier(.45, .05, .25, 1),
+    --ui-line .55s cubic-bezier(.45, .05, .25, 1),
+    --ui-fill .55s cubic-bezier(.45, .05, .25, 1),
+    --ui-fill-hover .55s cubic-bezier(.45, .05, .25, 1);
+}
+
+/* 深色基础变量覆盖 */
+html[data-theme="dark"] {
+  --air-mix: 1;                 /* ← 深浅色混合总开关：0=浅色 / 1=深色（html 上 0.55s 过渡） */
+  --ink: #e2e8f0;
+  --muted: #94a3b8;
+  --blue: #4f87ff;
+  --blue-light: rgba(79, 135, 255, 0.16);
+  --line: rgba(255, 255, 255, 0.08);
+  --canvas: #0c121e;
+  --green: #2ecc71;
+  --ui-ink: #cbd5e1;
+  --ui-mute: #94a3b8;
+  --ui-line: rgba(255, 255, 255, 0.12);
+  --ui-fill: rgba(30, 41, 59, 0.7);
+  --ui-fill-hover: rgba(51, 65, 85, 0.85);
+  color-scheme: dark;
+}
+
+/* 全站背景渐变：浅↔深逐色标混合（--air-mix 驱动，可平滑过渡）
+   浅色原值在 air-ui.css：#f4f8ff / #f3eeff / #eef2f8，深色在下方 color-mix 的第二个参数 */
+html body {
+  background: radial-gradient(60% 50% at 12% 8%,
+                color-mix(in srgb, #f4f8ff calc((1 - var(--air-mix)) * 100%), #162032) 0%,
+                transparent 70%),
+              radial-gradient(55% 45% at 92% 88%,
+                color-mix(in srgb, #f3eeff calc((1 - var(--air-mix)) * 100%), #1a162b) 0%,
+                transparent 70%),
+              color-mix(in srgb, #eef2f8 calc((1 - var(--air-mix)) * 100%), #0b101b);
+  min-height: 100vh;
+}
+
+/* 侧边栏与顶栏 */
+html .sidebar {
+  background: linear-gradient(170deg,
+      color-mix(in srgb, rgba(255, 255, 255, .66) calc((1 - var(--air-mix)) * 100%), rgba(17, 24, 39, .85)),
+      color-mix(in srgb, rgba(255, 255, 255, .46) calc((1 - var(--air-mix)) * 100%), rgba(15, 23, 42, .7))) !important;
+  border-right: 1px solid color-mix(in srgb,
+      rgba(255, 255, 255, .6) calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .08)) !important;
+  box-shadow: 1px 0 30px color-mix(in srgb,
+      rgba(38, 56, 92, .07) calc((1 - var(--air-mix)) * 100%), rgba(0, 0, 0, .5)),
+      inset -1px 0 0 rgba(255, 255, 255, calc(.5 * (1 - var(--air-mix)))) !important;
+}
+
+html .topbar {
+  background: linear-gradient(180deg,
+      color-mix(in srgb, rgba(255, 255, 255, .7) calc((1 - var(--air-mix)) * 100%), rgba(17, 24, 39, .88)),
+      color-mix(in srgb, rgba(255, 255, 255, .5) calc((1 - var(--air-mix)) * 100%), rgba(15, 23, 42, .75))) !important;
+  border-bottom: 1px solid color-mix(in srgb,
+      rgba(255, 255, 255, .72) calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .08)) !important;
+}
+
+html .topbar::after {
+  background: linear-gradient(90deg,
+      color-mix(in srgb, rgba(255, 255, 255, .2) calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .05)),
+      color-mix(in srgb, rgba(255, 255, 255, .95) calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .25)) 30%,
+      color-mix(in srgb, rgba(255, 255, 255, .95) calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .25)) 70%,
+      color-mix(in srgb, rgba(255, 255, 255, .2) calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .05))) !important;
+}
+
+html .sidebar::after {
+  background: linear-gradient(180deg,
+      color-mix(in srgb, rgba(255, 255, 255, .95) calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .2)),
+      color-mix(in srgb, rgba(255, 255, 255, .25) calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .05)) 45%,
+      color-mix(in srgb, rgba(255, 255, 255, .85) calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .15))) !important;
+}
+
+/* 导航项 */
+html[data-theme="dark"] .nav-menu a {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .nav-menu a:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .nav-menu a.active {
+  background: rgba(79, 135, 255, 0.18) !important;
+  color: #60a5fa !important;
+}
+
+/* ----------------------------------------------------------------------------
+   主界面卡片（网络概览等的 .stat-card / .info-card）：白玻璃 ↔ 深玻璃，逐色标混合。
+   浅色原值见 air-ui.css 第 46 行（158deg 三色标 .78/.58/.5 + 三层阴影），深色原值见下方
+   color-mix 第二参数 —— mix=0 / mix=1 两端与改动前的观感逐值一致。
+   注意：浅色原规则带 !important，这里必须同样带；代价是原 hover 的边框/阴影变化被压住，
+   所以紧跟一条 hover 补偿规则把它还原（深色下 hover 仍与基础一致 = 无变化，保持原样）。
+   ---------------------------------------------------------------------------- */
+html .stat-card,
+html .info-card {
+  background: linear-gradient(158deg,
+      color-mix(in srgb, rgba(255, 255, 255, .78) calc((1 - var(--air-mix)) * 100%), rgba(26, 36, 54, .82)),
+      color-mix(in srgb, rgba(255, 255, 255, .58) calc((1 - var(--air-mix)) * 100%), rgba(18, 26, 41, .72)) 55%,
+      color-mix(in srgb, rgba(255, 255, 255, .5) calc((1 - var(--air-mix)) * 100%), rgba(15, 23, 42, .65))) !important;
+  border: 1px solid color-mix(in srgb,
+      rgba(255, 255, 255, .85) calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .09)) !important;
+  box-shadow: 0 10px calc(28px + 2px * var(--air-mix)) color-mix(in srgb,
+        rgba(38, 56, 92, .09) calc((1 - var(--air-mix)) * 100%), rgba(0, 0, 0, .35)),
+      inset 0 1px 0 color-mix(in srgb,
+        rgba(255, 255, 255, .98) calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .15)),
+      inset 0 -14px 26px -20px rgba(255, 255, 255, calc(.98 * (1 - var(--air-mix)))) !important;
+  color: var(--ink) !important;
+}
+
+/* hover 补偿：浅色 = 原 air-ui.css 的 hover（单层阴影 + 亮边框），深色 = 与基础一致 */
+html .stat-card:hover {
+  border-color: color-mix(in srgb,
+      #d1ddf0 calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .09)) !important;
+  box-shadow: 0 calc(8px + 2px * var(--air-mix)) calc(24px + 6px * var(--air-mix)) color-mix(in srgb,
+        rgba(35, 48, 74, .07) calc((1 - var(--air-mix)) * 100%), rgba(0, 0, 0, .35)),
+      inset 0 1px 0 rgba(255, 255, 255, calc(.15 * var(--air-mix))) !important;
+}
+
+html .info-card:not(.frame-card):hover {
+  border-color: color-mix(in srgb,
+      #dce5f2 calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .09)) !important;
+  box-shadow: 0 calc(8px + 2px * var(--air-mix)) calc(24px + 6px * var(--air-mix)) color-mix(in srgb,
+        rgba(40, 55, 85, .06) calc((1 - var(--air-mix)) * 100%), rgba(0, 0, 0, .35)),
+      inset 0 1px 0 rgba(255, 255, 255, calc(.15 * var(--air-mix))) !important;
+}
+
+/* 卡片描边微光（浅色原值见 air-ui.css 第 43 行） */
+html .stat-card::before,
+html .info-card::before {
+  background: linear-gradient(140deg,
+      color-mix(in srgb, rgba(255, 255, 255, .98) calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .22)),
+      color-mix(in srgb, rgba(255, 255, 255, .12) calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .02)) 42%,
+      color-mix(in srgb, rgba(255, 255, 255, .75) calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .12))) !important;
+}
+
+/* ----------------------------------------------------------------------------
+   各分页卡片（含 .air-inner 清单里的全部类名）：白玻璃 ↔ 深玻璃，逐色标 color-mix。
+   浅色端 = air-inner.css / 各页 CSS 的实测值（2026-09-30 真机采集），深色端 = 本文件
+   原来的深色渐变；角度用 --air-card-angle（浅 160deg / 深 158deg，差 2° 看不出来）。
+   浅色下本来没有背景的（.devices-overview / .radar-ap-section / .traffic-card / .panel-box
+   与那几个 ::before 微光）浅色端写全透明，端点观感与改动前逐值一致。
+   ---------------------------------------------------------------------------- */
+html {
+  --air-card-angle: 160deg;
+}
+html[data-theme="dark"] {
+  --air-card-angle: 158deg;
+}
+
+/* ① 白玻璃（浅 .74→.54）→ 深玻璃 */
+html .setting-card, html .air-inner .setting-card, html .monitor-card, html .air-inner .monitor-card,
+html .proxy-card, html .air-inner .proxy-card, html .device-card, html .air-inner .device-card,
+html .air-charge-form-box, html .air-inner .air-charge-form-box, html .stats-box, html .air-inner .stats-box,
+html .setting-group, html .air-inner .setting-group, html .metric-box, html .air-inner .metric-box,
+html .metric-col, html .air-inner .metric-col, html .chart-section, html .air-inner .chart-section,
+html .radar-chart-container, html .air-inner .radar-chart-container, html .setting-sub-row, html .air-inner .setting-sub-row,
+html .udp-policy-tip, html .air-inner .udp-policy-tip, html .air-charge-tip, html .air-inner .air-charge-tip,
+html .speed-panel, html .air-inner .speed-panel, html .breakdown-card, html .air-inner .breakdown-card,
+html .breakdown-card-body, html .air-inner .breakdown-card-body, html .speed-card, html .air-inner .speed-card,
+html .stat-box, html .air-inner .stat-box, html .info-box, html .air-inner .info-box,
+html .proxy-node-list, html .air-inner .proxy-node-list, html .charge-card, html .air-inner .charge-card,
+html .mode-active-setting, html .air-inner .mode-active-setting,
+html .mode-inactive-setting, html .air-inner .mode-inactive-setting,
+html .mode-card, html .air-inner .mode-card, html .air-inner .card,
+html .air-inner .panel, html .air-inner .info-card {
+background: linear-gradient(var(--air-card-angle),
+      color-mix(in srgb, rgba(255, 255, 255, .74) calc((1 - var(--air-mix)) * 100%), rgba(26, 36, 54, .82)),
+      color-mix(in srgb, rgba(255, 255, 255, .63) calc((1 - var(--air-mix)) * 100%), rgba(18, 26, 41, .72)) 55%,
+      color-mix(in srgb, rgba(255, 255, 255, .54) calc((1 - var(--air-mix)) * 100%), rgba(15, 23, 42, .65))) !important;
+}
+
+/* ② 白玻璃（浅 .74→.5）→ 深玻璃 */
+html .air-charge-card, html .air-inner .air-charge-card, html .air-charge-stat-item, html .air-inner .air-charge-stat-item,
+html .air-charge-field-row, html .air-inner .air-charge-field-row, html .parsed-details, html .air-inner .parsed-details,
+html .air-atc-card, html .air-inner .air-atc-card, html .air-charge-stat, html .air-inner .air-charge-stat {
+background: linear-gradient(var(--air-card-angle),
+      color-mix(in srgb, rgba(255, 255, 255, .74) calc((1 - var(--air-mix)) * 100%), rgba(26, 36, 54, .82)),
+      color-mix(in srgb, rgba(255, 255, 255, .608) calc((1 - var(--air-mix)) * 100%), rgba(18, 26, 41, .72)) 55%,
+      color-mix(in srgb, rgba(255, 255, 255, .5) calc((1 - var(--air-mix)) * 100%), rgba(15, 23, 42, .65))) !important;
+}
+
+/* ③ 选中态：主文档 .mode-card.active */
+html .mode-card.active {
+background: linear-gradient(var(--air-card-angle),
+      color-mix(in srgb, rgba(219, 234, 254, .95) calc((1 - var(--air-mix)) * 100%), rgba(30, 58, 102, .7)),
+      color-mix(in srgb, rgba(204, 226, 254, .82) calc((1 - var(--air-mix)) * 100%), rgba(27, 51, 91, .65)) 55%,
+      color-mix(in srgb, rgba(191, 219, 254, .72) calc((1 - var(--air-mix)) * 100%), rgba(24, 43, 79, .6))) !important;
+}
+
+/* ④ 选中态：.air-inner 内的模式卡 / 节点项 */
+html .air-inner .mode-card.active, html .air-inner .node-item.is-active {
+background: linear-gradient(var(--air-card-angle),
+      color-mix(in srgb, rgba(219, 234, 254, .95) calc((1 - var(--air-mix)) * 100%), rgba(30, 58, 102, .85)),
+      color-mix(in srgb, rgba(204, 226, 254, .82) calc((1 - var(--air-mix)) * 100%), rgba(27, 51, 91, .785)) 55%,
+      color-mix(in srgb, rgba(191, 219, 254, .72) calc((1 - var(--air-mix)) * 100%), rgba(24, 43, 79, .72))) !important;
+}
+
+/* ⑤ 浅色下无背景的块 */
+html .devices-overview, html .air-inner .devices-overview, html .radar-ap-section, html .air-inner .radar-ap-section,
+html .traffic-card, html .air-inner .traffic-card, html .panel-box, html .air-inner .panel-box {
+background: linear-gradient(var(--air-card-angle),
+      color-mix(in srgb, rgba(255, 255, 255, 0) calc((1 - var(--air-mix)) * 100%), rgba(26, 36, 54, .82)),
+      color-mix(in srgb, rgba(255, 255, 255, 0) calc((1 - var(--air-mix)) * 100%), rgba(18, 26, 41, .72)) 55%,
+      color-mix(in srgb, rgba(255, 255, 255, 0) calc((1 - var(--air-mix)) * 100%), rgba(15, 23, 42, .65))) !important;
+}
+
+/* ⑥ 速率配额面板（浅色是淡蓝底） */
+html .limits-panel, html .air-inner .limits-panel {
+background: linear-gradient(var(--air-card-angle),
+      color-mix(in srgb, rgba(237, 243, 255, .66) calc((1 - var(--air-mix)) * 100%), rgba(26, 36, 54, .82)),
+      color-mix(in srgb, rgba(233, 240, 254, .635) calc((1 - var(--air-mix)) * 100%), rgba(18, 26, 41, .72)) 55%,
+      color-mix(in srgb, rgba(228, 238, 253, .61) calc((1 - var(--air-mix)) * 100%), rgba(15, 23, 42, .65))) !important;
+}
+
+/* ⑦ 雷达分析框（浅色是淡绿渐变） */
+html .radar-analysis-box, html .air-inner .radar-analysis-box {
+background: linear-gradient(var(--air-card-angle),
+      color-mix(in srgb, rgb(240, 253, 244) calc((1 - var(--air-mix)) * 100%), rgba(26, 36, 54, .82)),
+      color-mix(in srgb, rgb(244, 251, 248) calc((1 - var(--air-mix)) * 100%), rgba(18, 26, 41, .72)) 55%,
+      color-mix(in srgb, rgb(248, 250, 252) calc((1 - var(--air-mix)) * 100%), rgba(15, 23, 42, .65))) !important;
+}
+
+/* ⑧ 确认对话框 */
+html .dialog {
+background: linear-gradient(158deg,
+      color-mix(in srgb, rgba(255, 255, 255, .95) calc((1 - var(--air-mix)) * 100%), rgba(30, 41, 59, .95)),
+      color-mix(in srgb, rgba(255, 255, 255, .88) calc((1 - var(--air-mix)) * 100%), rgba(22, 32, 48, .92))) !important;
+}
+
+/* ⑨ AT 控制台选中标签 */
+html .air-atc-tab.is-active {
+background: linear-gradient(135deg,
+      color-mix(in srgb, rgb(74, 123, 240) calc((1 - var(--air-mix)) * 100%), #2563eb),
+      color-mix(in srgb, rgb(55, 108, 244) calc((1 - var(--air-mix)) * 100%), #1d4ed8)) !important;
+}
+
+/* ⑩ 卡片边缘微光 */
+html .setting-card::before, html .air-inner .setting-card::before, html .proxy-card::before, html .air-inner .proxy-card::before,
+html .air-charge-card::before, html .air-inner .air-charge-card::before {
+background: linear-gradient(140deg,
+      color-mix(in srgb, rgba(255, 255, 255, 0) calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .22)),
+      color-mix(in srgb, rgba(255, 255, 255, 0) calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .02)) 42%,
+      color-mix(in srgb, rgba(255, 255, 255, 0) calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .12))) !important;
+}
+
+/* ----------------------------------------------------------------------------
+   全页面卡片深色化核心规则（覆盖所有分页容器、卡片、面板与区块）
+   ---------------------------------------------------------------------------- */
+html[data-theme="dark"] .setting-card,
+html[data-theme="dark"] .monitor-card,
+html[data-theme="dark"] .device-card,
+html[data-theme="dark"] .devices-overview,
+html[data-theme="dark"] .limits-panel,
+html[data-theme="dark"] .proxy-card,
+html[data-theme="dark"] .air-charge-card,
+html[data-theme="dark"] .air-charge-form-box,
+html[data-theme="dark"] .air-charge-stat-item,
+html[data-theme="dark"] .air-inner .stats-box,
+html[data-theme="dark"] .air-inner .setting-group,
+html[data-theme="dark"] .air-inner .parsed-details,
+html[data-theme="dark"] .radar-analysis-box,
+html[data-theme="dark"] .radar-ap-section,
+html[data-theme="dark"] .mode-card,
+html[data-theme="dark"] .metric-box,
+html[data-theme="dark"] .traffic-card,
+html[data-theme="dark"] .panel-box {
+  /* 背景改由上面的 color-mix 规则（--air-mix 驱动）负责，这里只管深色描边/阴影/字色 */
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+  color: #e2e8f0 !important;
+}
+
+/* 渐变微光伪元素边缘线深色适配 */
+/* 卡片边缘微光的深色值已并入上面第 ⑩ 条 color-mix 规则 */
+
+/* 各分页内部的小条目、子卡片底色深色化 */
+html[data-theme="dark"] .device-item,
+html[data-theme="dark"] .ap-item,
+html[data-theme="dark"] .node-item,
+html[data-theme="dark"] .air-charge-field-row,
+html[data-theme="dark"] .proxy-node-card {
+  background: rgba(15, 23, 42, 0.55) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #e2e8f0 !important;
+}
+
+/* 横幅（浅色原值见 air-ui.css 第 5 行；不带 !important 以便保留原 hover 边框变化）
+   还要压过 air-trend.css 里的 `.connection-banner.compact`（特异度比单个类高），
+   所以这里把 .compact 变体一并写上，否则深色下这块会掉回浅色。 */
+html .connection-banner,
+html .connection-banner.compact {
+  background: linear-gradient(105deg,
+      color-mix(in srgb, rgba(237, 243, 255, .7) calc((1 - var(--air-mix)) * 100%), rgba(30, 58, 102, .55)),
+      color-mix(in srgb, rgba(240, 245, 255, .52) calc((1 - var(--air-mix)) * 100%), rgba(24, 43, 79, .42)) 64%,
+      color-mix(in srgb, rgba(233, 240, 255, .66) calc((1 - var(--air-mix)) * 100%), rgba(20, 35, 65, .5)));
+  border-color: color-mix(in srgb,
+      rgba(255, 255, 255, .8) calc((1 - var(--air-mix)) * 100%), rgba(255, 255, 255, .12)) !important;
+}
+
+html[data-theme="dark"] .signal-art {
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+html[data-theme="dark"] .signal-art::before,
+html[data-theme="dark"] .signal-art::after,
+html[data-theme="dark"] .signal-art i {
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+/* 按钮、图标按钮、分流模式选择卡 */
+html[data-theme="dark"] .btn:not(.primary),
+html[data-theme="dark"] .icon-button,
+html[data-theme="dark"] .action-button,
+html[data-theme="dark"] .refresh-button,
+html[data-theme="dark"] .radar-scan-btn,
+html[data-theme="dark"] .radar-tab-btn,
+html[data-theme="dark"] .air-charge-btn,
+html[data-theme="dark"] .dialog-btn {
+  background: rgba(30, 41, 59, 0.75) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .btn:not(.primary):hover,
+html[data-theme="dark"] .icon-button:hover,
+html[data-theme="dark"] .action-button:hover,
+html[data-theme="dark"] .refresh-button:hover,
+html[data-theme="dark"] .radar-scan-btn:hover,
+html[data-theme="dark"] .air-charge-btn:hover,
+html[data-theme="dark"] #speed-stop:hover {
+  background: rgba(51, 65, 85, 0.9) !important;
+  border-color: rgba(96, 165, 250, 0.5) !important;
+  color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .btn.primary,
+html[data-theme="dark"] .air-charge-btn-save {
+  background: #3b82f6 !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+}
+
+/* 选中的分流模式卡片 */
+html[data-theme="dark"] .mode-card.active {
+  border-color: rgba(96, 165, 250, 0.6) !important;
+}
+
+/* 标题、数值与高亮文字 */
+html[data-theme="dark"] .stat-value,
+html[data-theme="dark"] .card-title,
+html[data-theme="dark"] .panel-heading h2,
+html[data-theme="dark"] .page-heading h1,
+html[data-theme="dark"] .monitor-card h2,
+html[data-theme="dark"] .monitor-card strong,
+html[data-theme="dark"] .air-charge-header h3,
+html[data-theme="dark"] .title-with-icon h2,
+html[data-theme="dark"] .network-primary,
+html[data-theme="dark"] .mode-title-wrap strong {
+  color: #f1f5f9 !important;
+}
+
+/* 副标题、说明、标签与次要文字 */
+html[data-theme="dark"] .stat-top,
+html[data-theme="dark"] .info-table td:first-child,
+html[data-theme="dark"] .signal-label,
+html[data-theme="dark"] .card-subtitle,
+html[data-theme="dark"] .wifi-caption,
+html[data-theme="dark"] .stat-sub,
+html[data-theme="dark"] .signal-metrics small,
+html[data-theme="dark"] .caption,
+html[data-theme="dark"] .signal-footer,
+html[data-theme="dark"] .heading-note,
+html[data-theme="dark"] .mode-desc,
+html[data-theme="dark"] .panel-heading p {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .info-table td:last-child {
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .info-table td,
+html[data-theme="dark"] .air-charge-header {
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-theme="dark"] .network-table th {
+  background: rgba(15, 23, 42, 0.6) !important;
+  color: #94a3b8 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-theme="dark"] .network-table td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .network-table tbody tr:first-child td {
+  background: rgba(59, 130, 246, 0.12) !important;
+  color: #93c5fd !important;
+}
+
+/* 进度条与指标槽 */
+html[data-theme="dark"] .signal-bar-container,
+html[data-theme="dark"] .meter-track,
+html[data-theme="dark"] .temp-bar {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* WiFi 标识条 */
+html[data-theme="dark"] .wifi-identity {
+  background: rgba(15, 23, 42, 0.5) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-theme="dark"] .wifi-name {
+  color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .wifi-glyph,
+html[data-theme="dark"] .air-charge-icon-wrap {
+  background: rgba(59, 130, 246, 0.15) !important;
+  color: #60a5fa !important;
+}
+
+/* 头像与面包屑 */
+html[data-theme="dark"] .avatar {
+  border-left-color: rgba(255, 255, 255, 0.08) !important;
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .avatar b {
+  background: rgba(59, 130, 246, 0.2) !important;
+  color: #60a5fa !important;
+}
+
+html[data-theme="dark"] .breadcrumbs strong {
+  color: #e2e8f0 !important;
+}
+
+/* 表单输入框、下拉框与 AT 终端 */
+html[data-theme="dark"] .layui-input,
+html[data-theme="dark"] .layui-textarea,
+html[data-theme="dark"] .air-inner input,
+html[data-theme="dark"] .air-inner select {
+  background: rgba(15, 23, 42, 0.6) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f1f5f9 !important;
+}
+/* 代理页「代理排除名单」与「节点管理与导入」的输入框是多行 textarea（.node-textarea）。
+   上面那组只写了 input / select，textarea 漏在外面 —— 它自己没有 background，
+   深色下就用了浏览器默认的深灰底 rgb(59,59,59)，而 .node-textarea 的字色是深色 #1e293b，
+   于是深底配深字，整个框黑乎乎看不清。反代设置里凡是 textarea 都要跟着补。 */
+html[data-theme="dark"] .air-inner textarea,
+html[data-theme="dark"] .node-textarea {
+  background: rgba(15, 23, 42, 0.6) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f1f5f9 !important;
+}
+html[data-theme="dark"] .air-inner textarea::placeholder,
+html[data-theme="dark"] .node-textarea::placeholder {
+  color: #8fa3bd !important;
+}
+/* 聚焦态必须单独写：上面的 border-color 带 !important，会连 focus 的蓝边一起压平 */
+html[data-theme="dark"] .air-inner textarea:focus,
+html[data-theme="dark"] .node-textarea:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25) !important;
+}
+
+html[data-theme="dark"] #atCommandResponse {
+  background: rgba(10, 15, 26, 0.85) !important;
+  color: #38bdf8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 电池条预估 */
+html[data-theme="dark"] .battery-estimate-banner {
+  background: rgba(30, 41, 59, 0.7) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+html[data-theme="dark"] .battery-estimate-content strong {
+  color: #f1f5f9 !important;
+}
+
+/* iframe 嵌套的原生页面（如果有的话）做暗色过滤器适配，防止刺眼白屏 */
+html[data-theme="dark"] .frame-card iframe {
+  filter: brightness(0.92) contrast(1.05);
+}
+
+/* UDP 策略卡片 */
+html[data-theme="dark"] .udp-policy-name {
+  color: #f1f5f9 !important;
+}
+html[data-theme="dark"] .udp-policy-desc {
+  color: #94a3b8 !important;
+}
+html[data-theme="dark"] .udp-policy-row + .udp-policy-row {
+  border-top-color: rgba(148, 163, 184, 0.16) !important;
+}
+
+/* ============================================================================
+   补漏段（2026-09-26）：逐页对比度实测扫出的漏网元素
+   ① 深底下仍是深色字（对比度 < 2.5，几乎读不出来）
+   ② 浅色底组件在深色下没变暗（成片白发亮）
+   ③ 状态徽标 / 开关轨道 / 提示条 / toast
+   ============================================================================ */
+
+/* ---------- ① 标题与数值（应为主文字色） ---------- */
+html[data-theme="dark"] .metric-value,
+html[data-theme="dark"] .metric-head-total,
+html[data-theme="dark"] .breakdown-total,
+html[data-theme="dark"] .node-name-text,
+html[data-theme="dark"] .nodes-list-header strong,
+html[data-theme="dark"] .offline-note strong,
+html[data-theme="dark"] .trend-value,
+html[data-theme="dark"] .device-highlights strong,
+html[data-theme="dark"] .cell-contract b,
+html[data-theme="dark"] .traffic-col-total,
+html[data-theme="dark"] .stat-value,
+html[data-theme="dark"] .air-inner h1,
+html[data-theme="dark"] .air-inner h2,
+html[data-theme="dark"] .air-inner .stats-box h2,
+html[data-theme="dark"] .air-inner .setting-group h2,
+html[data-theme="dark"] .air-inner .sim-speed-head h2,
+html[data-theme="dark"] .setting-group h2,
+html[data-theme="dark"] .stats-box h2,
+html[data-theme="dark"] .setting-name,
+html[data-theme="dark"] .chart-title-row,
+html[data-theme="dark"] .card-title,
+html[data-theme="dark"] .air-inner .dialog h2,
+html[data-theme="dark"] .air-charge-field-info h4,
+html[data-theme="dark"] .air-charge-stat-val,
+html[data-theme="dark"] .radar-title-box h2,
+html[data-theme="dark"] .air-inner .setting-group.wifi-radar-card .radar-title-box h2,
+html[data-theme="dark"] .radar-ap-title,
+html[data-theme="dark"] .radar-ap-name,
+html[data-theme="dark"] .radar-tip-ch,
+html[data-theme="dark"] .radar-tip-item.self .radar-tip-ch,
+html[data-theme="dark"] .air-action-copy strong,
+html[data-theme="dark"] .breakdown-card-body,
+html[data-theme="dark"] .metric-head span,
+html[data-theme="dark"] #bypass-count,
+html[data-theme="dark"] #node-count,
+html[data-theme="dark"] #today-total-badge,
+html[data-theme="dark"] #today-direct-total,
+html[data-theme="dark"] #today-proxy-total,
+html[data-theme="dark"] #month-total-badge,
+html[data-theme="dark"] #month-direct-total,
+html[data-theme="dark"] #month-proxy-total,
+html[data-theme="dark"] #air-charge-cap,
+html[data-theme="dark"] #air-charge-volt,
+html[data-theme="dark"] #air-charge-curr,
+html[data-theme="dark"] #air-charge-status,
+html[data-theme="dark"] #radar-cur-channel,
+html[data-theme="dark"] #wifi-status-text-setting,
+html[data-theme="dark"] #monitor-status {
+  color: #f1f5f9 !important;
+}
+
+/* ---------- ② 说明 / 次要文字 ---------- */
+html[data-theme="dark"] .trend-name,
+html[data-theme="dark"] .device-highlights small,
+html[data-theme="dark"] .cell-contract small,
+html[data-theme="dark"] .input-label,
+html[data-theme="dark"] .details-header,
+html[data-theme="dark"] .node-btn,
+html[data-theme="dark"] .stats-subtitle,
+html[data-theme="dark"] .chart-legend,
+html[data-theme="dark"] .setting-desc,
+html[data-theme="dark"] .setting-label,
+html[data-theme="dark"] .stats-content,
+html[data-theme="dark"] .limit-input-wrap,
+html[data-theme="dark"] .radar-meta-label,
+html[data-theme="dark"] .radar-meta-line,
+html[data-theme="dark"] .radar-rec-desc,
+html[data-theme="dark"] .radar-ap-rssi-val,
+html[data-theme="dark"] .radar-ap-crypto-tag,
+html[data-theme="dark"] .radar-ap-count-tag,
+html[data-theme="dark"] .radar-tip-count,
+html[data-theme="dark"] .radar-tip-item,
+html[data-theme="dark"] .radar-tip-rssi,
+html[data-theme="dark"] .radar-ap-tip,
+html[data-theme="dark"] .air-charge-msg,
+html[data-theme="dark"] .air-charge-stat-label,
+html[data-theme="dark"] .air-charge-stat-unit,
+html[data-theme="dark"] #air-charge-subvolt,
+html[data-theme="dark"] #air-charge-subest,
+html[data-theme="dark"] .card-desc,
+html[data-theme="dark"] .card-note,
+html[data-theme="dark"] .status-badge,
+html[data-theme="dark"] .traffic-col-title,
+html[data-theme="dark"] .air-action-copy small,
+html[data-theme="dark"] .node-endpoint-text,
+html[data-theme="dark"] .dt-label,
+html[data-theme="dark"] .empty-hint,
+html[data-theme="dark"] .nodes-hint,
+html[data-theme="dark"] .metric-sub,
+html[data-theme="dark"] .metric-label,
+html[data-theme="dark"] .quick-tag-label,
+html[data-theme="dark"] .sim-speed-subtitle,
+html[data-theme="dark"] .sim-speed-legend small,
+html[data-theme="dark"] .air-setting-help,
+html[data-theme="dark"] .air-system-note {
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .empty-nodes,
+html[data-theme="dark"] .node-endpoint-text,
+html[data-theme="dark"] .latency-tag,
+html[data-theme="dark"] .at-hint {
+  color: #94a3b8 !important;
+}
+
+/* ---------- ③ 彩色强调文字（深色下统一提亮一档） ---------- */
+html[data-theme="dark"] .metric-kicker,
+html[data-theme="dark"] .stat-direct-down,
+html[data-theme="dark"] .val-blue,
+html[data-theme="dark"] .tag-direct,
+html[data-theme="dark"] .channel-tag.tag-direct,
+html[data-theme="dark"] .card-direct .breakdown-card-body b,
+html[data-theme="dark"] .card-direct .breakdown-card-title,
+html[data-theme="dark"] .direct-down-item span,
+html[data-theme="dark"] #today-direct-rx,
+html[data-theme="dark"] #today-direct-tx,
+html[data-theme="dark"] #month-direct-rx,
+html[data-theme="dark"] #month-direct-tx,
+html[data-theme="dark"] .air-charge-est,
+html[data-theme="dark"] .mode-active-setting,
+html[data-theme="dark"] .in-use-tag,
+html[data-theme="dark"] .rec-tag,
+html[data-theme="dark"] .tag-suggestion-btn,
+html[data-theme="dark"] .radar-scan-status,
+html[data-theme="dark"] .radar-tab-btn.active,
+html[data-theme="dark"] .radar-ap-self-badge,
+html[data-theme="dark"] .radar-ap-bw-tag,
+html[data-theme="dark"] .sim-status-display,
+html[data-theme="dark"] .current-sim,
+html[data-theme="dark"] .tab-btn.active {
+  color: #93c5fd !important;
+}
+html[data-theme="dark"] .stat-direct-up,
+html[data-theme="dark"] .val-green,
+html[data-theme="dark"] .direct-up-item span,
+html[data-theme="dark"] .card-direct .breakdown-card-body span:nth-child(2) b,
+html[data-theme="dark"] #today-direct-tx,
+html[data-theme="dark"] .radar-rec-score-text,
+html[data-theme="dark"] .radar-cur-score-text,
+html[data-theme="dark"] .enabled,
+html[data-theme="dark"] .wifi-mode-display {
+  color: #4ade80 !important;
+}
+html[data-theme="dark"] .stat-proxy-down,
+html[data-theme="dark"] .val-purple,
+html[data-theme="dark"] .tag-proxy,
+html[data-theme="dark"] .kicker-proxy,
+html[data-theme="dark"] .proxy-tag-badge,
+html[data-theme="dark"] .card-proxy .breakdown-card-body b,
+html[data-theme="dark"] .proxy-down-item span,
+html[data-theme="dark"] .badge-proxy-down,
+html[data-theme="dark"] .proto-badge.badge-vless {
+  color: #c4b5fd !important;
+}
+html[data-theme="dark"] .stat-proxy-up,
+html[data-theme="dark"] .val-orange,
+html[data-theme="dark"] .proxy-up-item span,
+html[data-theme="dark"] .card-proxy .breakdown-card-body span:nth-child(2) b,
+html[data-theme="dark"] .badge-proxy-up,
+html[data-theme="dark"] .latency-fair {
+  color: #fcd34d !important;
+}
+html[data-theme="dark"] .current-network {
+  color: #5eead4 !important;
+}
+
+/* ---------- ④ 提示条 / 告警（琥珀与红色系） ---------- */
+html[data-theme="dark"] .air-inner .alert,
+html[data-theme="dark"] .air-inner .message:not(:empty),
+html[data-theme="dark"] .air-inner .air-charge-tip,
+html[data-theme="dark"] .air-inner .udp-policy-tip {
+  background: rgba(251, 191, 36, 0.13) !important;
+  border: 1px solid rgba(251, 191, 36, 0.28) !important;
+  color: #fcd34d !important;
+}
+html[data-theme="dark"] .air-charge-tip strong,
+html[data-theme="dark"] .udp-policy-tip strong,
+html[data-theme="dark"] .udp-policy-tip-line,
+html[data-theme="dark"] .air-inner .alert strong {
+  color: #fde68a !important;
+}
+html[data-theme="dark"] .air-inner .toast,
+html[data-theme="dark"] #liu-toast,
+html[data-theme="dark"] #toast,
+html[data-theme="dark"] #wifi-toast {
+  background: rgba(52, 211, 153, 0.18) !important;
+  color: #6ee7b7 !important;
+  border: 1px solid rgba(52, 211, 153, 0.32) !important;
+}
+html[data-theme="dark"] .air-inner .toast.error,
+html[data-theme="dark"] #liu-toast.error,
+html[data-theme="dark"] #toast.error,
+html[data-theme="dark"] #wifi-toast.error {
+  background: rgba(248, 113, 113, 0.18) !important;
+  color: #fca5a5 !important;
+  border-color: rgba(248, 113, 113, 0.32) !important;
+}
+html[data-theme="dark"] .air-inner .toast.info,
+html[data-theme="dark"] #liu-toast.info,
+html[data-theme="dark"] #toast.info,
+html[data-theme="dark"] #liu-toast.processing {
+  background: rgba(96, 165, 250, 0.18) !important;
+  color: #93c5fd !important;
+  border-color: rgba(96, 165, 250, 0.32) !important;
+}
+html[data-theme="dark"] .blocked-note {
+  background: rgba(248, 113, 113, 0.14) !important;
+  color: #fca5a5 !important;
+  border-color: rgba(248, 113, 113, 0.28) !important;
+}
+html[data-theme="dark"] .track-warning {
+  background: rgba(251, 191, 36, 0.13) !important;
+  color: #fcd34d !important;
+  border-color: rgba(251, 191, 36, 0.28) !important;
+}
+
+/* ---------- ⑤ 中性浅底组件 → 深玻璃底 ---------- */
+html[data-theme="dark"] .traffic-col,
+html[data-theme="dark"] .device-card:hover .traffic-col,
+html[data-theme="dark"] .delete-button,
+html[data-theme="dark"] .device-note button,
+html[data-theme="dark"] .bypass-tag,
+html[data-theme="dark"] .feature-list code,
+html[data-theme="dark"] .card-badge-icon,
+html[data-theme="dark"] .card-icon,
+html[data-theme="dark"] .nearby-card .network-type,
+html[data-theme="dark"] .device-proxy-ctrl,
+html[data-theme="dark"] .air-charge-bar-wrap,
+html[data-theme="dark"] .air-charge-master-tag,
+html[data-theme="dark"] .air-charge-input,
+html[data-theme="dark"] .layer-input,
+html[data-theme="dark"] .empty-state,
+html[data-theme="dark"] .speed-panel,
+html[data-theme="dark"] .radar-chart-container,
+html[data-theme="dark"] .radar-band-tabs,
+html[data-theme="dark"] .radar-tab-btn.active,
+html[data-theme="dark"] .radar-ap-list,
+html[data-theme="dark"] .radar-tooltip,
+html[data-theme="dark"] .radar-ap-col-ch,
+html[data-theme="dark"] .radar-ap-mini-bar {
+  background: rgba(15, 23, 42, 0.55) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .radar-ap-item:hover,
+html[data-theme="dark"] .radar-ap-item.active,
+html[data-theme="dark"] .device-card:hover .traffic-col,
+html[data-theme="dark"] .trend-row:hover,
+html[data-theme="dark"] .bypass-tag:hover,
+html[data-theme="dark"] .small-btn:hover,
+html[data-theme="dark"] .action-btn:hover,
+html[data-theme="dark"] .quiet-button:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .radar-ap-item.active {
+  background: rgba(96, 165, 250, 0.14) !important;
+  border-color: rgba(96, 165, 250, 0.35) !important;
+}
+html[data-theme="dark"] .empty-nodes {
+  background: rgba(15, 23, 42, 0.5) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="dark"] .node-item:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+html[data-theme="dark"] .node-btn:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #e2e8f0 !important;
+}
+
+/* ---------- ⑥ 状态徽标 / 标签（半透明彩底 + 亮字） ---------- */
+html[data-theme="dark"] .pill,
+html[data-theme="dark"] .status-chip,
+html[data-theme="dark"] .summary-proxy-tag.on,
+html[data-theme="dark"] .status-pill.status-on,
+html[data-theme="dark"] .badge-vmess,
+html[data-theme="dark"] .latency-good,
+html[data-theme="dark"] .air-charge-badge.active,
+html[data-theme="dark"] .badge-direct-up,
+html[data-theme="dark"] .status.enabled {
+  background: rgba(52, 211, 153, 0.16) !important;
+  color: #4ade80 !important;
+  border-color: rgba(52, 211, 153, 0.3) !important;
+}
+html[data-theme="dark"] .status-chip.offline,
+html[data-theme="dark"] .summary-proxy-tag.off,
+html[data-theme="dark"] .status-pill.status-off,
+html[data-theme="dark"] .status-badge.inactive,
+html[data-theme="dark"] .disabled,
+html[data-theme="dark"] .air-inner .disabled,
+html[data-theme="dark"] .status.disabled {
+  background: rgba(148, 163, 184, 0.15) !important;
+  color: #94a3b8 !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+html[data-theme="dark"] .status-pill.status-transition,
+html[data-theme="dark"] .status-badge.pending {
+  background: rgba(251, 191, 36, 0.16) !important;
+  color: #fcd34d !important;
+  border-color: rgba(251, 191, 36, 0.3) !important;
+}
+html[data-theme="dark"] .stat-icon {
+  background: rgba(96, 165, 250, 0.16) !important;
+  color: #93c5fd !important;
+}
+html[data-theme="dark"] .stat-icon.mint {
+  background: rgba(52, 211, 153, 0.16) !important;
+  color: #6ee7b7 !important;
+}
+html[data-theme="dark"] .stat-icon.amber {
+  background: rgba(251, 191, 36, 0.16) !important;
+  color: #fcd34d !important;
+}
+html[data-theme="dark"] .stat-icon.violet {
+  background: rgba(167, 139, 250, 0.16) !important;
+  color: #c4b5fd !important;
+}
+html[data-theme="dark"] .card-badge-icon,
+html[data-theme="dark"] .card-icon,
+html[data-theme="dark"] .air-action-icon,
+html[data-theme="dark"] .air-charge-icon-wrap {
+  background: rgba(96, 165, 250, 0.16) !important;
+  color: #93c5fd !important;
+}
+html[data-theme="dark"] .shutdown-btn .air-action-icon {
+  background: rgba(248, 113, 113, 0.16) !important;
+  color: #fca5a5 !important;
+}
+html[data-theme="dark"] .latency-tag {
+  background: rgba(148, 163, 184, 0.15) !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+}
+html[data-theme="dark"] .latency-fair {
+  background: rgba(251, 191, 36, 0.16) !important;
+}
+html[data-theme="dark"] .latency-bad {
+  background: rgba(248, 113, 113, 0.16) !important;
+  color: #fca5a5 !important;
+}
+html[data-theme="dark"] .mode-tag {
+  background: rgba(148, 163, 184, 0.16) !important;
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .in-use-tag,
+html[data-theme="dark"] .rec-tag,
+html[data-theme="dark"] .tag-direct,
+html[data-theme="dark"] .radar-ap-self-badge,
+html[data-theme="dark"] .radar-ap-bw-tag {
+  background: rgba(96, 165, 250, 0.16) !important;
+  border-color: rgba(96, 165, 250, 0.3) !important;
+}
+html[data-theme="dark"] .tag-proxy,
+html[data-theme="dark"] .badge-proxy-down,
+html[data-theme="dark"] .proto-badge.badge-vless {
+  background: rgba(167, 139, 250, 0.16) !important;
+  border-color: rgba(167, 139, 250, 0.3) !important;
+}
+html[data-theme="dark"] .badge-trojan {
+  background: rgba(251, 146, 60, 0.16) !important;
+  color: #fdba74 !important;
+}
+html[data-theme="dark"] .badge-shadowsocks {
+  background: rgba(56, 189, 248, 0.16) !important;
+  color: #7dd3fc !important;
+}
+html[data-theme="dark"] .badge-proxy-up,
+html[data-theme="dark"] .bypass-tag-ip {
+  background: rgba(251, 191, 36, 0.16) !important;
+  border-color: rgba(251, 191, 36, 0.3) !important;
+}
+html[data-theme="dark"] .speed-stat-badge {
+  background: rgba(15, 23, 42, 0.5) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* ---------- ⑦ 按钮：实心主按钮加深、浅蓝底按钮提亮字 ---------- */
+html[data-theme="dark"] .btn.primary,
+html[data-theme="dark"] .save-button,
+html[data-theme="dark"] .air-charge-btn-save,
+html[data-theme="dark"] .layui-btn-normal,
+html[data-theme="dark"] #sendAtCommandBtn {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .layui-btn {
+  background: #15803d !important;
+  border-color: #15803d !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .layui-btn-danger {
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
+}
+html[data-theme="dark"] #usbmodeweb-section [id^="apply-"],
+html[data-theme="dark"] #tfcweb-section [id^="apply-"],
+html[data-theme="dark"] #clashweb-section [id^="apply-"],
+html[data-theme="dark"] .pwd-save,
+html[data-theme="dark"] .btn-disabled,
+html[data-theme="dark"] .btn:disabled,
+html[data-theme="dark"] #clashweb-section .btn-disabled,
+html[data-theme="dark"] #clashweb-section .btn:disabled,
+html[data-theme="dark"] .btn-auto-switch:disabled {
+  background: rgba(96, 165, 250, 0.18) !important;
+  border-color: rgba(96, 165, 250, 0.32) !important;
+  color: #93c5fd !important;
+}
+html[data-theme="dark"] .radar-rec-badge {
+  background: #15803d !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .logout-btn {
+  background: rgba(248, 113, 113, 0.14) !important;
+  border-color: rgba(248, 113, 113, 0.3) !important;
+  color: #fca5a5 !important;
+}
+html[data-theme="dark"] .logout-btn:hover {
+  background: rgba(248, 113, 113, 0.22) !important;
+}
+
+/* ---------- ⑧ 开关滑块 / 表格 / 其它浅色残留 ---------- */
+html[data-theme="dark"] .air-inner .layui-table,
+html[data-theme="dark"] .air-inner .el-table,
+html[data-theme="dark"] .layui-table {
+  background: rgba(15, 23, 42, 0.5) !important;
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .air-inner .layui-table th,
+html[data-theme="dark"] .air-inner .el-table th.el-table__cell,
+html[data-theme="dark"] .layui-table th {
+  background: rgba(15, 23, 42, 0.7) !important;
+  color: #94a3b8 !important;
+}
+html[data-theme="dark"] .layui-table td {
+  color: #cbd5e1 !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+html[data-theme="dark"] .air-inner .layui-table tr:hover td,
+html[data-theme="dark"] .layui-table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+html[data-theme="dark"] .layui-input,
+html[data-theme="dark"] .layui-textarea,
+html[data-theme="dark"] .layui-select {
+  background: rgba(15, 23, 42, 0.65) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f1f5f9 !important;
+}
+html[data-theme="dark"] .layui-form-select dl {
+  background: #16213a !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+html[data-theme="dark"] .layui-form-select dl dd.layui-this {
+  background: rgba(59, 130, 246, 0.28) !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .monitor-shell select {
+  background: rgba(15, 23, 42, 0.65) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .battery-estimate-banner.is-charging strong {
+  color: #4ade80 !important;
+}
+html[data-theme="dark"] .battery-estimate-banner.is-discharging strong {
+  color: #93c5fd !important;
+}
+html[data-theme="dark"] .battery-estimate-banner.is-full strong {
+  color: #6ee7b7 !important;
+}
+html[data-theme="dark"] .battery-estimate-banner small,
+html[data-theme="dark"] .battery-estimate-banner em {
+  color: #94a3b8 !important;
+}
+html[data-theme="dark"] #battery-alert,
+html[data-theme="dark"] #monitor-status.error {
+  background: rgba(251, 191, 36, 0.13) !important;
+  color: #fcd34d !important;
+  border-color: rgba(251, 191, 36, 0.28) !important;
+}
+html[data-theme="dark"] .air-inner .divider,
+html[data-theme="dark"] .sim-speed-row-divider {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+/* 电池页标题行只该有底部分隔线。曾把它并进上面那组「分隔线」规则，
+   于是整个 header 被染上 rgba(255,255,255,.06) 的底色，
+   深色下就成了「智能电池保护与充电规则」背后一条发亮的浅色长条。 */
+html[data-theme="dark"] .air-charge-header {
+  background-color: transparent !important;
+}
+html[data-theme="dark"] .air-inner .mode-inactive-setting {
+  color: #94a3b8 !important;
+}
+html[data-theme="dark"] .air-inner .threshold-inputs > span,
+html[data-theme="dark"] .air-inner .air-setting-help {
+  color: #94a3b8 !important;
+}
+html[data-theme="dark"] .air-inner .power-buttons .btn {
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .air-action-copy em {
+  color: #93c5fd !important;
+}
+html[data-theme="dark"] .shutdown-btn .air-action-copy em {
+  color: #fca5a5 !important;
+}
+html[data-theme="dark"] .air-inner .refresh-timer,
+html[data-theme="dark"] .refresh-timer {
+  color: #94a3b8 !important;
+  background: rgba(15, 23, 42, 0.45) !important;
+}
+html[data-theme="dark"] .share-dialog {
+  background: rgba(17, 24, 39, 0.95) !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* ---------- ⑨ 第二批补漏：只漏了底色的块 + 需 ID 选择器才压得住的元素 ---------- */
+html[data-theme="dark"] #air-charge-est {
+  color: #93c5fd !important;
+}
+html[data-theme="dark"] #air-charge-master-tag {
+  background: rgba(96, 165, 250, 0.16) !important;
+  color: #7dd3fc !important;
+  border-color: rgba(96, 165, 250, 0.3) !important;
+}
+html[data-theme="dark"] .sim-status-display,
+html[data-theme="dark"] #current-sim {
+  background: rgba(96, 165, 250, 0.16) !important;
+  border-color: rgba(96, 165, 250, 0.3) !important;
+  color: #93c5fd !important;
+}
+html[data-theme="dark"] #current-network-mode,
+html[data-theme="dark"] .current-network {
+  background: rgba(52, 211, 153, 0.16) !important;
+  border-color: rgba(52, 211, 153, 0.3) !important;
+  color: #5eead4 !important;
+}
+html[data-theme="dark"] .radar-ap-crypto-tag,
+html[data-theme="dark"] .radar-ap-count-tag,
+html[data-theme="dark"] .rate-badge,
+html[data-theme="dark"] .rate-direct,
+html[data-theme="dark"] .rate-proxy {
+  background: rgba(15, 23, 42, 0.5) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+html[data-theme="dark"] .device-proxy-txt,
+html[data-theme="dark"] .feature-list,
+html[data-theme="dark"] .feature-list li,
+html[data-theme="dark"] .tab-btn {
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .feature-list strong,
+html[data-theme="dark"] .card-note strong {
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .card-proxy .breakdown-card-title {
+  color: #c4b5fd !important;
+}
+html[data-theme="dark"] .trend-row:hover .trend-value,
+html[data-theme="dark"] .trend-row:hover .trend-name {
+  color: #93c5fd !important;
+}
+html[data-theme="dark"] #atcommand-section .layui-form-item > div {
+  color: #cbd5e1 !important;
+}
+
+/* ---------- ⑩ 第三批：速率徽标内的深色文字（直连蓝 / 代理紫 / 上传琥珀） ---------- */
+html[data-theme="dark"] .badge-tag,
+html[data-theme="dark"] .badge-direct-down span,
+html[data-theme="dark"] .badge-direct-down .badge-label,
+html[data-theme="dark"] .badge-direct-down .badge-num,
+html[data-theme="dark"] .badge-direct-down .badge-arrow {
+  color: #93c5fd !important;
+}
+html[data-theme="dark"] .badge-direct-up span,
+html[data-theme="dark"] .badge-direct-up .badge-label,
+html[data-theme="dark"] .badge-direct-up .badge-num {
+  color: #6ee7b7 !important;
+}
+html[data-theme="dark"] .badge-proxy-up span,
+html[data-theme="dark"] .badge-proxy-up .badge-label,
+html[data-theme="dark"] .badge-proxy-up .badge-num {
+  color: #fcd34d !important;
+}
+html[data-theme="dark"] .badge-proxy-down span,
+html[data-theme="dark"] .badge-proxy-down .badge-label,
+html[data-theme="dark"] .badge-proxy-down .badge-num {
+  color: #c4b5fd !important;
+}
+html[data-theme="dark"] #atcommand-section .info-card div:not([class]) {
+  color: #cbd5e1 !important;
+}
+
+/* ---------- ⑪ 探测状态条 / 弹窗 / 表单（静态页不显示，深色下会露白） ---------- */
+html[data-theme="dark"] #radar-scan-status {
+  background: rgba(96, 165, 250, 0.16) !important;
+  border-color: rgba(96, 165, 250, 0.3) !important;
+  color: #93c5fd !important;
+}
+html[data-theme="dark"] .air-inner .dialog {
+  background: rgba(17, 24, 39, 0.97) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #e2e8f0 !important;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6) !important;
+}
+html[data-theme="dark"] .air-inner .dialog h2 {
+  color: #f1f5f9 !important;
+}
+html[data-theme="dark"] .air-inner .dialog p,
+html[data-theme="dark"] .air-inner .dialog-content {
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .air-inner .dialog-cancel {
+  background: rgba(148, 163, 184, 0.16) !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .air-inner .dialog-cancel:hover {
+  background: rgba(148, 163, 184, 0.24) !important;
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .device-limits input,
+html[data-theme="dark"] .device-note input,
+html[data-theme="dark"] .form-output,
+html[data-theme="dark"] .layer-input,
+html[data-theme="dark"] .air-inner select {
+  background: rgba(15, 23, 42, 0.65) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f1f5f9 !important;
+}
+html[data-theme="dark"] .air-inner option,
+html[data-theme="dark"] .form-output option {
+  background: #16213a !important;
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .device-note output,
+html[data-theme="dark"] .form-output {
+  color: #cbd5e1 !important;
+}
+
+/* ---------- ⑫ 内嵌页玻璃卡片的深色对称清单（关键） ----------
+   `air-inner.css` 用两条 `!important` 的「半透明白渐变」规则给内嵌页卡片做玻璃质感
+   （`.air-inner .setting-card, …` 与 `.air-inner .device-card, .chart-section, .metric-col, …`）。
+   深色模式必须给出**同一串类名**的深色渐变 —— 少一个类，那个组件在深色下就是一整块浅白。
+   实测漏过的：流量管理页 `.metric-col` / `.chart-section`（各约 600×180 的浅白块）、
+   `.card` / `.panel` / `.mode-active-setting` / `.mode-inactive-setting` 等。
+   改动 air-inner.css 的玻璃类名清单时，这里必须同步保持一致。 */
+/* 背景由上面的 color-mix 规则负责（--air-mix），这里只保留深色描边/阴影/字色 */
+html[data-theme="dark"] .air-inner .setting-card,
+html[data-theme="dark"] .air-inner .setting-group,
+html[data-theme="dark"] .air-inner .proxy-card,
+html[data-theme="dark"] .air-inner .monitor-card,
+html[data-theme="dark"] .air-inner .breakdown-card,
+html[data-theme="dark"] .air-inner .metric-box,
+html[data-theme="dark"] .air-inner .stats-box,
+html[data-theme="dark"] .air-inner .info-card,
+html[data-theme="dark"] .air-inner .card,
+html[data-theme="dark"] .air-inner .panel,
+html[data-theme="dark"] .air-inner .device-card,
+html[data-theme="dark"] .air-inner .chart-section,
+html[data-theme="dark"] .air-inner .metric-col,
+html[data-theme="dark"] .air-inner .setting-sub-row,
+html[data-theme="dark"] .air-inner .parsed-details,
+html[data-theme="dark"] .air-inner .node-item,
+html[data-theme="dark"] .air-inner .mode-card,
+html[data-theme="dark"] .air-inner .radar-chart-container,
+html[data-theme="dark"] .air-inner .air-charge-form-box,
+html[data-theme="dark"] .air-inner .air-charge-field-row,
+html[data-theme="dark"] .air-inner .air-charge-stat-item,
+html[data-theme="dark"] .air-inner .air-charge-stat,
+html[data-theme="dark"] .air-inner .charge-card,
+html[data-theme="dark"] .air-inner .breakdown-card-body,
+html[data-theme="dark"] .air-inner .proxy-node-list,
+html[data-theme="dark"] .air-inner .speed-panel,
+html[data-theme="dark"] .air-inner .speed-card,
+html[data-theme="dark"] .air-inner .stat-box,
+html[data-theme="dark"] .air-inner .info-box,
+html[data-theme="dark"] .air-inner .mode-active-setting,
+html[data-theme="dark"] .air-inner .mode-inactive-setting {
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+  color: #e2e8f0 !important;
+}
+/* 上面这条同样会压掉选中态 —— 与 air-inner.css 对称地把选中态叠回来 */
+html[data-theme="dark"] .air-inner .mode-card.active,
+html[data-theme="dark"] .air-inner .node-item.is-active {
+  border: 1px solid rgba(96, 165, 250, 0.6) !important;
+}
+
+/* ---------- ⑬ 收尾：深底上对比度略低的次要文字（3.5~4.0） ---------- */
+html[data-theme="dark"] .status-inline,
+html[data-theme="dark"] .device-limits label,
+html[data-theme="dark"] .device-note label,
+html[data-theme="dark"] .limits-heading span,
+html[data-theme="dark"] .legend-item {
+  color: #94a3b8 !important;
+}
+html[data-theme="dark"] .device-proxy-txt {
+  color: #94a3b8 !important;
+}
+html[data-theme="dark"] #air-charge-substatus span {
+  color: #fb7185 !important;
+}
+html[data-theme="dark"] #air-charge-subcurr span {
+  color: #fbbf24 !important;
+}
+
+/* ---------- ⑭ 开关滑块：把「已开启 = 蓝色」的选中态补回来 ----------
+   ⑧ 段那条 `html[data-theme="dark"] .toggle-slider`（特异性 0,2,1）与 `air-consistency.css`
+   的选中态 `input:checked + .toggle-slider`（同为 0,2,1）**平手**，而本文件最后加载 →
+   结果把「已开启」的蓝色也压成了灰色，**开与关看起来一模一样、整体发黑**。
+   修法：选中态规则多带一个元素标签（input）提高特异性压回来。
+   （电池页的 `.air-charge-slider` 原本没被压是因为它的选中态多一层 `.air-charge-switch`。） */
+/* （开关未选中态统一由文件末尾 ⑮ 段定义，此处不再重复，避免同属性多来源） */
+html[data-theme="dark"] input:checked + .toggle-slider,
+html[data-theme="dark"] input:checked + .slider,
+html[data-theme="dark"] .air-charge-switch input:checked + .air-charge-slider,
+html[data-theme="dark"] .device-proxy-input:checked + .device-proxy-slider {
+  background: #3b82f6 !important;
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.38) !important;
+}
+html[data-theme="dark"] input:disabled + .slider,
+html[data-theme="dark"] input:disabled + .toggle-slider,
+html[data-theme="dark"] .device-proxy-input:disabled + .device-proxy-slider {
+  background: rgba(148, 163, 184, 0.16) !important;
+}
+html[data-theme="dark"] .toggle-slider:before,
+html[data-theme="dark"] .slider:before,
+html[data-theme="dark"] .air-charge-slider:before,
+html[data-theme="dark"] .device-proxy-slider:before {
+  background: #f8fafc !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45) !important;
+}
+html[data-theme="dark"] input:disabled + .slider:before,
+html[data-theme="dark"] input:disabled + .toggle-slider:before,
+html[data-theme="dark"] .device-proxy-input:disabled + .device-proxy-slider:before {
+  background: rgba(248, 250, 252, 0.55) !important;
+}
+/* 电量 / 用量进度条底槽 */
+html[data-theme="dark"] .air-inner .battery-level {
+  background: rgba(148, 163, 184, 0.25) !important;
+}
+html[data-theme="dark"] .air-inner .battery-fill {
+  background: #4f87ff !important;
+}
+
+/* ---------- ⑮ WiFi 设置页三处（用户实测反馈） ---------- */
+
+/* 1) 「WiFi频段：2.4G / 5G」文字分不出哪个在用：
+   ⑫ 段为了让它们脱离白玻璃底，给两者都写了 `color:#e2e8f0`，
+   把原本的「选中=蓝 / 未选中=灰」一起压平了。这里按原设计意图恢复区分。 */
+html[data-theme="dark"] .air-inner .mode-active-setting {
+  color: #93c5fd !important;
+  font-weight: 600 !important;
+}
+html[data-theme="dark"] .air-inner .mode-inactive-setting {
+  color: #94a3b8 !important;
+  font-weight: 400 !important;
+}
+
+/* 2) 信道雷达的「2.4 GHz / 5 GHz」切换：选中与未选中要一眼可分
+   （原先两边底色都来自深色按钮/玻璃规则、亮度接近，字色又一样） */
+html[data-theme="dark"] .radar-band-tabs {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+html[data-theme="dark"] .radar-tab-btn {
+  background: transparent !important;
+  color: #94a3b8 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .radar-tab-btn.active {
+  background: rgba(59, 130, 246, 0.28) !important;
+  color: #dbeafe !important;
+  box-shadow: none !important;
+}
+
+/* 3) 开关「关闭」态不再用中性灰：改成带蓝调的石板蓝，且比原先亮一档，
+   让「开(亮蓝) / 关(蓝灰)」始终是两种可辨的颜色 —— 切到 2.4G 时开关会
+   变为关闭态（该开关语义就是「5G 开关」，见 air-page-wifi.js:166），
+   此时它应该仍是一个看得清的控件，而不是"直接变灰"。
+   浅色模式下本来就是「浅灰 / 蓝」两色，未改动。 */
+html[data-theme="dark"] .toggle-slider,
+html[data-theme="dark"] .slider,
+html[data-theme="dark"] .air-charge-slider,
+html[data-theme="dark"] .device-proxy-slider {
+  background: #55657f !important;
+}
+
+/* ---------- ⑯ 信道雷达标题左侧的脉冲圆点 ----------
+   ⚠️ 2026-09-26：曾误判它是用户说的「丑丑的气泡」并把光环/动画压掉，
+   经用户确认**不是它**，已还原为原样式（绿 #10b981 + 2px 光环 + 呼吸动画）。
+   此处不再对它做任何深色覆盖。 */
+
+/* ---------- ⑰ 已按要求复原 ----------
+   曾给雷达图悬停气泡 `.radar-tooltip` 做了深色适配（不透明深底 + 分级字色），
+   用户确认那不是他说的「气泡」，**已整体复原**：
+   `.radar-tooltip` 现由 ⑫ 段的深玻璃底规则统一接管（与复原前一致），
+   不再有 ⑰ 段的独立覆盖。 */
+
+/* ---------- ⑱ Wi-Fi 频段指示：按频段配色（用户指定） ----------
+   开关本体与左侧「2.4G / 5G」指示块按当前频段着色：
+   **2.4G = 橙红、5G = 蓝**；正在用的那一半着色、另一半一律灰。
+   DOM 顺序固定为「2.4G 在前、/5G 在后」（air-page-wifi.js:170/172/266/270），
+   故用 :first-child / :last-child 判断是哪一半在用。
+   ⚠️ 浅色模式同一套配色写在 `air-page-wifi.css` 末尾，改一侧记得同步另一侧。 */
+html[data-theme="dark"] #switch-mode .toggle-slider {
+  background: #f97316 !important;
+  box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.35) !important;
+}
+html[data-theme="dark"] #switch-mode input:checked + .toggle-slider {
+  background: #3b82f6 !important;
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.38) !important;
+}
+html[data-theme="dark"] #wifi-mode-setting .mode-active-setting:first-child {
+  color: #fb923c !important;
+}
+html[data-theme="dark"] #wifi-mode-setting .mode-active-setting:last-child {
+  color: #93c5fd !important;
+}
+html[data-theme="dark"] #wifi-mode-setting .mode-inactive-setting {
+  color: #94a3b8 !important;
+}
+
+/* ---------- ⑲ AT 控制台（2026-09-27：由 :8080 内嵌 iframe 改为内联分页） ----------
+   组件类名 `.air-atc-*`，浅色样式在 `ui/air-atconsole.css`。
+   输入框沿用 `.air-inner input` 的既有深色规则，这里只补本页自己的组件。
+   ⚠️ 开关/选中态一律比通用态多一个类（`.is-active` / `.is-on` / `.is-primary`），
+   避免「特异性平手 + 后加载胜出」把状态压平。 */
+html[data-theme="dark"] .air-atc-tabs {
+  background: rgba(15, 23, 42, 0.55) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28) !important;
+}
+html[data-theme="dark"] .air-atc-tab {
+  color: #94a3b8 !important;
+}
+html[data-theme="dark"] .air-atc-tab:hover {
+  background: rgba(59, 130, 246, 0.16) !important;
+  color: #93c5fd !important;
+}
+html[data-theme="dark"] .air-atc-tab.is-active,
+html[data-theme="dark"] .air-atc-tab.is-active:hover {
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+}
+html[data-theme="dark"] .air-atc-card {
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+html[data-theme="dark"] .air-atc-card-head {
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="dark"] .air-atc-card-title {
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .air-atc-row {
+  border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+}
+html[data-theme="dark"] .air-atc-row-info h4 {
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .air-atc-row-info p,
+html[data-theme="dark"] .air-atc-hint,
+html[data-theme="dark"] .air-atc-card-desc {
+  color: #94a3b8 !important;
+}
+html[data-theme="dark"] .air-atc-hint code {
+  background: rgba(59, 130, 246, 0.18) !important;
+  color: #93c5fd !important;
+}
+html[data-theme="dark"] .air-atc-group-label {
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .air-atc-group-label b {
+  background: rgba(59, 130, 246, 0.18) !important;
+  color: #93c5fd !important;
+}
+html[data-theme="dark"] .air-atc-chip {
+  background: rgba(15, 23, 42, 0.55) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .air-atc-chip:hover {
+  border-color: rgba(96, 165, 250, 0.5) !important;
+  color: #93c5fd !important;
+}
+html[data-theme="dark"] .air-atc-chip.is-on {
+  background: rgba(59, 130, 246, 0.24) !important;
+  border-color: rgba(96, 165, 250, 0.5) !important;
+  color: #bfdbfe !important;
+}
+html[data-theme="dark"] .air-atc-btn {
+  background: rgba(96, 165, 250, 0.16) !important;
+  border-color: rgba(96, 165, 250, 0.3) !important;
+  color: #93c5fd !important;
+}
+html[data-theme="dark"] .air-atc-btn:hover {
+  background: rgba(96, 165, 250, 0.24) !important;
+}
+html[data-theme="dark"] .air-atc-btn.is-primary {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .air-atc-btn.is-primary:hover {
+  background: #1d4ed8 !important;
+}
+html[data-theme="dark"] .air-atc-btn:disabled {
+  background: rgba(148, 163, 184, 0.14) !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+  color: #94a3b8 !important;
+}
+html[data-theme="dark"] .air-atc-table th {
+  background: rgba(15, 23, 42, 0.6) !important;
+  color: #94a3b8 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="dark"] .air-atc-table td {
+  color: #cbd5e1 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+}
+html[data-theme="dark"] .air-atc-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+html[data-theme="dark"] .air-atc-table tbody tr.is-picked {
+  background: rgba(59, 130, 246, 0.18) !important;
+}
+html[data-theme="dark"] .air-atc-empty {
+  color: #94a3b8 !important;
+}
+html[data-theme="dark"] .air-atc-speed-item {
+  background: rgba(15, 23, 42, 0.55) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+html[data-theme="dark"] .air-atc-speed-item span,
+html[data-theme="dark"] .air-atc-speed-item small {
+  color: #94a3b8 !important;
+}
+html[data-theme="dark"] .air-atc-speed-item strong {
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .air-atc-progress,
+html[data-theme="dark"] .air-atc-progress::-webkit-progress-bar {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+html[data-theme="dark"] .air-atc-tip {
+  background: rgba(251, 191, 36, 0.13) !important;
+  border-color: rgba(251, 191, 36, 0.28) !important;
+  color: #fcd34d !important;
+}
+html[data-theme="dark"] .air-atc-tip strong {
+  color: #fde68a !important;
+}
+html[data-theme="dark"] .air-atc-status {
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .air-atc-status.is-ok {
+  color: #4ade80 !important;
+}
+html[data-theme="dark"] .air-atc-status.is-err {
+  color: #fca5a5 !important;
+}
+/* AT 输出框：与「快捷调试」页 #atCommandResponse 同一配方 */
+html[data-theme="dark"] .air-atc-out {
+  background: rgba(10, 15, 26, 0.85) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #38bdf8 !important;
+}
+html[data-theme="dark"] .air-atc-out i {
+  color: #93c5fd !important;
+}
+html[data-theme="dark"] .air-atc-out em {
+  color: #fca5a5 !important;
+}
+
+/* ---------- ⑳ 系统设置的确认条（.confirmation / .dialog）----------
+   形态是顶部滑入的轻提示条（定位对齐全站 toast），主色在 air-system.css / air-consistency.css；
+   这里只补深色一套。无遮罩，所以不用给 .confirmation 设背景。 */
+html[data-theme="dark"] .dialog {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42) !important;
+}
+html[data-theme="dark"] .dialog h2 {
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .dialog-cancel {
+  background: rgba(148, 163, 184, 0.16) !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .dialog-cancel:hover {
+  background: rgba(148, 163, 184, 0.24) !important;
+}
+html[data-theme="dark"] .dialog-confirm {
+  background: #e11d48 !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .dialog-confirm:hover {
+  background: #be123c !important;
+}
+
+/* ----------------------------------------------------------------------------
+   主题切换兜底过渡（2026-09-30）
+   切主题的瞬间由 JS 给 html 加 .air-theme-fading，约 0.6s 后移除。
+   这期间给所有元素补上「颜色类属性」的过渡：本文件里上百条直接写死的深色半透明底色
+   （rgba(15,23,42,.55) 之类，不走变量的部分）也能逐帧渐变，而不是「啪」地一跳。
+   修饰属性（transform / width / 布局）刻意不列，避免切换瞬间触发重排或影响动效。
+   注意：这里的 !important 只在切换窗口内存在，窗口一过组件自己的 hover 过渡就恢复原样。
+   刻意的例外：**不包含 html 与 body 自身**（下面没有 `html.air-theme-fading,` / `body`）——
+   ① html 上的 transition 保留给 --air-mix / --ink 等变量的过渡，被这条 !important 盖掉的话
+      渐变背景就又会跳变（本文件第一版踩过的坑）；
+   ② body 的底色与文字色都由 --air-mix / var(--ink) 驱动，本身已经是逐帧渐变；再叠一层
+      transition 会让"目标值每帧都在变"的颜色被反复延长起点，出现一两百毫秒的拖尾。
+   ---------------------------------------------------------------------------- */
+html.air-theme-fading *:not(body),
+html.air-theme-fading *::before,
+html.air-theme-fading *::after {
+  transition:
+    background-color .55s cubic-bezier(.45, .05, .25, 1),
+    background-image .55s cubic-bezier(.45, .05, .25, 1),
+    color .55s cubic-bezier(.45, .05, .25, 1),
+    border-color .55s cubic-bezier(.45, .05, .25, 1),
+    outline-color .55s cubic-bezier(.45, .05, .25, 1),
+    box-shadow .55s cubic-bezier(.45, .05, .25, 1),
+    text-shadow .55s cubic-bezier(.45, .05, .25, 1),
+    fill .55s cubic-bezier(.45, .05, .25, 1),
+    stroke .55s cubic-bezier(.45, .05, .25, 1),
+    opacity .55s cubic-bezier(.45, .05, .25, 1),
+    backdrop-filter .55s cubic-bezier(.45, .05, .25, 1),
+    -webkit-backdrop-filter .55s cubic-bezier(.45, .05, .25, 1) !important;
+}
+
+/* 无障碍：用户要求减少动效时，主题切换也直接瞬时完成 */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    transition: none !important;
+  }
+  html.air-theme-fading,
+  html.air-theme-fading *,
+  html.air-theme-fading *::before,
+  html.air-theme-fading *::after {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "log": { "loglevel": "warning", "access": "/tmp/udptest_multi.log", "error": "/tmp/udptest_multi.err" },
+  "inbounds": [
+    { "listen": "0.0.0.0", "port": 15353, "protocol": "dokodemo-door",
+      "settings": { "address": "1.1.1.1", "port": 53, "network": "udp", "timeout": 10 }, "tag": "t-cf" },
+    { "listen": "0.0.0.0", "port": 15355, "protocol": "dokodemo-door",
+      "settings": { "address": "8.8.8.8", "port": 53, "network": "udp", "timeout": 10 }, "tag": "t-google" },
+    { "listen": "0.0.0.0", "port": 15356, "protocol": "dokodemo-door",
+      "settings": { "address": "9.9.9.9", "port": 53, "network": "udp", "timeout": 10 }, "tag": "t-quad9" },
+    { "listen": "0.0.0.0", "port": 15357, "protocol": "dokodemo-door",
+      "settings": { "address": "208.67.222.222", "port": 53, "network": "udp", "timeout": 10 }, "tag": "t-opendns" },
+    { "listen": "0.0.0.0", "port": 15358, "protocol": "dokodemo-door",
+      "settings": { "address": "1.1.1.1", "port": 53, "network": "udp", "timeout": 10 }, "tag": "t-direct" }
+  ],
+  "outbounds": [
+    {
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          { "address": "192.69.94.58", "port": 443,
+            "users": [ { "encryption": "none", "flow": "xtls-rprx-vision", "id": "de04c259-c5ab-48b5-c37b-7ba81cb5b87b" } ] }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "realitySettings": {
+          "publicKey": "HZGPszzvC-uyGbifMlourvNe9Ugt2KSpefTrXjDOASA",
+          "serverName": "aws.amazon.com", "shortId": "d61eef", "spiderX": "/NZyUIerYJnJUTZ0"
+        },
+        "security": "reality"
+      },
+      "tag": "proxy"
+    },
+    { "protocol": "freedom", "settings": {}, "tag": "direct" },
+    { "protocol": "blackhole", "settings": {}, "tag": "block" }
+  ],
+  "routing": {
+    "rules": [
+      { "inboundTag": ["t-cf", "t-google", "t-quad9", "t-opendns"], "outboundTag": "proxy", "type": "field" },
+      { "inboundTag": ["t-direct"], "outboundTag": "direct", "type": "field" }
+    ]
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "login_page": {
+    "cardBg": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "cardBackdrop": "none",
+    "hasVisitorBtn": true,
+    "visitorBtnText": "以访客身份浏览（只读）",
+    "hasCanvas": false
+  },
+  "topbar_and_egg": {
+    "moonIconHref": "#i-moon-crescent",
+    "hasFullBtn": true,
+    "hasThemeBtn": true,
+    "hasIdentityBtn": true,
+    "hasAudio": true,
+    "audioSrc": "/StarWish.mp3",
+    "eggReady": false
+  },
+  "mobile_overflow_dashboard": [],
+  "charts_check": {
+    "monitor": {
+      "exists": true,
+      "svgCount": 13,
+      "canvasCount": 0,
+      "hasTooltipDom": 13
+    },
+    "clashweb": {
+      "exists": true,
+      "svgCount": 2,
+      "canvasCount": 0,
+      "hasTooltipDom": 0
+    },
+    "devices": {
+      "exists": true,
+      "svgCount": 4,
+      "canvasCount": 0,
+      "hasTooltipDom": 0
+    },
+    "tfcweb": {
+      "exists": true,
+      "svgCount": 3,
+      "canvasCount": 0,
+      "hasTooltipDom": 0
+    },
+    "usbmodeweb": {
+      "exists": true,
+      "svgCount": 1,
+      "canvasCount": 0,
+      "hasTooltipDom": 1
+    }
+  },
+  "atweb_check": {
+    "tabs": [
+      {
+        "id": "band",
+        "text": "频段锁定",
+        "active": true
+      },
+      {
+        "id": "station",
+        "text": "小区锁定",
+        "active": false
+      },
+      {
+        "id": "debug",
+        "text": "AT 调试",
+        "active": false
+      },
+      {
+        "id": "sms",
+        "text": "短信",
+        "active": false
+      },
+      {
+        "id": "speed",
+        "text": "网络测速",
+        "active": false
+      }
+    ],
+    "totalBands": 0,
+    "disabledBands": [],
+    "hasSpeedCard": false
+  },
+  "proxy_check": {
+    "switches": [
+      {
+        "id": "proxy-toggle",
+        "checked": true,
+        "disabled": false
+      },
+      {
+        "id": "proxy-dns-tunnel",
+        "checked": true,
+        "disabled": false
+      },
+      {
+        "id": "proxy-ipv6-reject",
+        "checked": true,
+        "disabled": false
+      },
+      {
+        "id": "proxy-ipv6-udp-block",
+        "checked": true,
+        "disabled": false
+      },
+      {
+        "id": "proxy-quic-block",
+        "checked": false,
+        "disabled": false
+      },
+      {
+        "id": "proxy-udp-strict",
+        "checked": false,
+        "disabled": false
+      },
+      {
+        "id": "proxy-strict-mode",
+        "checked": false,
+        "disabled": false
+      },
+      {
+        "id": "bypass-enabled",
+        "checked": false,
+        "disabled": false
+      }
+    ],
+    "textareaStyle": {
+      "color": "rgb(30, 41, 59)",
+      "bg": "rgb(255, 255, 255)"
+    }
+  },
+  "visitor_check": {
+    "htmlRole": "visitor",
+    "visibleLinks": [
+      "dashboard",
+      "monitor",
+      "clashweb",
+      "usbmodeweb",
+      "devices",
+      "tfcweb",
+      "chargeweb"
+    ],
+    "avatarText": "访客"
+  }
+}

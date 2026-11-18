@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIM卡管理</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f0f0;
+            height: calc(100% - 20px);
+            overflow-y: auto;
+        }
+
+        .container {
+            background-color: white;
+            padding: 10px 0px;
+            min-height: calc(100% - 20px);
+            box-sizing: border-box;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin: 0 0 12px 0;
+            font-size: 18px;
+            border-bottom: 1px solid #2196F3;
+            padding-bottom: 8px;
+            width: 100%;
+        }
+        
+        .stats-box {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .stats-box h2 {
+            margin: 0;
+            font-size: 15px;
+            color: #444;
+        }
+        
+        .stats-content {
+            font-size: 13px;
+            line-height: 1.4;
+            width: 100%;
+        }
+        
+        .setting-group {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            position: relative;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .setting-group h2 {
+            margin: 0 0 16px 0;
+            font-size: 15px;
+            color: #444;
+        }
+        
+        .btn {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 25px;
+            transition: background-color 0.2s;
+            width: 120px;
+            text-align: center;
+        }
+        
+        .btn:active {
+            opacity: 0.8;
+        }
+        
+        .btn-disabled {
+            background-color: #9E9E9E;
+            cursor: not-allowed;
+        }
+        
+        .control-group {
+            margin: 6px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+        }
+        
+        .setting-label {
+            display: inline-block;
+            width: 80px;
+            text-align: left;
+            font-size: 13px;
+        }
+        
+        .sim-icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 5px;
+            vertical-align: middle;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%232196F3"><path d="M18,3H6A2,2 0 0,0 4,5V19A2,2 0 0,0 6,21H18A2,2 0 0,0 20,19V5A2,2 0 0,0 18,3M18,19H6V5H18V19M15,17H9V7H15V17Z"/></svg>');
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+        
+        .network-icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 5px;
+            vertical-align: middle;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%232196F3"><path d="M21,11L18.8,11C18.4,9.8 17.3,9 16,9C14.7,9 13.6,9.8 13.2,11L11,11V5.73C11.6,5.39 12,4.74 12,4C12,2.9 11.1,2 10,2S8,2.9 8,4C8,4.74 8.4,5.39 9,5.73V11H6.8C6.4,9.8 5.3,9 4,9C2.7,9 1.6,9.8 1.2,11H0V13H1.2C1.6,14.2 2.7,15 4,15C5.3,15 6.4,14.2 6.8,13H9V18.27C8.4,18.61 8,19.26 8,20C8,21.1 8.9,22 10,22S12,21.1 12,20C12,19.26 11.6,18.61 11,18.27V13H13.2C13.6,14.2 14.7,15 16,15C17.3,15 18.4,14.2 18.8,13H21V11Z"/></svg>');
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            transform: translateY(-100%);
+            background-color: #a4eeba;
+            color: rgb(24, 24, 24);
+            padding: 8px 16px;
+            border-radius: 0 0 6px 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+            font-size: 14px;
+            z-index: 9999;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+        }
+        
+        .toast.error {
+            background-color: #ffcdd2;
+            color: #c62828;
+        }
+        
+        .toast.info {
+            background-color: #bbdefb;
+            color: #1565c0;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+        
+        .sim-status-display {
+            font-size: 14px;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .current-sim {
+            color: #2196F3;
+        }
+        
+        .current-network {
+            color: #4CAF50;
+        }
+        
+        /* 网络模式描述样式 */
+        .network-desc {
+            font-size: 12px;
+            color: #666;
+            margin-left: 10px;
+        }
+        
+        /* 分隔线 */
+        .divider {
+            height: 1px;
+            background-color: #ddd;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><span class="sim-icon"></span>SIM卡与网络管理</h1>
+        
+        <!-- 当前状态显示 -->
+        <div class="stats-box">
+            <h2>当前状态</h2>
+            <div class="stats-content">
+                <!-- SIM卡状态 -->
+                <div class="control-group">
+                    <span class="setting-label">当前卡槽：</span>
+                    <span id="current-sim" class="sim-status-display current-sim">加载中...</span>
+                </div>
+                
+                <div class="divider"></div>
+                
+                <!-- 网络模式状态 -->
+                <div class="control-group">
+                    <span class="setting-label">网络模式：</span>
+                    <span id="current-network-mode" class="sim-status-display current-network">加载中...</span>
+                    <span id="network-mode-desc" class="network-desc"></span>
+                </div>
+                <div class="control-group">
+                    <span class="setting-label">模式代码：</span>
+                    <span id="network-mode-code" class="network-desc"></span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SIM卡切换区域 -->
+        <div class="setting-group">
+            <h2>SIM卡切换</h2>
+            
+            <div class="button-group">
+                <button class="btn" id="switch-to-sim1">切换到SIM1</button>
+                <button class="btn" id="switch-to-sim2">切换到SIM2</button>
+            </div>
+        </div>
+        
+        <!-- 网络模式切换区域 -->
+        <div class="setting-group">
+            <h2><span class="network-icon"></span>网络模式切换</h2>
+            
+            <div class="button-group">
+                <button class="btn" id="switch-to-auto">自动模式</button>
+                <button class="btn" id="switch-to-5g">仅5G模式</button>
+                <button class="btn" id="switch-to-4g">仅4G模式</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">
+        <span id="toast-text"></span>
+    </div>
+
+    <script>
+        let currentSimData = {};
+        let currentNetworkData = {};
+
+        window.onload = function() {
+            loadSimData();
+            loadNetworkModeData();
+            setupButtonEvents();
+        };
+        
+        function setupButtonEvents() {
+            // SIM卡切换按钮
+            document.getElementById('switch-to-sim1').addEventListener('click', function() {
+                switchSimCard('SIM1');
+            });
+            
+            document.getElementById('switch-to-sim2').addEventListener('click', function() {
+                switchSimCard('SIM2');
+            });
+            
+            // 网络模式切换按钮
+            document.getElementById('switch-to-auto').addEventListener('click', function() {
+                switchNetworkMode('auto');
+            });
+            
+            document.getElementById('switch-to-5g').addEventListener('click', function() {
+                switchNetworkMode('5g_only');
+            });
+            
+            document.getElementById('switch-to-4g').addEventListener('click', function() {
+                switchNetworkMode('4g_only');
+            });
+        }
+        
+        function loadSimData() {
+            fetch('/cgi-bin/traffic.cgi?action=get_wifi')
+                .then(response => {
+                    if (!response.ok) throw new Error('网络请求失败');
+                    return response.json();
+                })
+                .then(data => {
+                    currentSimData = data;
+                    updateSimDisplay(data);
+                })
+                .catch(error => {
+                    console.error('加载SIM卡数据失败:', error);
+                    document.getElementById('current-sim').textContent = '加载失败';
+                });
+        }
+        
+        function loadNetworkModeData() {
+            fetch('/cgi-bin/traffic.cgi?action=get_network_mode')
+                .then(response => {
+                    if (!response.ok) throw new Error('网络请求失败');
+                    return response.json();
+                })
+                .then(data => {
+                    currentNetworkData = data;
+                    updateNetworkModeDisplay(data);
+                })
+                .catch(error => {
+                    console.error('加载网络模式数据失败:', error);
+                    document.getElementById('current-network-mode').textContent = '加载失败';
+                });
+        }
+        
+        function updateSimDisplay(data) {
+            const currentSim = data.sim_status || '未知';
+            document.getElementById('current-sim').textContent = currentSim;
+            
+            const sim1Btn = document.getElementById('switch-to-sim1');
+            const sim2Btn = document.getElementById('switch-to-sim2');
+            
+            if (currentSim === 'SIM1') {
+                sim1Btn.disabled = true;
+                sim1Btn.className = 'btn btn-disabled';
+                sim2Btn.disabled = false;
+                sim2Btn.className = 'btn';
+            } else if (currentSim === 'SIM2') {
+                sim1Btn.disabled = false;
+                sim1Btn.className = 'btn';
+                sim2Btn.disabled = true;
+                sim2Btn.className = 'btn btn-disabled';
+            } else {
+                sim1Btn.disabled = false;
+                sim1Btn.className = 'btn';
+                sim2Btn.disabled = false;
+                sim2Btn.className = 'btn';
+            }
+        }
+        
+        function updateNetworkModeDisplay(data) {
+            const currentMode = data.network_mode || '未知';
+            const modeCode = data.mode_code || '未知';
+            const modeDesc = data.mode_desc || '';
+            
+            document.getElementById('current-network-mode').textContent = currentMode;
+            document.getElementById('network-mode-code').textContent = modeCode;
+            document.getElementById('network-mode-desc').textContent = modeDesc;
+            
+            // 更新按钮状态
+            const autoBtn = document.getElementById('switch-to-auto');
+            const fiveGBtn = document.getElementById('switch-to-5g');
+            const fourGBtn = document.getElementById('switch-to-4g');
+            
+            // 重置所有按钮
+            autoBtn.disabled = false;
+            autoBtn.className = 'btn';
+            fiveGBtn.disabled = false;
+            fiveGBtn.className = 'btn';
+            fourGBtn.disabled = false;
+            fourGBtn.className = 'btn';
+            
+            // 根据当前模式禁用相应按钮
+            if (currentMode.includes('自动模式')) {
+                autoBtn.disabled = true;
+                autoBtn.className = 'btn btn-disabled';
+            } else if (currentMode.includes('仅5G')) {
+                fiveGBtn.disabled = true;
+                fiveGBtn.className = 'btn btn-disabled';
+            } else if (currentMode.includes('仅4G')) {
+                fourGBtn.disabled = true;
+                fourGBtn.className = 'btn btn-disabled';
+            }
+        }
+        
+        function switchSimCard(targetSim) {
+            // 显示切换中提示
+            showToast('SIM卡切换中...', 'info');
+            
+            // 禁用所有SIM卡切换按钮防止重复点击
+            document.getElementById('switch-to-sim1').disabled = true;
+            document.getElementById('switch-to-sim2').disabled = true;
+            document.getElementById('switch-to-sim1').className = 'btn btn-disabled';
+            document.getElementById('switch-to-sim2').className = 'btn btn-disabled';
+            
+            fetch('/cgi-bin/traffic.cgi', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: `action=switch_sim&target_sim=${targetSim}`
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('切换失败');
+                return response.json();
+            })
+            .then(data => {
+                showToast(data.message || `已切换到${targetSim}`);
+                
+                // 切换完成后2秒刷新页面
+                setTimeout(() => {
+                    loadSimData();
+                }, 2000);
+            })
+            .catch(error => {
+                const message = `切换到${targetSim}失败: ` + error.message;
+                showToast(message, 'error');
+                
+                // 失败后也刷新数据恢复按钮状态
+                setTimeout(() => {
+                    loadSimData();
+                }, 2000);
+            });
+        }
+        
+        function switchNetworkMode(targetMode) {
+            let modeName = '';
+            switch(targetMode) {
+                case 'auto': modeName = '自动模式'; break;
+                case '5g_only': modeName = '仅5G模式'; break;
+                case '4g_only': modeName = '仅4G模式'; break;
+            }
+            
+            // 显示切换中提示
+            showToast(`${modeName}切换中...`, 'info');
+            
+            // 禁用所有网络模式按钮防止重复点击
+            const networkBtns = ['switch-to-auto', 'switch-to-5g', 'switch-to-4g'];
+            networkBtns.forEach(id => {
+                const btn = document.getElementById(id);
+                btn.disabled = true;
+                btn.className = 'btn btn-disabled';
+            });
+            
+            fetch('/cgi-bin/traffic.cgi', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: `action=switch_network_mode&target_mode=${targetMode}`
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('网络模式切换失败');
+                return response.json();
+            })
+            .then(data => {
+                showToast(data.message || `已切换到${modeName}`);
+                
+                // 切换完成后2秒刷新页面
+                setTimeout(() => {
+                    loadNetworkModeData();
+                }, 2000);
+            })
+            .catch(error => {
+                const message = `${modeName}切换失败: ` + error.message;
+                showToast(message, 'error');
+                
+                // 失败后也刷新数据恢复按钮状态
+                setTimeout(() => {
+                    loadNetworkModeData();
+                }, 2000);
+            });
+        }
+        
+        function showToast(text, type = '') {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            
+            toastText.textContent = text;
+            
+            // 根据类型设置不同的样式
+            if (type === 'error') {
+                toast.className = 'toast error';
+            } else if (type === 'info') {
+                toast.className = 'toast info';
+            } else {
+                toast.className = 'toast';
+            }
+            
+            toast.classList.add('show');
+            
+            if (toast.timeoutId) {
+                clearTimeout(toast.timeoutId);
+            }
+            
+            // 如果是切换中提示，不自动关闭
+            if (type !== 'info') {
+                toast.timeoutId = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+        }
+    </script>
+</body>
+</html>

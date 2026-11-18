@@ -1,0 +1,389 @@
+{
+  "light": {
+    "dashboard": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "monitor": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "clashweb": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "usbmodeweb": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "devices": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "tfcweb": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "proxyweb": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "chargeweb": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "atweb": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [
+        {
+          "tag": "button",
+          "id": "atc-sp-stop",
+          "cls": "air-atc-btn",
+          "text": "停止",
+          "cr": 2.28,
+          "fg": "rgb(150,164,184)",
+          "bg": "rgb(240,243,248)",
+          "font": 14
+        }
+      ],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "terminalweb": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "atcommand": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [
+        "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+      ],
+      "console_errors": []
+    },
+    "clashui": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [
+        "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+      ],
+      "console_errors": []
+    }
+  },
+  "light_mobile": {
+    "dashboard": {
+      "overflows": [
+        {
+          "tag": "table",
+          "id": "",
+          "cls": "network-table",
+          "right": 551,
+          "docW": 390
+        },
+        {
+          "tag": "thead",
+          "id": "",
+          "cls": "",
+          "right": 551,
+          "docW": 390
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "cls": "",
+          "right": 551,
+          "docW": 390
+        },
+        {
+          "tag": "th",
+          "id": "",
+          "cls": "",
+          "right": 458,
+          "docW": 390
+        },
+        {
+          "tag": "small",
+          "id": "",
+          "cls": "",
+          "right": 437,
+          "docW": 390
+        }
+      ],
+      "brokenControls": []
+    },
+    "monitor": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "clashweb": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "usbmodeweb": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "devices": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "tfcweb": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "proxyweb": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "chargeweb": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "atweb": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "terminalweb": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "atcommand": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "clashui": {
+      "overflows": [],
+      "brokenControls": []
+    }
+  },
+  "dark": {
+    "dashboard": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "monitor": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "clashweb": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "usbmodeweb": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "devices": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "tfcweb": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "proxyweb": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "chargeweb": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "atweb": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "terminalweb": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [],
+      "console_errors": []
+    },
+    "atcommand": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [
+        "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+      ],
+      "console_errors": []
+    },
+    "clashui": {
+      "exists": true,
+      "overflows": [],
+      "lowContrasts": [],
+      "brokenControls": [],
+      "page_errors": [
+        "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+      ],
+      "console_errors": []
+    }
+  },
+  "dark_mobile": {
+    "dashboard": {
+      "overflows": [
+        {
+          "tag": "table",
+          "id": "",
+          "cls": "network-table",
+          "right": 551,
+          "docW": 390
+        },
+        {
+          "tag": "thead",
+          "id": "",
+          "cls": "",
+          "right": 551,
+          "docW": 390
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "cls": "",
+          "right": 551,
+          "docW": 390
+        },
+        {
+          "tag": "th",
+          "id": "",
+          "cls": "",
+          "right": 458,
+          "docW": 390
+        },
+        {
+          "tag": "small",
+          "id": "",
+          "cls": "",
+          "right": 437,
+          "docW": 390
+        }
+      ],
+      "brokenControls": []
+    },
+    "monitor": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "clashweb": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "usbmodeweb": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "devices": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "tfcweb": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "proxyweb": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "chargeweb": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "atweb": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "terminalweb": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "atcommand": {
+      "overflows": [],
+      "brokenControls": []
+    },
+    "clashui": {
+      "overflows": [],
+      "brokenControls": []
+    }
+  }
+}

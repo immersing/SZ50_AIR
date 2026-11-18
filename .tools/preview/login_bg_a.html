@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>预览 A · 浅色柔光跟随</title>
+<style>
+    :root {
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --border-radius: 10px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; }
+
+    html, body { height: 100%; }
+
+    body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eaeef5;
+        overflow: hidden;
+    }
+
+    /* ---------- 背景：跟随鼠标的柔光斑 ---------- */
+    .bg {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        z-index: 0;
+        background:
+            radial-gradient(1200px 800px at 15% 10%, #f6f9ff 0%, rgba(246, 249, 255, 0) 62%),
+            #e7edf6;
+    }
+
+    .blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(64px);
+        will-change: transform;
+        pointer-events: none;
+        transition: opacity .6s ease;
+    }
+
+    /* 四团大色斑：体积大、饱和低，负责氛围 */
+    .b1 { width: 62vmax; height: 62vmax; top: -22vmax; left: -18vmax; opacity: .78;
+          background: radial-gradient(circle at 50% 50%, #5b8dff 0%, rgba(91, 141, 255, 0) 66%); }
+    .b2 { width: 54vmax; height: 54vmax; top: 18vmax; left: 50vmax; opacity: .70;
+          background: radial-gradient(circle at 50% 50%, #a78bfa 0%, rgba(167, 139, 250, 0) 66%); }
+    .b3 { width: 48vmax; height: 48vmax; top: 40vmax; left: -10vmax; opacity: .62;
+          background: radial-gradient(circle at 50% 50%, #4dd9f0 0%, rgba(77, 217, 240, 0) 66%); }
+    .b4 { width: 42vmax; height: 42vmax; top: -12vmax; left: 56vmax; opacity: .58;
+          background: radial-gradient(circle at 50% 50%, #f0a8e8 0%, rgba(240, 168, 232, 0) 66%); }
+
+    /* 跟随鼠标的小亮核：位移更大、响应更快 —— 让"跟着鼠标"这件事一眼可见 */
+    .core {
+        width: 30vmax; height: 30vmax; opacity: .55; filter: blur(46px);
+        background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .95) 0%, rgba(150, 185, 255, .55) 38%, rgba(150, 185, 255, 0) 72%);
+    }
+
+    /* 很淡的网格，让背景不至于太空 */
+    .grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(to right, rgba(70, 90, 130, .06) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(70, 90, 130, .06) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(120% 90% at 50% 40%, #000 25%, transparent 85%);
+        -webkit-mask-image: radial-gradient(120% 90% at 50% 40%, #000 25%, transparent 85%);
+    }
+
+    /* ---------- 登录卡片（与线上登录页一致） ---------- */
+    .login-card {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 360px;
+        margin: 20px;
+        background: rgba(255, 255, 255, .84);
+        backdrop-filter: blur(16px) saturate(150%);
+        -webkit-backdrop-filter: blur(16px) saturate(150%);
+        border: 1px solid rgba(226, 232, 240, .9);
+        border-radius: var(--border-radius);
+        padding: 32px 28px 28px;
+        box-shadow: 0 18px 48px rgba(35, 48, 74, .14);
+    }
+
+    .login-head { text-align: center; margin-bottom: 24px; }
+    .login-head .logo {
+        width: 46px; height: 46px; margin: 0 auto 14px;
+        display: flex; align-items: center; justify-content: center;
+        background: #eff6ff; border-radius: 12px;
+    }
+    .login-head .logo svg { width: 24px; height: 24px; stroke: var(--primary); stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .login-head h1 { font-size: 19px; font-weight: 600; color: #1e293b; margin-bottom: 6px; }
+    .login-head p { font-size: 13px; color: #64748b; }
+
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 7px; }
+    .field input {
+        width: 100%; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 8px;
+        font-size: 15px; color: #1e293b; background: #f8fafc; transition: all .25s ease;
+    }
+    .field input:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+
+    .login-submit {
+        width: 100%; padding: 13px; margin-top: 4px; border: none; border-radius: 8px;
+        background: var(--primary); color: #fff; font-size: 16px; font-weight: 600;
+        cursor: pointer; transition: all .25s ease;
+    }
+    .login-submit:hover { background: var(--primary-hover); }
+    .login-submit:active { transform: scale(.99); }
+
+    .hint { position: fixed; left: 18px; bottom: 16px; z-index: 3; font-size: 12px; color: #94a3b8; }
+</style>
+</head>
+<body>
+    <div class="bg">
+        <span class="blob b1"></span>
+        <span class="blob b2"></span>
+        <span class="blob b3"></span>
+        <span class="blob b4"></span>
+        <span class="blob core"></span>
+        <span class="grid"></span>
+    </div>
+
+    <form class="login-card" onsubmit="return false">
+        <div class="login-head">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="10.5" width="16" height="10" rx="2"></rect>
+                    <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path>
+                </svg>
+            </div>
+            <h1>SZ50 后台</h1>
+            <p>请输入账号密码登录</p>
+        </div>
+        <div class="field">
+            <label for="username">用户名</label>
+            <input id="username" type="text">
+        </div>
+        <div class="field">
+            <label for="password">密码</label>
+            <input id="password" type="password">
+        </div>
+        <button class="login-submit" type="submit">登录</button>
+    </form>
+
+    <div class="hint">预览 A · 浅色柔光跟随鼠标</div>
+
+<script>
+/* 柔光斑跟随鼠标：不同系数制造视差；小亮核跟得更快，让"跟随"一眼可见 */
+(function () {
+    var layers = [
+        { el: document.querySelector('.b1'),   k: 1.05,  ease: 0.055, ox: 0, oy: 0 },
+        { el: document.querySelector('.b2'),   k: -0.80, ease: 0.055, ox: 0, oy: 0 },
+        { el: document.querySelector('.b3'),   k: 0.62,  ease: 0.055, ox: 0, oy: 0 },
+        { el: document.querySelector('.b4'),   k: -0.48, ease: 0.055, ox: 0, oy: 0 },
+        { el: document.querySelector('.core'), k: 1.75,  ease: 0.13,  ox: 0, oy: 0 }
+    ];
+    var SW = 150;   // 跟随幅度（像素，按系数缩放）
+    var tx = 0, ty = 0, t0 = performance.now();
+
+    window.addEventListener('mousemove', function (e) {
+        tx = e.clientX / window.innerWidth - 0.5;
+        ty = e.clientY / window.innerHeight - 0.5;
+    }, { passive: true });
+
+    var auto = matchMedia('(hover: none)').matches;
+    if (auto) window.addEventListener('touchstart', function () { auto = true; }, { passive: true });
+
+    (function loop(now) {
+        var t = (now - t0) / 1000;
+        if (auto) { tx = Math.sin(t * 0.34) * 0.44; ty = Math.cos(t * 0.26) * 0.44; }
+        var breathe = 1 + Math.sin(t * 0.55) * 0.045;
+        for (var i = 0; i < layers.length; i++) {
+            var L = layers[i];
+            var gx = tx * SW * L.k, gy = ty * SW * L.k;
+            // 每层各自缓动：速度快慢不同，运动就有层次
+            L.ox += (gx - L.ox) * L.ease;
+            L.oy += (gy - L.oy) * L.ease;
+            var s = (i === 4 ? 1 : breathe);
+            L.el.style.transform = 'translate3d(' + L.ox.toFixed(2) + 'px,' + L.oy.toFixed(2) + 'px,0) scale(' + s.toFixed(3) + ')';
+        }
+        requestAnimationFrame(loop);
+    })(t0);
+})();
+</script>
+</body>
+</html>

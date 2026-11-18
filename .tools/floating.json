@@ -1,0 +1,27 @@
+{
+ "houseBaseY": 836,
+ "houseDrawY": 844,
+ "house": {
+  "x": 0.3,
+  "w": 0.024,
+  "h": 0.03
+ },
+ "trees": 16,
+ "smokes": 5,
+ "towerX": 0.68,
+ "gapCols": 88,
+ "scannedCols": 360,
+ "doorWarm": 8,
+ "winWarm": 40,
+ "towerTopY": 730,
+ "towerTopFrac": 0.811,
+ "H": 900,
+ "帧率": [
+  64,
+  60,
+  60,
+  60,
+  60
+ ],
+ "报错": []
+}

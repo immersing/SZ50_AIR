@@ -1,0 +1,89 @@
+theme = dark
+
+================ 网络概览 (dashboard) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 状态监测 (monitor) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 网络与SIM (clashweb) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ WiFi设置 (usbmodeweb) : 文字低对比度 1 (1 类) / 浅底亮块 1 ================
+  [ 1.66] div#radar-scan-status.radar-scan-status            字rgb(147, 197, 253)     底rgb(239,246,255)  L=0.915 11px x1 :: 探测完成：发现 47 个周围热点，已生成频域图与信号
+          rule> .radar-scan-status => color:rgb(37, 99, 235);bg:rgb(239, 246, 255);bgimg:initial
+          rule> html[data-theme="dark"] .metric-kicker, html[data-theme="dark"] .sta => color:rgb(147, 197, 253)
+  [BRIGHT 0.915 area=  38176] div#radar-scan-status.radar-scan-status              rgb(239, 246, 255) +grad
+          rule> .radar-scan-status => color:rgb(37, 99, 235);bg:rgb(239, 246, 255);bgimg:initial
+          rule> html[data-theme="dark"] .metric-kicker, html[data-theme="dark"] .sta => color:rgb(147, 197, 253)
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 连接设备 (devices) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 流量管理 (tfcweb) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 代理设置 (proxyweb) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 电池设置 (chargeweb) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 快捷调试 (atcommand) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 系统设置 (clashui) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+-> .tools/dark_audit.json

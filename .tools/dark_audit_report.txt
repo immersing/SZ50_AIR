@@ -1,0 +1,457 @@
+theme = dark
+
+================ 网络概览 (dashboard) : 文字低对比度 12 (12 类) / 浅底亮块 7 ================
+  [ 1.02] span.network-primary                               字rgb(241, 245, 249)     底rgb(238,243,252)  L=0.893 10px x1 :: 5G
+          rule> .network-primary => color:var(--ink)
+          rule> html[data-theme="dark"] .stat-value, html[data-theme="dark"] .card-t => color:rgb(241, 245, 249)
+  [ 1.69] strong.trend-value                                 字rgb(38, 60, 88)        底rgb(11,16,27)     L=0.005 14px x1 :: -62.6 dBm
+          rule> .trend-value => color:rgb(38, 60, 88)
+  [ 1.99] strong#chargeStatus                                字rgb(46, 70, 105)       底rgb(11,16,27)     L=0.005 23px x1 :: 未充电
+          rule> .device-highlights strong => color:rgb(46, 70, 105)
+  [ 1.99] strong#battery-temp                                字rgb(46, 70, 105)       底rgb(11,16,27)     L=0.005 23px x1 :: 40.1 °C
+          rule> .device-highlights strong => color:rgb(46, 70, 105)
+  [ 2.07] span                                               字rgb(82, 196, 26)       底rgb(237,247,243)  L=0.91  10px x1 :: ✓ 已开启
+  [ 2.53] span.network-secondary                             字rgb(140, 155, 178)     底rgb(238,243,252)  L=0.893 9px x1 :: NR
+          rule> .network-secondary => color:rgb(140, 155, 178)
+  [ 2.55] b#dl                                               字rgb(60, 86, 125)       底rgb(11,16,27)     L=0.005 15px x1 :: 300 Mbps
+          rule> .cell-contract b => color:rgb(60, 86, 125)
+  [ 2.55] b#ul                                               字rgb(60, 86, 125)       底rgb(11,16,27)     L=0.005 15px x1 :: 100 Mbps
+          rule> .cell-contract b => color:rgb(60, 86, 125)
+  [ 2.55] b#qci                                              字rgb(60, 86, 125)       底rgb(11,16,27)     L=0.005 15px x1 :: 9
+          rule> .cell-contract b => color:rgb(60, 86, 125)
+  [ 3.15] span.trend-name                                    字rgb(82, 100, 124)      底rgb(11,16,27)     L=0.005 12px x1 :: 强度 RSRP
+          rule> .trend-name => color:rgb(82, 100, 124)
+  [ 3.37] small#battery-estimate-label                       字rgb(100, 116, 139)     底rgb(24,34,49)     L=0.015 11px x1 :: 预计电池续航 (未充电)
+          rule> .battery-estimate-content small => color:rgb(100, 116, 139)
+  [ 3.68] button.btn.primary                                 字rgb(255, 255, 255)     底rgb(59,130,246)   L=0.235 12px x1 :: Wi-Fi 设置
+          rule> .btn.primary => color:rgb(255, 255, 255)
+          rule> .btn, .air-inner .btn, .air-charge-btn-save, .air-charge-btn, .pwd-s => color:var(--ui-ink)
+          rule> .btn.primary, .btn-primary, .pwd-save, .radar-scan-btn, .btn-auto-sw => color:var(--ui-blue);bg:rgba(55, 108, 244, 0.14);bgimg:initial
+  [BRIGHT 0.938 area=    841] span.stat-icon.amber                                 rgb(255, 247, 235) +grad
+          rule> .stat-icon => color:rgb(113, 145, 212);bg:rgb(241, 245, 254);bgimg:initial
+          rule> .stat-icon.amber => color:rgb(201, 155, 87);bg:rgb(255, 247, 235);bgimg:initial
+  [BRIGHT 0.918 area=    841] span.stat-icon.mint                                  rgb(238, 248, 244) +grad
+          rule> .stat-icon => color:rgb(113, 145, 212);bg:rgb(241, 245, 254);bgimg:initial
+          rule> .stat-icon.mint => color:rgb(92, 157, 137);bg:rgb(238, 248, 244);bgimg:initial
+  [BRIGHT 0.912 area=    841] span.stat-icon                                       rgb(241, 245, 254) +grad
+          rule> .stat-icon => color:rgb(113, 145, 212);bg:rgb(241, 245, 254);bgimg:initial
+  [BRIGHT  0.91 area=   1194] span#wifiSwitchStatus.pill                           rgb(237, 247, 243) +grad
+          rule> .pill => color:var(--green);bg:rgb(237, 247, 243);bgimg:initial
+  [BRIGHT  0.91 area=    644] span                                                 rgba(0, 0, 0, 0) +grad
+  [BRIGHT 0.893 area=    908] span.network-type                                    rgb(238, 243, 252) +grad
+          rule> .nearby-card .network-type => bg:rgb(238, 243, 252);bgimg:initial
+  [BRIGHT 0.884 area=    841] span.stat-icon.violet                                rgb(243, 240, 252) +grad
+          rule> .stat-icon => color:rgb(113, 145, 212);bg:rgb(241, 245, 254);bgimg:initial
+          rule> .stat-icon.violet => color:rgb(151, 132, 189);bg:rgb(243, 240, 252);bgimg:initial
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 状态监测 (monitor) : 文字低对比度 4 (3 类) / 浅底亮块 0 ================
+  [ 2.51] span#monitor-status                                字rgb(71, 85, 105)       底rgb(11,16,27)     L=0.005 13px x1 :: 13:33:13
+          rule> #monitor-status => color:rgb(71, 85, 105)
+  [ 3.15] span.trend-name                                    字rgb(82, 100, 124)      底rgb(11,16,27)     L=0.005 12px x2 :: 应用核 0
+apcpu0-thmzone
+          rule> .trend-name => color:rgb(82, 100, 124)
+  [ 3.68] strong.trend-value                                 字rgb(37, 99, 235)       底rgb(11,16,27)     L=0.005 14px x1 :: 48.3 °C
+          rule> .monitor-card strong => color:rgb(15, 23, 42)
+          rule> .trend-value => color:rgb(38, 60, 88)
+          rule> .trend-row:hover .trend-value => color:var(--trend-color,#2563eb)
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 网络与SIM (clashweb) : 文字低对比度 15 (10 类) / 浅底亮块 10 ================
+  [ 1.56] h2                                                 字rgb(33, 54, 85)        底rgb(11,16,27)     L=0.005 14px x1 :: 非代理直连实时网速
+          rule> .stats-box h2 => color:rgb(30, 41, 59)
+          rule> .sim-speed-head h2 => color:rgb(30, 41, 59)
+          rule> .stats-box h2 => color:rgb(68, 68, 68)
+  [ 2.68] span                                               字rgb(109, 40, 217)      底rgb(11,16,27)     L=0.005 12px x4 :: 代理下载
+          rule> .proxy-down-item span => color:rgb(109, 40, 217)
+  [ 3.07] span.badge-arrow                                   字rgb(217, 119, 6)       底rgb(255,251,235)  L=0.963 13px x2 :: ↑
+  [ 3.07] span.badge-label                                   字rgb(217, 119, 6)       底rgb(255,251,235)  L=0.963 11px x2 :: 上传
+  [ 3.07] span#rate-proxy-up.badge-num                       字rgb(217, 119, 6)       底rgb(255,251,235)  L=0.963 12px x1 :: 0.005 MB/s
+  [  3.5] button#switch-to-sim2.btn.btn-disabled             字rgb(55, 108, 244)      底rgb(19,33,66)     L=0.016 14px x1 :: 切换到SIM2
+          rule> .btn, .air-inner .btn, .air-charge-btn-save, .air-charge-btn, .pwd-s => color:var(--ui-ink)
+          rule> .btn:disabled, .btn-disabled, .air-inner .btn-disabled, .air-inner . => color:var(--ui-mute);bg:rgba(240, 243, 248, 0.45);bgimg:initial
+          rule> #clashweb-section .btn-disabled, #clashweb-section .btn:disabled, #c => color:rgb(55, 108, 244);bg:rgba(55, 108, 244, 0.18);bgimg:initial
+  [  3.5] button#switch-to-auto.btn.btn-disabled             字rgb(55, 108, 244)      底rgb(19,33,66)     L=0.016 14px x1 :: 自动模式
+          rule> .btn, .air-inner .btn, .air-charge-btn-save, .air-charge-btn, .pwd-s => color:var(--ui-ink)
+          rule> .btn:disabled, .btn-disabled, .air-inner .btn-disabled, .air-inner . => color:var(--ui-mute);bg:rgba(240, 243, 248, 0.45);bgimg:initial
+          rule> #clashweb-section .btn-disabled, #clashweb-section .btn:disabled, #c => color:rgb(55, 108, 244);bg:rgba(55, 108, 244, 0.18);bgimg:initial
+  [ 3.56] span#current-network-mode.sim-status-display.curre 字rgb(67, 142, 120)      底rgb(236,247,242)  L=0.908 14px x1 :: 自动模式
+          rule> .air-inner .sim-status-display => color:rgb(79, 121, 206);bg:rgb(234, 241, 255);bgimg:initial
+          rule> .air-inner .current-network => color:rgb(67, 142, 120);bg:rgb(236, 247, 242);bgimg:initial
+          rule> .sim-status-display => color:rgb(51, 51, 51)
+  [ 3.58] span#rate-direct-up.badge-num                      字rgb(5, 150, 105)       底rgb(236,253,245)  L=0.947 12px x1 :: 0.018 MB/s
+  [ 3.74] span#current-sim.sim-status-display.current-sim    字rgb(79, 121, 206)      底rgb(234,241,255)  L=0.876 14px x1 :: SIM2
+          rule> .air-inner .sim-status-display => color:rgb(79, 121, 206);bg:rgb(234, 241, 255);bgimg:initial
+          rule> .sim-status-display => color:rgb(51, 51, 51)
+          rule> .current-sim => color:rgb(33, 150, 243)
+  [BRIGHT 0.963 area=   3685] div.speed-stat-badge.badge-proxy-up                  rgb(255, 251, 235) +grad
+          rule> .badge-proxy-up => color:rgb(217, 119, 6);bg:rgb(255, 251, 235);bgimg:initial
+  [BRIGHT 0.963 area=   1142] span#rate-proxy-up.badge-num                         rgba(0, 0, 0, 0) +grad
+  [BRIGHT 0.947 area=   3685] div.speed-stat-badge.badge-direct-up                 rgb(236, 253, 245) +grad
+          rule> .badge-direct-up => color:rgb(5, 150, 105);bg:rgb(236, 253, 245);bgimg:initial
+  [BRIGHT 0.947 area=   1142] span#rate-direct-up.badge-num                        rgba(0, 0, 0, 0) +grad
+  [BRIGHT 0.915 area=   3685] div.speed-stat-badge.badge-direct-down               rgb(239, 246, 255) +grad
+          rule> .badge-direct-down => color:rgb(37, 99, 235);bg:rgb(239, 246, 255);bgimg:initial
+  [BRIGHT 0.915 area=   1142] span#rate-direct-down.badge-num                      rgba(0, 0, 0, 0) +grad
+  [BRIGHT 0.908 area=   2522] span#current-network-mode.sim-status-display.current rgb(236, 247, 242) +grad
+          rule> .air-inner .sim-status-display => color:rgb(79, 121, 206);bg:rgb(234, 241, 255);bgimg:initial
+          rule> .air-inner .current-network => color:rgb(67, 142, 120);bg:rgb(236, 247, 242);bgimg:initial
+  [BRIGHT 0.907 area=   3685] div.speed-stat-badge.badge-proxy-down                rgb(245, 243, 255) +grad
+          rule> .badge-proxy-down => color:rgb(124, 58, 237);bg:rgb(245, 243, 255);bgimg:initial
+  [BRIGHT 0.907 area=   1142] span#rate-proxy-down.badge-num                       rgba(0, 0, 0, 0) +grad
+  [BRIGHT 0.876 area=   1740] span#current-sim.sim-status-display.current-sim      rgb(234, 241, 255) +grad
+          rule> .air-inner .sim-status-display => color:rgb(79, 121, 206);bg:rgb(234, 241, 255);bgimg:initial
+          rule> .sim-status-display => color:rgb(51, 51, 51)
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ WiFi设置 (usbmodeweb) : 文字低对比度 13 (12 类) / 浅底亮块 27 ================
+  [  1.3] h2                                                 字rgb(30, 41, 59)        底rgb(11,16,27)     L=0.005 15px x2 :: 信道雷达与频域图谱
+          rule> .setting-group h2 => color:rgb(30, 41, 59)
+          rule> .setting-group h2 => color:rgb(68, 68, 68)
+          rule> .setting-group h2 => color:rgb(30, 41, 59)
+  [  1.3] span                                               字rgb(30, 41, 59)        底rgb(11,16,27)     L=0.005 13px x1 :: 周围 Wi-Fi 信号明细
+  [ 1.84] b#radar-cur-channel                                字rgb(51, 65, 85)        底rgb(11,16,27)     L=0.005 12px x1 :: 信道 56 (5280 MHz · 5G)
+  [ 2.28] span#radar-rec-channel.radar-rec-badge             字rgb(255, 255, 255)     底rgb(34,197,94)    L=0.411 11px x1 :: 信道 56
+          rule> .radar-rec-badge => color:rgb(255, 255, 255);bg:rgb(34, 197, 94);bgimg:initial
+  [ 2.92] span#wifi-status-text-setting.wifi-status-display  字rgb(70, 95, 131)       底rgb(11,16,27)     L=0.005 13px x1 :: 已启用
+          rule> .air-inner .status-value, .air-inner .wifi-status-display => color:rgb(70, 95, 131)
+          rule> .wifi-status-display => color:rgb(51, 51, 51)
+  [ 3.62] button#apply-settings.btn                          字rgb(55, 108, 244)      底rgb(18,30,60)     L=0.014 12px x1 :: 保存
+          rule> #usbmodeweb-section .btn => color:white;bg:rgb(76, 175, 80)
+          rule> .btn, .air-inner .btn, .air-charge-btn-save, .air-charge-btn, .pwd-s => color:var(--ui-ink)
+          rule> #usbmodeweb-section [id^="apply-"], #tfcweb-section [id^="apply-"],  => color:rgb(55, 108, 244);bg:rgba(55, 108, 244, 0.15);bgimg:initial
+  [ 3.62] button#apply-security.btn                          字rgb(55, 108, 244)      底rgb(18,30,60)     L=0.014 12px x1 :: 保存
+          rule> #usbmodeweb-section .btn => color:white;bg:rgb(76, 175, 80)
+          rule> .btn, .air-inner .btn, .air-charge-btn-save, .air-charge-btn, .pwd-s => color:var(--ui-ink)
+          rule> #usbmodeweb-section [id^="apply-"], #tfcweb-section [id^="apply-"],  => color:rgb(55, 108, 244);bg:rgba(55, 108, 244, 0.15);bgimg:initial
+  [ 3.62] button#apply-channel.btn                           字rgb(55, 108, 244)      底rgb(18,30,60)     L=0.014 12px x1 :: 保存
+          rule> #usbmodeweb-section .btn => color:white;bg:rgb(76, 175, 80)
+          rule> .btn, .air-inner .btn, .air-charge-btn-save, .air-charge-btn, .pwd-s => color:var(--ui-ink)
+          rule> #usbmodeweb-section [id^="apply-"], #tfcweb-section [id^="apply-"],  => color:rgb(55, 108, 244);bg:rgba(55, 108, 244, 0.15);bgimg:initial
+  [ 3.67] button#btn-auto-switch-channel.btn-auto-switch     字rgb(55, 108, 244)      底rgb(17,29,57)     L=0.013 12px x1 :: ✓ 当前最佳
+          rule> .btn-auto-switch => color:rgb(255, 255, 255);bg:rgb(22, 163, 74);bgimg:initial
+          rule> .btn-auto-switch:disabled => color:rgb(100, 116, 139);bg:rgb(203, 213, 225);bgimg:initial
+          rule> .btn, .air-inner .btn, .air-charge-btn-save, .air-charge-btn, .pwd-s => color:var(--ui-ink)
+  [ 3.79] span#radar-cur-score.radar-cur-score-text          字rgb(21, 128, 61)       底rgb(11,16,27)     L=0.005 12px x1 :: (清洁度 100分)
+  [    4] span.radar-meta-label                              字rgb(100, 116, 139)     底rgb(11,16,27)     L=0.005 12px x1 :: 当前热点：
+          rule> .radar-meta-label => color:rgb(100, 116, 139)
+  [    4] p#radar-rec-reason.radar-rec-desc                  字rgb(100, 116, 139)     底rgb(11,16,27)     L=0.005 11px x1 :: 当前信道同频干扰最低
+          rule> .radar-rec-desc => color:rgb(100, 116, 139)
+  [BRIGHT     1 area= 322000] div#radar-ap-list.radar-ap-list                      rgb(255, 255, 255) +grad
+          rule> .radar-ap-list => bg:rgb(255, 255, 255);bgimg:initial
+  [BRIGHT     1 area=  52204] div#item_ap_self_active.radar-ap-item.self           rgba(0, 0, 0, 0) +grad
+  [BRIGHT     1 area=   2704] div.radar-ap-col-info                                rgba(0, 0, 0, 0) +grad
+  [BRIGHT     1 area=   1248] span.radar-ap-name                                   rgba(0, 0, 0, 0) +grad
+          rule> .radar-ap-name => color:rgb(30, 41, 59)
+  [BRIGHT     1 area=  26567] div.radar-ap-col-params                              rgba(0, 0, 0, 0) +grad
+  [BRIGHT     1 area=   1416] div.radar-ap-rssi-box                                rgba(0, 0, 0, 0) +grad
+  [BRIGHT     1 area=    677] span.radar-ap-rssi-val                               rgba(0, 0, 0, 0) +grad
+          rule> .radar-ap-rssi-val => color:rgb(100, 116, 139)
+  [BRIGHT     1 area=  52204] div#item_ap_0a749cde5d95.radar-ap-item               rgba(0, 0, 0, 0) +grad
+  [BRIGHT     1 area=  52204] div#item_ap_6a77da3ba9d0.radar-ap-item               rgba(0, 0, 0, 0) +grad
+  [BRIGHT     1 area=  52204] div#item_ap_6877da6ba9d0.radar-ap-item               rgba(0, 0, 0, 0) +grad
+  [BRIGHT     1 area=  52204] div#item_ap_702ad781a92a.radar-ap-item               rgba(0, 0, 0, 0) +grad
+  [BRIGHT     1 area=  52204] div#item_ap_0a749cde4a8d.radar-ap-item               rgba(0, 0, 0, 0) +grad
+  [BRIGHT     1 area=  52204] div#item_ap_1685c4c45c2f.radar-ap-item               rgba(0, 0, 0, 0) +grad
+  [BRIGHT     1 area=  52204] div#item_ap_0685c4c45c2f.radar-ap-item               rgba(0, 0, 0, 0) +grad
+  [BRIGHT     1 area=  52204] div#item_ap_6a77da3baa06.radar-ap-item               rgba(0, 0, 0, 0) +grad
+  [BRIGHT     1 area=  52204] div#item_ap_6877da6baa06.radar-ap-item               rgba(0, 0, 0, 0) +grad
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 连接设备 (devices) : 文字低对比度 19 (11 类) / 浅底亮块 36 ================
+  [ 1.16] strong.traffic-col-total                           字rgb(226, 232, 240)     底rgb(246,248,251)  L=0.937 15px x2 :: 35.0 KB
+          rule> .traffic-col-total => color:var(--ink)
+  [ 1.56] h2                                                 字rgb(33, 54, 85)        底rgb(11,16,27)     L=0.005 14px x1 :: Huawei
+          rule> .air-inner h2, .air-inner .stats-box h2, .air-inner .setting-group h => color:var(--air-ink)
+  [ 2.33] span.rate-val.val-green                            字rgb(16, 185, 129)      底rgb(239,246,255)  L=0.915 11px x1 :: ↑0 B/s
+          rule> .val-green => color:rgb(16, 185, 129)
+  [ 2.41] span.traffic-col-title                             字rgb(148, 163, 184)     底rgb(246,248,251)  L=0.937 11px x2 :: 累计下载
+          rule> .traffic-col-title => color:var(--muted)
+  [  2.9] span.rate-val.val-orange                           字rgb(217, 119, 6)       底rgb(245,243,255)  L=0.907 11px x1 :: ↑0 B/s
+          rule> .val-orange => color:rgb(217, 119, 6)
+  [ 2.99] span                                               字rgb(217, 119, 6)       底rgb(246,248,251)  L=0.937 10px x4 :: 代理:
+  [ 2.99] strong                                             字rgb(217, 119, 6)       底rgb(246,248,251)  L=0.937 11px x4 :: 5.0 KB
+  [ 3.36] button.save-button                                 字rgb(255, 255, 255)     底rgb(79,135,255)   L=0.262 14px x1 :: 保存设置
+          rule> .save-button => color:rgb(255, 255, 255)
+  [ 3.49] span.status-chip.offline                           字rgb(119, 129, 149)     底rgb(240,242,245)  L=0.886 11px x1 :: 离线
+          rule> .status-chip => color:rgb(19, 116, 93);bg:rgb(234, 248, 242);bgimg:initial
+          rule> .status-chip.offline => color:rgb(119, 129, 149);bg:rgb(240, 242, 245);bgimg:initial
+  [ 3.58] span.summary-proxy-tag.on                          字rgb(5, 150, 105)       底rgb(236,253,245)  L=0.947 11px x1 :: 总代理已开
+          rule> .summary-proxy-tag.on => color:rgb(5, 150, 105);bg:rgb(236, 253, 245);bgimg:initial
+  [ 3.86] span.rate-val.val-purple                           字rgb(139, 92, 246)      底rgb(245,243,255)  L=0.907 11px x1 :: ↓0 B/s
+          rule> .val-purple => color:rgb(139, 92, 246)
+  [BRIGHT     1 area=   3225] button.quiet-button                                  rgb(255, 255, 255) +grad
+          rule> .quiet-button => color:rgb(83, 98, 125);bg:rgb(255, 255, 255);bgimg:initial
+  [BRIGHT     1 area=   3225] button.delete-button                                 rgb(255, 255, 255) +grad
+          rule> .device-note button => color:rgb(70, 83, 107);bg:rgb(238, 241, 246);bgimg:initial
+          rule> .delete-button => color:rgb(179, 58, 69);bg:rgb(255, 255, 255);bgimg:initial
+  [BRIGHT 0.962 area=  21849] div.traffic-col.traffic-col-down                     rgb(249, 251, 253) +grad
+          rule> .device-card:hover .traffic-col => bg:rgb(249, 251, 253);bgimg:initial
+  [BRIGHT 0.962 area=   6804] div.traffic-col-head                                 rgba(0, 0, 0, 0) +grad
+  [BRIGHT 0.962 area=    790] span.traffic-col-title                               rgba(0, 0, 0, 0) +grad
+          rule> .traffic-col-title => color:var(--muted)
+  [BRIGHT 0.962 area=   1055] strong.traffic-col-total                             rgba(0, 0, 0, 0) +grad
+          rule> .traffic-col-total => color:var(--ink)
+  [BRIGHT 0.962 area=   6405] div.traffic-col-sub                                  rgba(0, 0, 0, 0) +grad
+  [BRIGHT 0.962 area=   1006] span.sub-stat.stat-direct-down                       rgba(0, 0, 0, 0) +grad
+          rule> .stat-direct-down => color:rgb(37, 99, 235)
+  [BRIGHT 0.962 area=   1010] span.sub-stat.stat-proxy-down                        rgba(0, 0, 0, 0) +grad
+          rule> .stat-proxy-down => color:rgb(124, 58, 237)
+  [BRIGHT 0.962 area=  21849] div.traffic-col.traffic-col-up                       rgb(249, 251, 253) +grad
+          rule> .device-card:hover .traffic-col => bg:rgb(249, 251, 253);bgimg:initial
+  [BRIGHT 0.962 area=   1010] span.sub-stat.stat-direct-up                         rgba(0, 0, 0, 0) +grad
+          rule> .stat-direct-up => color:rgb(5, 150, 105)
+  [BRIGHT 0.962 area=   1157] span.sub-stat.stat-proxy-up                          rgba(0, 0, 0, 0) +grad
+          rule> .stat-proxy-up => color:rgb(217, 119, 6)
+  [BRIGHT 0.962 area=    714] strong                                               rgba(0, 0, 0, 0) +grad
+  [BRIGHT 0.954 area=   1872] div.device-proxy-ctrl                                rgb(248, 250, 252) +grad
+          rule> .device-proxy-ctrl => bg:rgb(248, 250, 252);bgimg:initial
+  [BRIGHT 0.947 area=   1401] span.summary-proxy-tag.on                            rgb(236, 253, 245) +grad
+          rule> .summary-proxy-tag.on => color:rgb(5, 150, 105);bg:rgb(236, 253, 245);bgimg:initial
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 流量管理 (tfcweb) : 文字低对比度 24 (22 类) / 浅底亮块 7 ================
+  [  1.3] strong#today-total-badge.metric-head-total         字rgb(30, 41, 59)        底rgb(11,16,27)     L=0.005 16px x1 :: 6.72 GiB
+          rule> .metric-head-total => color:rgb(30, 41, 59)
+  [  1.3] span.breakdown-total                               字rgb(30, 41, 59)        底rgb(11,16,27)     L=0.005 11px x1 :: 计:
+          rule> .breakdown-total => color:rgb(30, 41, 59)
+  [  1.3] strong#today-direct-total                          字rgb(30, 41, 59)        底rgb(11,16,27)     L=0.005 11px x1 :: 1.98 GiB
+  [  1.3] strong#today-proxy-total                           字rgb(30, 41, 59)        底rgb(11,16,27)     L=0.005 11px x1 :: 4.74 GiB
+  [  1.3] strong#month-total-badge.metric-head-total         字rgb(30, 41, 59)        底rgb(11,16,27)     L=0.005 16px x1 :: 149.65 GiB
+          rule> .metric-head-total => color:rgb(30, 41, 59)
+  [  1.3] strong#month-direct-total                          字rgb(30, 41, 59)        底rgb(11,16,27)     L=0.005 11px x1 :: 143.04 GiB
+  [  1.3] strong#month-proxy-total                           字rgb(30, 41, 59)        底rgb(11,16,27)     L=0.005 11px x1 :: 6.61 GiB
+  [  1.3] span.setting-name                                  字rgb(30, 41, 59)        底rgb(11,16,27)     L=0.005 14px x1 :: 流量限制功能
+          rule> .setting-name => color:rgb(30, 41, 59)
+  [ 1.56] h2                                                 字rgb(33, 54, 85)        底rgb(11,16,27)     L=0.005 14px x1 :: 流量概览与趋势
+          rule> .air-inner h2, .air-inner .stats-box h2, .air-inner .setting-group h => color:var(--air-ink)
+          rule> .stats-box h2 => color:rgb(30, 41, 59)
+          rule> .stats-box h2 => color:rgb(68, 68, 68)
+  [ 1.66] div#compare-alert.alert                            字rgb(171, 136, 79)      底rgb(187,184,180)  L=0.48  12px x1 :: 使用情况：14.96% (剩余 850.35 GiB
+          rule> .air-inner .alert, .air-inner .message:not(:empty) => color:rgb(171, 136, 79);bg:rgba(255, 249, 239, 0.72);bgimg:initial
+          rule> .alert => color:rgb(211, 47, 47);bg:rgb(255, 235, 238)
+          rule> .alert => color:rgb(211, 47, 47);bg:rgb(255, 235, 238)
+  [ 1.84] strong                                             字rgb(51, 65, 85)        底rgb(11,16,27)     L=0.005 12px x1 :: 近 30 天每日用量趋势
+  [ 1.84] label                                              字rgb(51, 65, 85)        底rgb(11,16,27)     L=0.005 13px x1 :: 当月上限 (GiB):
+  [ 2.18] div.breakdown-card-title                           字rgb(107, 33, 168)      底rgb(11,16,27)     L=0.005 11px x2 :: 代理通道
+          rule> .card-proxy .breakdown-card-title => color:rgb(107, 33, 168)
+  [ 2.51] span                                               字rgb(71, 85, 105)       底rgb(11,16,27)     L=0.005 11px x2 :: ↓
+  [ 2.67] span#limit-status.status.disabled                  字rgb(136, 151, 172)     底rgb(240,243,248)  L=0.894 11px x1 :: 已禁用
+          rule> .air-inner .disabled, .air-inner .charge-disabled => color:rgb(136, 151, 172);bg:rgb(240, 243, 248);bgimg:initial
+          rule> .disabled => color:rgb(198, 40, 40);bg:rgb(255, 235, 238)
+          rule> .disabled => color:rgb(198, 40, 40);bg:rgb(255, 235, 238)
+  [ 2.67] span#flight-status.status.disabled                 字rgb(136, 151, 172)     底rgb(240,243,248)  L=0.894 11px x1 :: 已禁用
+          rule> .air-inner .disabled, .air-inner .charge-disabled => color:rgb(136, 151, 172);bg:rgb(240, 243, 248);bgimg:initial
+          rule> .disabled => color:rgb(198, 40, 40);bg:rgb(255, 235, 238)
+          rule> .disabled => color:rgb(198, 40, 40);bg:rgb(255, 235, 238)
+  [ 3.68] span.metric-kicker                                 字rgb(37, 99, 235)       底rgb(11,16,27)     L=0.005 12px x1 :: 今日流量 (蜂窝)
+          rule> .metric-kicker => color:rgb(37, 99, 235)
+  [ 3.68] b#today-direct-rx                                  字rgb(37, 99, 235)       底rgb(11,16,27)     L=0.005 11px x1 :: 1.77 GiB
+          rule> .card-direct .breakdown-card-body b => color:rgb(37, 99, 235)
+  [BRIGHT 0.915 area=   1040] span.channel-tag.tag-direct                          rgb(239, 246, 255) +grad
+          rule> .tag-direct => color:rgb(37, 99, 235);bg:rgb(239, 246, 255);bgimg:initial
+  [BRIGHT 0.908 area=   1254] span#vnstatd-status.status.enabled                   rgb(236, 247, 242) +grad
+          rule> .air-inner .enabled, .air-inner .charge-enabled, .air-inner .wifi-mo => color:rgb(57, 135, 113);bg:rgb(236, 247, 242);bgimg:initial
+          rule> .enabled => color:rgb(46, 125, 50);bg:rgb(232, 245, 233)
+  [BRIGHT 0.907 area=   1121] span.channel-tag.tag-proxy                           rgb(245, 243, 255) +grad
+          rule> .tag-proxy => color:rgb(124, 58, 237);bg:rgb(245, 243, 255);bgimg:initial
+  [BRIGHT 0.894 area=   1254] span#limit-status.status.disabled                    rgb(240, 243, 248) +grad
+          rule> .air-inner .disabled, .air-inner .charge-disabled => color:rgb(136, 151, 172);bg:rgb(240, 243, 248);bgimg:initial
+          rule> .disabled => color:rgb(198, 40, 40);bg:rgb(255, 235, 238)
+  [BRIGHT 0.894 area=   1254] span#flight-status.status.disabled                   rgb(240, 243, 248) +grad
+          rule> .air-inner .disabled, .air-inner .charge-disabled => color:rgb(136, 151, 172);bg:rgb(240, 243, 248);bgimg:initial
+          rule> .disabled => color:rgb(198, 40, 40);bg:rgb(255, 235, 238)
+  [BRIGHT 0.657 area=   1056] span.slider                                          rgb(203, 213, 225) +grad
+          rule> .air-inner .toggle-slider, .air-inner .slider => bg:rgb(223, 230, 241);bgimg:initial
+          rule> .slider => bg:rgb(203, 213, 225)
+  [BRIGHT  0.48 area=  60872] div#compare-alert.alert                              rgba(255, 249, 239, 0.72) +grad
+          rule> .air-inner .alert, .air-inner .message:not(:empty) => color:rgb(171, 136, 79);bg:rgba(255, 249, 239, 0.72);bgimg:initial
+          rule> .alert => color:rgb(211, 47, 47);bg:rgb(255, 235, 238)
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 代理设置 (proxyweb) : 文字低对比度 26 (24 类) / 浅底亮块 16 ================
+  [ 1.07] strong#metric-node.metric-value                    字rgb(15, 23, 42)        底rgb(11,16,27)     L=0.005 16px x1 :: vless-14180-EaY6YDYj
+          rule> .metric-value => color:rgb(15, 23, 42)
+  [ 1.07] strong#metric-mode.metric-value                    字rgb(15, 23, 42)        底rgb(11,16,27)     L=0.005 16px x1 :: 智能分流
+          rule> .metric-value => color:rgb(15, 23, 42)
+  [ 1.07] strong#metric-latency.metric-value                 字rgb(15, 23, 42)        底rgb(11,16,27)     L=0.005 16px x1 :: 157 ms
+          rule> .metric-value => color:rgb(15, 23, 42)
+  [ 1.07] strong#metric-memory.metric-value                  字rgb(15, 23, 42)        底rgb(11,16,27)     L=0.005 16px x1 :: 41.8 MB
+          rule> .metric-value => color:rgb(15, 23, 42)
+  [ 1.07] strong                                             字rgb(15, 23, 42)        底rgb(11,16,27)     L=0.005 14px x3 :: 当前已生效的排除名单 ()
+          rule> .nodes-list-header strong => color:rgb(15, 23, 42)
+  [ 1.07] span#bypass-count                                  字rgb(15, 23, 42)        底rgb(11,16,27)     L=0.005 14px x1 :: 5
+  [ 1.07] span#node-count                                    字rgb(15, 23, 42)        底rgb(11,16,27)     L=0.005 14px x1 :: 1
+  [ 1.07] span.node-name-text                                字rgb(15, 23, 42)        底rgb(11,16,27)     L=0.005 14px x1 :: vless-14180-EaY6YDYj
+          rule> .node-name-text => color:rgb(15, 23, 42)
+  [ 1.13] span.card-badge-icon                               字rgb(226, 232, 240)     底rgb(239,246,255)  L=0.915 18px x1 :: 🌐
+          rule> .card-badge-icon => bg:rgb(239, 246, 255);bgimg:initial
+  [ 1.84] label.input-label                                  字rgb(51, 65, 85)        底rgb(11,16,27)     L=0.005 13px x1 :: 配置直连域名或 IP（每行一个，例如  或 ）：
+          rule> .input-label => color:rgb(51, 65, 85)
+  [ 1.84] code                                               字rgb(51, 65, 85)        底rgb(11,16,27)     L=0.005 13px x1 :: www.bing.com
+  [ 2.45] button.bypass-tag-del                              字rgb(148, 163, 184)     底rgb(248,250,252)  L=0.954 12.5px x1 :: ×
+          rule> .bypass-tag-del => color:rgb(148, 163, 184);bg:transparent;bgimg:initial
+  [ 2.51] button.node-btn.btn-rename                         字rgb(71, 85, 105)       底rgb(11,16,27)     L=0.005 14px x1 :: ✏️
+          rule> .node-btn => color:rgb(71, 85, 105);bg:initial
+  [ 2.51] button.node-btn.btn-ping                           字rgb(71, 85, 105)       底rgb(11,16,27)     L=0.005 14px x1 :: ⚡
+          rule> .node-btn => color:rgb(71, 85, 105);bg:initial
+  [ 2.51] button.node-btn.node-del-btn.btn-del               字rgb(71, 85, 105)       底rgb(11,16,27)     L=0.005 14px x1 :: 🗑️
+          rule> .node-btn => color:rgb(71, 85, 105);bg:initial
+  [ 2.51] div.details-header                                 字rgb(71, 85, 105)       底rgb(11,16,27)     L=0.005 12px x1 :: 当前生效节点参数
+          rule> .details-header => color:rgb(71, 85, 105)
+  [ 2.51] li                                                 字rgb(71, 85, 105)       底rgb(11,16,27)     L=0.005 13px x1 :: Wi-Fi 局域网（热点设备）与 USB / 有线直
+  [ 2.68] div.udp-policy-tip-line                            字rgb(146, 64, 14)       底rgb(11,16,27)     L=0.005 12px x1 :: ：开 、 与 ，其余关闭；双栈站点不会再用 IPv6
+  [BRIGHT     1 area=   3815] button#btn-clear-bypass.secondary-button.small-btn   rgb(255, 255, 255) +grad
+          rule> .small-btn => color:rgb(51, 65, 85);bg:rgb(255, 255, 255);bgimg:initial
+          rule> .secondary-button => color:rgb(71, 85, 105);bg:rgb(255, 255, 255);bgimg:initial
+  [BRIGHT     1 area=   3476] button#btn-ping-all.action-btn.small-btn             rgb(255, 255, 255) +grad
+          rule> .small-btn => color:rgb(51, 65, 85);bg:rgb(255, 255, 255);bgimg:initial
+  [BRIGHT     1 area=   3815] button#btn-clear-node.secondary-button               rgb(255, 255, 255) +grad
+          rule> .secondary-button => color:rgb(71, 85, 105);bg:rgb(255, 255, 255);bgimg:initial
+  [BRIGHT 0.954 area=   3398] span.bypass-tag                                      rgb(248, 250, 252) +grad
+          rule> .bypass-tag => color:rgb(51, 65, 85);bg:rgb(248, 250, 252);bgimg:initial
+  [BRIGHT 0.954 area=   1385] span                                                 rgba(0, 0, 0, 0) +grad
+  [BRIGHT 0.915 area=   1296] span.card-badge-icon                                 rgb(239, 246, 255) +grad
+          rule> .card-badge-icon => bg:rgb(239, 246, 255);bgimg:initial
+  [BRIGHT  0.91 area=   3476] button#btn-clear-all.action-btn.small-btn.danger-btn rgb(254, 242, 242) +grad
+          rule> .small-btn => color:rgb(51, 65, 85);bg:rgb(255, 255, 255);bgimg:initial
+          rule> .danger-btn => color:rgb(239, 68, 68);bg:rgb(254, 242, 242);bgimg:initial
+  [BRIGHT 0.908 area=   1703] code                                                 rgb(241, 245, 249) +grad
+          rule> .feature-list code => bg:rgb(241, 245, 249);bgimg:initial
+  [BRIGHT 0.906 area=   1079] span.latency-tag.latency-good                        rgb(220, 252, 231) +grad
+          rule> .latency-tag => color:rgb(100, 116, 139);bg:rgb(241, 245, 249);bgimg:initial
+          rule> .latency-good => color:rgb(22, 101, 52);bg:rgb(220, 252, 231);bgimg:initial
+  [BRIGHT 0.876 area=   1523] span#proxy-status-text.status-pill.status-on         rgb(209, 250, 229) +grad
+          rule> .status-on => color:rgb(6, 95, 70);bg:rgb(209, 250, 229);bgimg:initial
+  [BRIGHT 0.876 area=   1523] span#udp-policy-status.status-pill.status-on         rgb(209, 250, 229) +grad
+          rule> .status-on => color:rgb(6, 95, 70);bg:rgb(209, 250, 229);bgimg:initial
+  [BRIGHT 0.834 area=   1034] span.proto-badge.badge-vless                         rgb(237, 233, 254) +grad
+          rule> .badge-vless => color:rgb(109, 40, 217);bg:rgb(237, 233, 254);bgimg:initial
+  [BRIGHT 0.811 area=    777] span.mode-tag.rec-tag                                rgb(219, 234, 254) +grad
+          rule> .mode-tag => color:rgb(71, 85, 105);bg:rgb(226, 232, 240);bgimg:initial
+          rule> .rec-tag => color:rgb(29, 78, 216);bg:rgb(219, 234, 254);bgimg:initial
+  [BRIGHT 0.811 area=   1156] span.in-use-tag                                      rgb(219, 234, 254) +grad
+          rule> .in-use-tag => color:rgb(37, 99, 235);bg:rgb(219, 234, 254);bgimg:initial
+  [BRIGHT 0.802 area=   1252] span.mode-tag                                        rgb(226, 232, 240) +grad
+          rule> .mode-tag => color:rgb(71, 85, 105);bg:rgb(226, 232, 240);bgimg:initial
+  [BRIGHT 0.657 area=   1056] span.slider                                          rgb(203, 213, 225) +grad
+          rule> .air-inner .toggle-slider, .air-inner .slider => bg:rgb(223, 230, 241);bgimg:initial
+          rule> .slider => bg:rgb(203, 213, 225)
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 电池设置 (chargeweb) : 文字低对比度 14 (14 类) / 浅底亮块 4 ================
+  [ 1.03] span                                               字rgb(15, 23, 42)        底rgb(13,20,35)     L=0.007 14px x1 :: 🔋 硬件充电开关
+  [ 1.79] h4                                                 字rgb(41, 66, 96)        底rgb(13,20,35)     L=0.007 14px x1 :: 启用智能保护规则
+          rule> .air-charge-field-info h4 => color:rgb(41, 66, 96)
+  [ 1.85] span#air-charge-cap                                字rgb(41, 66, 96)        底rgb(11,16,27)     L=0.005 20px x1 :: 80
+  [ 1.85] span#air-charge-status                             字rgb(41, 66, 96)        底rgb(11,16,27)     L=0.005 16px x1 :: 未充电 (Not charging)
+  [ 1.85] span#air-charge-volt                               字rgb(41, 66, 96)        底rgb(11,16,27)     L=0.005 20px x1 :: 3.994
+  [ 1.85] span#air-charge-curr                               字rgb(41, 66, 96)        底rgb(11,16,27)     L=0.005 20px x1 :: -37
+  [  2.1] strong                                             字rgb(120, 53, 15)       底rgb(11,16,27)     L=0.005 12px x1 :: 💡 电池寿命保护建议：
+          rule> .air-charge-tip strong => color:rgb(120, 53, 15)
+  [ 2.68] div.air-charge-tip                                 字rgb(146, 64, 14)       底rgb(11,16,27)     L=0.005 12px x1 :: 锂电池长期处于 100% 高压满电或低压过放状态均会
+          rule> .air-charge-tip => color:rgb(146, 64, 14);bg:rgba(255, 251, 235, 0.6);bgimg:initial
+          rule> .air-inner .device-card, .air-inner .chart-section, .air-inner .metr => bg:initial;bgimg:linear-gradient(160deg, rgba(255, 255, 255, 0.
+  [ 3.48] div#air-charge-msg.air-charge-msg                  字rgb(82, 107, 140)      底rgb(11,16,27)     L=0.005 13px x1 :: 当前电量 80% ≥ 80%，已自动停止充电保护电池
+          rule> .air-charge-msg => color:rgb(82, 107, 140)
+  [ 3.58] span#air-charge-badge-text                         字rgb(5, 150, 105)       底rgb(236,253,245)  L=0.947 12px x1 :: 保护已切断充电
+  [ 3.68] span#air-charge-est                                字rgb(37, 99, 235)       底rgb(11,16,27)     L=0.005 16px x1 :: 约 6 小时
+  [ 3.68] button#air-charge-btn-save.air-charge-btn-save     字rgb(255, 255, 255)     底rgb(59,130,246)   L=0.235 14px x1 :: 保存充电规则
+          rule> .air-charge-btn-save => color:rgb(255, 255, 255);bg:rgb(55, 108, 244);bgimg:initial
+          rule> .btn, .air-inner .btn, .air-charge-btn-save, .air-charge-btn, .pwd-s => color:var(--ui-ink)
+          rule> #usbmodeweb-section [id^="apply-"], #tfcweb-section [id^="apply-"],  => color:rgb(55, 108, 244);bg:rgba(55, 108, 244, 0.15);bgimg:initial
+  [    4] div#air-charge-subvolt                             字rgb(100, 116, 139)     底rgb(11,16,27)     L=0.005 11px x1 :: 额定区间 3.400 ~ 4.400 V
+  [    4] div#air-charge-subest                              字rgb(100, 116, 139)     底rgb(11,16,27)     L=0.005 11px x1 :: 按随身Wi-Fi典型功耗估算
+  [BRIGHT 0.947 area=   3590] div#air-charge-badge.air-charge-badge.active         rgb(236, 253, 245) +grad
+          rule> .air-charge-badge.active => color:rgb(5, 150, 105);bg:rgb(236, 253, 245);bgimg:initial
+  [BRIGHT 0.947 area=   1612] span#air-charge-badge-text                           rgba(0, 0, 0, 0) +grad
+  [BRIGHT 0.865 area=   1533] span#air-charge-master-tag                           rgb(224, 242, 254) +grad
+  [BRIGHT 0.802 area=   1696] div.air-charge-bar-wrap                              rgb(226, 232, 240) +grad
+          rule> .air-charge-bar-wrap => bg:rgb(226, 232, 240);bgimg:initial
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 快捷调试 (atcommand) : 文字低对比度 4 (3 类) / 浅底亮块 0 ================
+  [ 2.27] button.layui-btn.layui-btn-sm                      字rgb(255, 255, 255)     底rgb(82,196,26)    L=0.413 12px x2 :: 修改
+          rule> .layui-btn => color:rgb(255, 255, 255);bg:rgb(22, 186, 170)
+  [ 3.31] div                                                字rgb(102, 102, 102)     底rgb(11,16,27)     L=0.005 13px x1 :: IMEI 1：
+  [ 3.36] button#sendAtCommandBtn.layui-btn.layui-btn-normal 字rgb(255, 255, 255)     底rgb(79,135,255)   L=0.262 14px x1 :: 发送
+          rule> .layui-btn => color:rgb(255, 255, 255);bg:rgb(22, 186, 170)
+          rule> .layui-btn-normal => bg:rgb(30, 159, 255)
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+================ 系统设置 (clashui) : 文字低对比度 6 (5 类) / 浅底亮块 5 ================
+  [ 1.13] span.card-icon                                     字rgb(226, 232, 240)     底rgb(239,246,255)  L=0.915 22px x1 :: ⚡
+          rule> .card-icon => bg:rgb(239, 246, 255);bgimg:initial
+  [ 1.54] strong                                             字rgb(40, 66, 98)        底rgb(25,35,51)     L=0.016 16px x2 :: 重启设备
+          rule> .air-action-copy strong => color:rgb(40, 66, 98)
+  [ 3.62] button#pwd-save.pwd-save                           字rgb(55, 108, 244)      底rgb(18,30,60)     L=0.014 14px x1 :: 保存
+          rule> .pwd-save => color:var(--text-white);bg:rgb(37, 99, 235);bgimg:initial
+          rule> .btn, .air-inner .btn, .air-charge-btn-save, .air-charge-btn, .pwd-s => color:var(--ui-ink)
+          rule> .btn.primary, .btn-primary, .pwd-save, .radar-scan-btn, .btn-auto-sw => color:var(--ui-blue);bg:rgba(55, 108, 244, 0.14);bgimg:initial
+  [    4] p.card-desc                                        字rgb(100, 116, 139)     底rgb(11,16,27)     L=0.005 13px x1 :: 紫光展锐芯片级硬件数据包转发旁路
+          rule> .card-desc => color:rgb(100, 116, 139)
+  [    4] p                                                  字rgb(100, 116, 139)     底rgb(11,16,27)     L=0.005 12px x1 :: 开启后由硬件旁路直接卸载转发数据包，提升极限吞吐并降
+  [BRIGHT 0.915 area=   1764] span.card-icon                                       rgb(239, 246, 255) +grad
+          rule> .card-icon => bg:rgb(239, 246, 255);bgimg:initial
+  [BRIGHT 0.908 area=   3134] span#sfp-status-badge.status-badge.inactive          rgb(241, 245, 249) +grad
+          rule> .status-badge => color:rgb(100, 116, 139);bg:rgb(241, 245, 249);bgimg:initial
+          rule> .status-badge.inactive => color:rgb(100, 116, 139);bg:rgb(241, 245, 249);bgimg:initial
+  [BRIGHT   0.9 area=   1936] span.air-action-icon                                 rgb(255, 240, 242) +grad
+          rule> .air-action-icon => color:rgb(107, 138, 207);bg:rgb(238, 243, 255);bgimg:initial
+          rule> .shutdown-btn .air-action-icon => color:rgb(191, 120, 130);bg:rgb(255, 240, 242);bgimg:initial
+  [BRIGHT 0.657 area=   1056] span.toggle-slider                                   rgb(203, 213, 225) +grad
+          rule> .toggle-slider => bg:rgb(203, 213, 225)
+          rule> .toggle-slider => bg:rgb(204, 204, 204)
+  [DEADBLACK 0.0052] aside#sidebar.sidebar rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a.brand rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] ul.nav-menu rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] li rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] a rgba(0, 0, 0, 0)
+  [DEADBLACK 0.0052] main.main-content rgba(0, 0, 0, 0)
+
+-> .tools/dark_audit.json

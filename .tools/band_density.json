@@ -1,0 +1,20 @@
+{
+ "第一次": {
+  "inS": 82,
+  "inN": 23828,
+  "outS": 352,
+  "outN": 120172,
+  "densityIn": 0.0034,
+  "densityOut": 0.0029,
+  "ratio": 1.17
+ },
+ "第二次": {
+  "inS": 100,
+  "inN": 31056,
+  "outS": 303,
+  "outN": 112944,
+  "densityIn": 0.0032,
+  "densityOut": 0.0027,
+  "ratio": 1.2
+ }
+}

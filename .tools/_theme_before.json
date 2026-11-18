@@ -1,0 +1,3599 @@
+{
+ "light": {
+  "body": [
+   {
+    "backgroundColor": "rgb(238, 242, 248)",
+    "backgroundImage": "radial-gradient(60% 50% at 12% 8%, rgb(244, 248, 255) 0%, rgba(244, 248, 255, 0) 70%), radial-gradient(55% 45% at 92% 88%, rgb(243, 238, 255) 0%, rgba(243, 238, 255, 0) 70%), none",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgb(23, 32, 51)",
+    "borderRightColor": "rgb(23, 32, 51)",
+    "borderBottomColor": "rgb(23, 32, 51)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     1440,
+     1968
+    ]
+   }
+  ],
+  ".sidebar": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(170deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.46))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgb(23, 32, 51)",
+    "borderRightColor": "rgba(255, 255, 255, 0.6)",
+    "borderBottomColor": "rgb(23, 32, 51)",
+    "boxShadow": "rgba(38, 56, 92, 0.07) 1px 0px 30px 0px, rgba(255, 255, 255, 0.5) -1px 0px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     228,
+     900
+    ]
+   }
+  ],
+  ".topbar": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgb(23, 32, 51)",
+    "borderRightColor": "rgb(23, 32, 51)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.72)",
+    "boxShadow": "rgba(38, 56, 92, 0.05) 0px 4px 20px 0px",
+    "backdropFilter": "none",
+    "__rect": [
+     228,
+     0,
+     1212,
+     88
+    ]
+   }
+  ],
+  ".stat-card": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.58) 55%, rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.85)",
+    "borderRightColor": "rgba(255, 255, 255, 0.85)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.85)",
+    "boxShadow": "rgba(38, 56, 92, 0.09) 0px 10px 28px 0px, rgba(255, 255, 255, 0.98) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.98) 0px -14px 26px -20px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     266,
+     288,
+     271,
+     117
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.58) 55%, rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.85)",
+    "borderRightColor": "rgba(255, 255, 255, 0.85)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.85)",
+    "boxShadow": "rgba(38, 56, 92, 0.09) 0px 10px 28px 0px, rgba(255, 255, 255, 0.98) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.98) 0px -14px 26px -20px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     554,
+     288,
+     271,
+     117
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.58) 55%, rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.85)",
+    "borderRightColor": "rgba(255, 255, 255, 0.85)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.85)",
+    "boxShadow": "rgba(38, 56, 92, 0.09) 0px 10px 28px 0px, rgba(255, 255, 255, 0.98) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.98) 0px -14px 26px -20px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     843,
+     288,
+     271,
+     117
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.58) 55%, rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.85)",
+    "borderRightColor": "rgba(255, 255, 255, 0.85)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.85)",
+    "boxShadow": "rgba(38, 56, 92, 0.09) 0px 10px 28px 0px, rgba(255, 255, 255, 0.98) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.98) 0px -14px 26px -20px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     1131,
+     288,
+     271,
+     117
+    ]
+   }
+  ],
+  ".info-card": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.58) 55%, rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.85)",
+    "borderRightColor": "rgba(255, 255, 255, 0.85)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.85)",
+    "boxShadow": "rgba(38, 56, 92, 0.09) 0px 10px 28px 0px, rgba(255, 255, 255, 0.98) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.98) 0px -14px 26px -20px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     266,
+     431,
+     578,
+     552
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.58) 55%, rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.85)",
+    "borderRightColor": "rgba(255, 255, 255, 0.85)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.85)",
+    "boxShadow": "rgba(38, 56, 92, 0.09) 0px 10px 28px 0px, rgba(255, 255, 255, 0.98) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.98) 0px -14px 26px -20px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     866,
+     431,
+     536,
+     552
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.58) 55%, rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.85)",
+    "borderRightColor": "rgba(255, 255, 255, 0.85)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.85)",
+    "boxShadow": "rgba(38, 56, 92, 0.09) 0px 10px 28px 0px, rgba(255, 255, 255, 0.98) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.98) 0px -14px 26px -20px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     266,
+     1005,
+     561,
+     466
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.58) 55%, rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.85)",
+    "borderRightColor": "rgba(255, 255, 255, 0.85)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.85)",
+    "boxShadow": "rgba(38, 56, 92, 0.09) 0px 10px 28px 0px, rgba(255, 255, 255, 0.98) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.98) 0px -14px 26px -20px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     841,
+     1005,
+     561,
+     725
+    ]
+   }
+  ],
+  ".connection-banner": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(105deg, rgba(237, 243, 255, 0.7), rgba(240, 245, 255, 0.52) 64%, rgba(233, 240, 255, 0.66))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.8)",
+    "borderRightColor": "rgba(255, 255, 255, 0.8)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.8)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     266,
+     196,
+     1136,
+     70
+    ]
+   }
+  ],
+  ".icon-button": [
+   {
+    "backgroundColor": "rgb(255, 255, 255)",
+    "backgroundImage": "none",
+    "color": "rgb(100, 116, 140)",
+    "borderTopColor": "rgb(230, 234, 242)",
+    "borderRightColor": "rgb(230, 234, 242)",
+    "borderBottomColor": "rgb(230, 234, 242)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgb(255, 255, 255)",
+    "backgroundImage": "none",
+    "color": "rgb(100, 116, 140)",
+    "borderTopColor": "rgb(230, 234, 242)",
+    "borderRightColor": "rgb(230, 234, 242)",
+    "borderBottomColor": "rgb(230, 234, 242)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     1160,
+     27,
+     34,
+     34
+    ]
+   },
+   {
+    "backgroundColor": "rgb(255, 255, 255)",
+    "backgroundImage": "none",
+    "color": "rgb(100, 116, 140)",
+    "borderTopColor": "rgb(230, 234, 242)",
+    "borderRightColor": "rgb(230, 234, 242)",
+    "borderBottomColor": "rgb(230, 234, 242)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     1209,
+     27,
+     34,
+     34
+    ]
+   },
+   {
+    "backgroundColor": "rgb(255, 255, 255)",
+    "backgroundImage": "none",
+    "color": "rgb(100, 116, 140)",
+    "borderTopColor": "rgb(230, 234, 242)",
+    "borderRightColor": "rgb(230, 234, 242)",
+    "borderBottomColor": "rgb(230, 234, 242)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     1258,
+     27,
+     34,
+     34
+    ]
+   }
+  ],
+  "#theme-toggle-btn": [
+   {
+    "backgroundColor": "rgb(255, 255, 255)",
+    "backgroundImage": "none",
+    "color": "rgb(100, 116, 140)",
+    "borderTopColor": "rgb(230, 234, 242)",
+    "borderRightColor": "rgb(230, 234, 242)",
+    "borderBottomColor": "rgb(230, 234, 242)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     1209,
+     27,
+     34,
+     34
+    ]
+   }
+  ],
+  ".nav-menu a.active": [
+   {
+    "backgroundColor": "rgb(238, 243, 255)",
+    "backgroundImage": "none",
+    "color": "rgb(53, 106, 230)",
+    "borderTopColor": "rgb(53, 106, 230)",
+    "borderRightColor": "rgb(53, 106, 230)",
+    "borderBottomColor": "rgb(53, 106, 230)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     21,
+     118,
+     189,
+     45
+    ]
+   }
+  ],
+  ".nav-menu a": [
+   {
+    "backgroundColor": "rgb(238, 243, 255)",
+    "backgroundImage": "none",
+    "color": "rgb(53, 106, 230)",
+    "borderTopColor": "rgb(53, 106, 230)",
+    "borderRightColor": "rgb(53, 106, 230)",
+    "borderBottomColor": "rgb(53, 106, 230)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     21,
+     118,
+     189,
+     45
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(106, 120, 144)",
+    "borderTopColor": "rgb(106, 120, 144)",
+    "borderRightColor": "rgb(106, 120, 144)",
+    "borderBottomColor": "rgb(106, 120, 144)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     19,
+     168,
+     189,
+     45
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(106, 120, 144)",
+    "borderTopColor": "rgb(106, 120, 144)",
+    "borderRightColor": "rgb(106, 120, 144)",
+    "borderBottomColor": "rgb(106, 120, 144)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     19,
+     218,
+     189,
+     45
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(106, 120, 144)",
+    "borderTopColor": "rgb(106, 120, 144)",
+    "borderRightColor": "rgb(106, 120, 144)",
+    "borderBottomColor": "rgb(106, 120, 144)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     19,
+     268,
+     189,
+     45
+    ]
+   }
+  ],
+  ".stat-value": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgb(23, 32, 51)",
+    "borderRightColor": "rgb(23, 32, 51)",
+    "borderBottomColor": "rgb(23, 32, 51)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     288,
+     349,
+     227,
+     36
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgb(23, 32, 51)",
+    "borderRightColor": "rgb(23, 32, 51)",
+    "borderBottomColor": "rgb(23, 32, 51)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     576,
+     349,
+     227,
+     36
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgb(23, 32, 51)",
+    "borderRightColor": "rgb(23, 32, 51)",
+    "borderBottomColor": "rgb(23, 32, 51)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     865,
+     349,
+     227,
+     36
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgb(23, 32, 51)",
+    "borderRightColor": "rgb(23, 32, 51)",
+    "borderBottomColor": "rgb(23, 32, 51)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     1153,
+     349,
+     227,
+     36
+    ]
+   }
+  ],
+  ".card-title": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(30, 41, 59)",
+    "borderTopColor": "rgb(30, 41, 59)",
+    "borderRightColor": "rgb(30, 41, 59)",
+    "borderBottomColor": "rgb(30, 41, 59)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     320,
+     456,
+     64,
+     26
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(30, 41, 59)",
+    "borderTopColor": "rgb(30, 41, 59)",
+    "borderRightColor": "rgb(30, 41, 59)",
+    "borderBottomColor": "rgb(30, 41, 59)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     920,
+     456,
+     112,
+     26
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(30, 41, 59)",
+    "borderTopColor": "rgb(30, 41, 59)",
+    "borderRightColor": "rgb(30, 41, 59)",
+    "borderBottomColor": "rgb(30, 41, 59)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     291,
+     1030,
+     80,
+     26
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(30, 41, 59)",
+    "borderTopColor": "rgb(30, 41, 59)",
+    "borderRightColor": "rgb(30, 41, 59)",
+    "borderBottomColor": "rgb(30, 41, 59)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     895,
+     1030,
+     96,
+     26
+    ]
+   }
+  ],
+  ".info-table td:last-child": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(67, 87, 117)",
+    "borderTopColor": "rgb(67, 87, 117)",
+    "borderRightColor": "rgb(67, 87, 117)",
+    "borderBottomColor": "rgb(240, 243, 248)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     529,
+     603,
+     291,
+     41
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(67, 87, 117)",
+    "borderTopColor": "rgb(67, 87, 117)",
+    "borderRightColor": "rgb(67, 87, 117)",
+    "borderBottomColor": "rgb(240, 243, 248)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     529,
+     644,
+     291,
+     42
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(67, 87, 117)",
+    "borderTopColor": "rgb(67, 87, 117)",
+    "borderRightColor": "rgb(67, 87, 117)",
+    "borderBottomColor": "rgb(240, 243, 248)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     529,
+     686,
+     291,
+     42
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(67, 87, 117)",
+    "borderTopColor": "rgb(67, 87, 117)",
+    "borderRightColor": "rgb(67, 87, 117)",
+    "borderBottomColor": "rgb(240, 243, 248)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     529,
+     728,
+     291,
+     43
+    ]
+   }
+  ],
+  ".info-table td:first-child": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(118, 134, 157)",
+    "borderTopColor": "rgb(118, 134, 157)",
+    "borderRightColor": "rgb(118, 134, 157)",
+    "borderBottomColor": "rgb(240, 243, 248)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     291,
+     603,
+     238,
+     41
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(118, 134, 157)",
+    "borderTopColor": "rgb(118, 134, 157)",
+    "borderRightColor": "rgb(118, 134, 157)",
+    "borderBottomColor": "rgb(240, 243, 248)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     291,
+     644,
+     238,
+     42
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(118, 134, 157)",
+    "borderTopColor": "rgb(118, 134, 157)",
+    "borderRightColor": "rgb(118, 134, 157)",
+    "borderBottomColor": "rgb(240, 243, 248)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     291,
+     686,
+     238,
+     42
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(118, 134, 157)",
+    "borderTopColor": "rgb(118, 134, 157)",
+    "borderRightColor": "rgb(118, 134, 157)",
+    "borderBottomColor": "rgb(240, 243, 248)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     291,
+     728,
+     238,
+     43
+    ]
+   }
+  ],
+  ".network-table th": [
+   {
+    "backgroundColor": "rgb(247, 249, 253)",
+    "backgroundImage": "none",
+    "color": "rgb(149, 162, 183)",
+    "borderTopColor": "rgb(149, 162, 183)",
+    "borderRightColor": "rgb(149, 162, 183)",
+    "borderBottomColor": "rgb(231, 235, 242)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     291,
+     1821,
+     186,
+     42
+    ]
+   },
+   {
+    "backgroundColor": "rgb(247, 249, 253)",
+    "backgroundImage": "none",
+    "color": "rgb(149, 162, 183)",
+    "borderTopColor": "rgb(149, 162, 183)",
+    "borderRightColor": "rgb(149, 162, 183)",
+    "borderBottomColor": "rgb(231, 235, 242)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     477,
+     1821,
+     196,
+     42
+    ]
+   },
+   {
+    "backgroundColor": "rgb(247, 249, 253)",
+    "backgroundImage": "none",
+    "color": "rgb(149, 162, 183)",
+    "borderTopColor": "rgb(149, 162, 183)",
+    "borderRightColor": "rgb(149, 162, 183)",
+    "borderBottomColor": "rgb(231, 235, 242)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     673,
+     1821,
+     154,
+     42
+    ]
+   },
+   {
+    "backgroundColor": "rgb(247, 249, 253)",
+    "backgroundImage": "none",
+    "color": "rgb(149, 162, 183)",
+    "borderTopColor": "rgb(149, 162, 183)",
+    "borderRightColor": "rgb(149, 162, 183)",
+    "borderBottomColor": "rgb(231, 235, 242)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     828,
+     1821,
+     176,
+     42
+    ]
+   }
+  ],
+  ".freshness": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(139, 151, 170)",
+    "borderTopColor": "rgb(139, 151, 170)",
+    "borderRightColor": "rgb(139, 151, 170)",
+    "borderBottomColor": "rgb(139, 151, 170)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     1066,
+     35,
+     79,
+     18
+    ]
+   }
+  ],
+  ".breadcrumbs strong": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(70, 86, 114)",
+    "borderTopColor": "rgb(70, 86, 114)",
+    "borderRightColor": "rgb(70, 86, 114)",
+    "borderBottomColor": "rgb(70, 86, 114)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     559,
+     34,
+     48,
+     19
+    ]
+   }
+  ],
+  ".wifi-identity": [
+   {
+    "backgroundColor": "rgba(255, 255, 255, 0.5)",
+    "backgroundImage": "none",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.78)",
+    "borderRightColor": "rgba(255, 255, 255, 0.78)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.78)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     291,
+     505,
+     528,
+     81
+    ]
+   }
+  ],
+  ".battery-estimate-banner": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(135deg, rgba(239, 246, 255, 0.85), rgba(245, 248, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(191, 219, 254, 0.8)",
+    "borderRightColor": "rgba(191, 219, 254, 0.8)",
+    "borderBottomColor": "rgba(191, 219, 254, 0.8)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     291,
+     1194,
+     511,
+     70
+    ]
+   }
+  ],
+  ".panel-heading h2": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgb(23, 32, 51)",
+    "borderRightColor": "rgb(23, 32, 51)",
+    "borderBottomColor": "rgb(23, 32, 51)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     266,
+     118,
+     1136,
+     37
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgb(23, 32, 51)",
+    "borderRightColor": "rgb(23, 32, 51)",
+    "borderBottomColor": "rgb(23, 32, 51)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgb(23, 32, 51)",
+    "borderRightColor": "rgb(23, 32, 51)",
+    "borderBottomColor": "rgb(23, 32, 51)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgb(23, 32, 51)",
+    "borderRightColor": "rgb(23, 32, 51)",
+    "borderBottomColor": "rgb(23, 32, 51)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".setting-card": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".monitor-card": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".proxy-card": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".mode-card": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(219, 234, 254, 0.95), rgba(191, 219, 254, 0.72))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgb(59, 130, 246)",
+    "borderRightColor": "rgb(59, 130, 246)",
+    "borderBottomColor": "rgb(59, 130, 246)",
+    "boxShadow": "rgba(59, 130, 246, 0.18) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".mode-card.active": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(219, 234, 254, 0.95), rgba(191, 219, 254, 0.72))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgb(59, 130, 246)",
+    "borderRightColor": "rgb(59, 130, 246)",
+    "borderBottomColor": "rgb(59, 130, 246)",
+    "boxShadow": "rgba(59, 130, 246, 0.18) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".stats-box": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "blur(14px) saturate(1.75)",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "blur(14px) saturate(1.75)",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "blur(14px) saturate(1.75)",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".setting-group": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "blur(14px) saturate(1.75)",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "blur(14px) saturate(1.75)",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "blur(14px) saturate(1.75)",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "blur(14px) saturate(1.75)",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".metric-box": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".metric-col": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".chart-section": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".device-card": [],
+  ".air-charge-card": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.82)",
+    "borderRightColor": "rgba(255, 255, 255, 0.82)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.82)",
+    "boxShadow": "rgba(35, 50, 80, 0.03) 0px 2px 10px 0px",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".air-charge-form-box": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".air-charge-stat-item": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".air-charge-field-row": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".parsed-details": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".radar-analysis-box": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(135deg, rgb(240, 253, 244) 0%, rgb(248, 250, 252) 100%)",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgb(220, 252, 231)",
+    "borderRightColor": "rgb(220, 252, 231)",
+    "borderBottomColor": "rgb(220, 252, 231)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".radar-ap-section": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderRightColor": "rgb(23, 32, 51)",
+    "borderBottomColor": "rgb(23, 32, 51)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".devices-overview": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(113, 128, 150)",
+    "borderTopColor": "rgb(113, 128, 150)",
+    "borderRightColor": "rgb(113, 128, 150)",
+    "borderBottomColor": "rgb(113, 128, 150)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".limits-panel": [],
+  ".traffic-card": [],
+  ".panel-box": [],
+  ".dialog": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.88))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.9)",
+    "borderRightColor": "rgba(255, 255, 255, 0.9)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.9)",
+    "boxShadow": "rgba(20, 40, 70, 0.18) 0px 8px 22px 0px",
+    "backdropFilter": "blur(20px) saturate(1.85)",
+    "__rect": [
+     460,
+     -116,
+     520,
+     64
+    ]
+   }
+  ],
+  ".air-atc-card": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.82)",
+    "borderRightColor": "rgba(255, 255, 255, 0.82)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.82)",
+    "boxShadow": "rgba(35, 50, 80, 0.03) 0px 2px 10px 0px",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.82)",
+    "borderRightColor": "rgba(255, 255, 255, 0.82)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.82)",
+    "boxShadow": "rgba(35, 50, 80, 0.03) 0px 2px 10px 0px",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.82)",
+    "borderRightColor": "rgba(255, 255, 255, 0.82)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.82)",
+    "boxShadow": "rgba(35, 50, 80, 0.03) 0px 2px 10px 0px",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.5))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.82)",
+    "borderRightColor": "rgba(255, 255, 255, 0.82)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.82)",
+    "boxShadow": "rgba(35, 50, 80, 0.03) 0px 2px 10px 0px",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".air-atc-tab.is-active": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(135deg, rgb(74, 123, 240), rgb(55, 108, 244))",
+    "color": "rgb(255, 255, 255)",
+    "borderTopColor": "rgba(0, 0, 0, 0)",
+    "borderRightColor": "rgba(0, 0, 0, 0)",
+    "borderBottomColor": "rgba(0, 0, 0, 0)",
+    "boxShadow": "rgba(55, 108, 244, 0.26) 0px 4px 12px 0px",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".breakdown-card": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.35) 0px 0px 0px 1px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".speed-panel": [],
+  ".stat-box": [],
+  ".info-box": [],
+  ".node-item": [],
+  ".setting-sub-row": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(23, 32, 51)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".udp-policy-tip": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(146, 64, 14)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".air-charge-tip": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54))",
+    "color": "rgb(146, 64, 14)",
+    "borderTopColor": "rgba(255, 255, 255, 0.92)",
+    "borderRightColor": "rgba(255, 255, 255, 0.92)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.92)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".setting-card::before": [],
+  ".proxy-card::before": []
+ },
+ "dark": {
+  "body": [
+   {
+    "backgroundColor": "rgb(11, 16, 27)",
+    "backgroundImage": "radial-gradient(60% 50% at 12% 8%, rgb(22, 32, 50) 0%, rgba(15, 23, 42, 0) 70%), radial-gradient(55% 45% at 92% 88%, rgb(26, 22, 43) 0%, rgba(15, 23, 42, 0) 70%), none",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderRightColor": "rgb(226, 232, 240)",
+    "borderBottomColor": "rgb(226, 232, 240)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     1440,
+     1969
+    ]
+   }
+  ],
+  ".sidebar": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(170deg, rgba(17, 24, 39, 0.85), rgba(15, 23, 42, 0.7))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderRightColor": "rgba(255, 255, 255, 0.08)",
+    "borderBottomColor": "rgb(226, 232, 240)",
+    "boxShadow": "rgba(0, 0, 0, 0.5) 1px 0px 30px 0px",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     228,
+     900
+    ]
+   }
+  ],
+  ".topbar": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(rgba(17, 24, 39, 0.88), rgba(15, 23, 42, 0.75))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderRightColor": "rgb(226, 232, 240)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.08)",
+    "boxShadow": "rgba(38, 56, 92, 0.05) 0px 4px 20px 0px",
+    "backdropFilter": "none",
+    "__rect": [
+     228,
+     0,
+     1212,
+     88
+    ]
+   }
+  ],
+  ".stat-card": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     266,
+     288,
+     271,
+     117
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     554,
+     288,
+     271,
+     117
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     843,
+     288,
+     271,
+     117
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     1131,
+     288,
+     271,
+     117
+    ]
+   }
+  ],
+  ".info-card": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     266,
+     431,
+     578,
+     552
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     866,
+     431,
+     536,
+     552
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     266,
+     1005,
+     561,
+     466
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     841,
+     1005,
+     561,
+     725
+    ]
+   }
+  ],
+  ".connection-banner": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(105deg, rgba(30, 58, 102, 0.55), rgba(24, 43, 79, 0.42) 64%, rgba(20, 35, 65, 0.5))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.12)",
+    "borderRightColor": "rgba(255, 255, 255, 0.12)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.12)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     266,
+     196,
+     1136,
+     70
+    ]
+   }
+  ],
+  ".icon-button": [
+   {
+    "backgroundColor": "rgba(30, 41, 59, 0.75)",
+    "backgroundImage": "none",
+    "color": "rgb(203, 213, 225)",
+    "borderTopColor": "rgba(255, 255, 255, 0.12)",
+    "borderRightColor": "rgba(255, 255, 255, 0.12)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.12)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(30, 41, 59, 0.75)",
+    "backgroundImage": "none",
+    "color": "rgb(203, 213, 225)",
+    "borderTopColor": "rgba(255, 255, 255, 0.12)",
+    "borderRightColor": "rgba(255, 255, 255, 0.12)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.12)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     1160,
+     27,
+     34,
+     34
+    ]
+   },
+   {
+    "backgroundColor": "rgba(30, 41, 59, 0.75)",
+    "backgroundImage": "none",
+    "color": "rgb(203, 213, 225)",
+    "borderTopColor": "rgba(255, 255, 255, 0.12)",
+    "borderRightColor": "rgba(255, 255, 255, 0.12)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.12)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     1209,
+     27,
+     34,
+     34
+    ]
+   },
+   {
+    "backgroundColor": "rgba(30, 41, 59, 0.75)",
+    "backgroundImage": "none",
+    "color": "rgb(203, 213, 225)",
+    "borderTopColor": "rgba(255, 255, 255, 0.12)",
+    "borderRightColor": "rgba(255, 255, 255, 0.12)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.12)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     1258,
+     27,
+     34,
+     34
+    ]
+   }
+  ],
+  "#theme-toggle-btn": [
+   {
+    "backgroundColor": "rgba(30, 41, 59, 0.75)",
+    "backgroundImage": "none",
+    "color": "rgb(203, 213, 225)",
+    "borderTopColor": "rgba(255, 255, 255, 0.12)",
+    "borderRightColor": "rgba(255, 255, 255, 0.12)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.12)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     1209,
+     27,
+     34,
+     34
+    ]
+   }
+  ],
+  ".nav-menu a.active": [
+   {
+    "backgroundColor": "rgba(79, 135, 255, 0.18)",
+    "backgroundImage": "none",
+    "color": "rgb(96, 165, 250)",
+    "borderTopColor": "rgb(96, 165, 250)",
+    "borderRightColor": "rgb(96, 165, 250)",
+    "borderBottomColor": "rgb(96, 165, 250)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     21,
+     118,
+     189,
+     45
+    ]
+   }
+  ],
+  ".nav-menu a": [
+   {
+    "backgroundColor": "rgba(79, 135, 255, 0.18)",
+    "backgroundImage": "none",
+    "color": "rgb(96, 165, 250)",
+    "borderTopColor": "rgb(96, 165, 250)",
+    "borderRightColor": "rgb(96, 165, 250)",
+    "borderBottomColor": "rgb(96, 165, 250)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     21,
+     118,
+     189,
+     45
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(148, 163, 184)",
+    "borderTopColor": "rgb(148, 163, 184)",
+    "borderRightColor": "rgb(148, 163, 184)",
+    "borderBottomColor": "rgb(148, 163, 184)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     19,
+     168,
+     189,
+     45
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(148, 163, 184)",
+    "borderTopColor": "rgb(148, 163, 184)",
+    "borderRightColor": "rgb(148, 163, 184)",
+    "borderBottomColor": "rgb(148, 163, 184)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     19,
+     218,
+     189,
+     45
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(148, 163, 184)",
+    "borderTopColor": "rgb(148, 163, 184)",
+    "borderRightColor": "rgb(148, 163, 184)",
+    "borderBottomColor": "rgb(148, 163, 184)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     19,
+     268,
+     189,
+     45
+    ]
+   }
+  ],
+  ".stat-value": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderTopColor": "rgb(241, 245, 249)",
+    "borderRightColor": "rgb(241, 245, 249)",
+    "borderBottomColor": "rgb(241, 245, 249)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     288,
+     349,
+     227,
+     36
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderTopColor": "rgb(241, 245, 249)",
+    "borderRightColor": "rgb(241, 245, 249)",
+    "borderBottomColor": "rgb(241, 245, 249)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     576,
+     349,
+     227,
+     36
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderTopColor": "rgb(241, 245, 249)",
+    "borderRightColor": "rgb(241, 245, 249)",
+    "borderBottomColor": "rgb(241, 245, 249)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     865,
+     349,
+     227,
+     36
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderTopColor": "rgb(241, 245, 249)",
+    "borderRightColor": "rgb(241, 245, 249)",
+    "borderBottomColor": "rgb(241, 245, 249)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     1153,
+     349,
+     227,
+     36
+    ]
+   }
+  ],
+  ".card-title": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderTopColor": "rgb(241, 245, 249)",
+    "borderRightColor": "rgb(241, 245, 249)",
+    "borderBottomColor": "rgb(241, 245, 249)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     320,
+     456,
+     64,
+     26
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderTopColor": "rgb(241, 245, 249)",
+    "borderRightColor": "rgb(241, 245, 249)",
+    "borderBottomColor": "rgb(241, 245, 249)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     920,
+     456,
+     112,
+     26
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderTopColor": "rgb(241, 245, 249)",
+    "borderRightColor": "rgb(241, 245, 249)",
+    "borderBottomColor": "rgb(241, 245, 249)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     291,
+     1030,
+     80,
+     26
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderTopColor": "rgb(241, 245, 249)",
+    "borderRightColor": "rgb(241, 245, 249)",
+    "borderBottomColor": "rgb(241, 245, 249)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     895,
+     1030,
+     96,
+     26
+    ]
+   }
+  ],
+  ".info-table td:last-child": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderRightColor": "rgb(226, 232, 240)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.08)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     529,
+     603,
+     291,
+     41
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderRightColor": "rgb(226, 232, 240)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.08)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     529,
+     644,
+     291,
+     42
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderRightColor": "rgb(226, 232, 240)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.08)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     529,
+     686,
+     291,
+     42
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderRightColor": "rgb(226, 232, 240)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.08)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     529,
+     728,
+     291,
+     43
+    ]
+   }
+  ],
+  ".info-table td:first-child": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(148, 163, 184)",
+    "borderTopColor": "rgb(148, 163, 184)",
+    "borderRightColor": "rgb(148, 163, 184)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.08)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     291,
+     603,
+     238,
+     41
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(148, 163, 184)",
+    "borderTopColor": "rgb(148, 163, 184)",
+    "borderRightColor": "rgb(148, 163, 184)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.08)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     291,
+     644,
+     238,
+     42
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(148, 163, 184)",
+    "borderTopColor": "rgb(148, 163, 184)",
+    "borderRightColor": "rgb(148, 163, 184)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.08)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     291,
+     686,
+     238,
+     42
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(148, 163, 184)",
+    "borderTopColor": "rgb(148, 163, 184)",
+    "borderRightColor": "rgb(148, 163, 184)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.08)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     291,
+     728,
+     238,
+     43
+    ]
+   }
+  ],
+  ".network-table th": [
+   {
+    "backgroundColor": "rgba(15, 23, 42, 0.6)",
+    "backgroundImage": "none",
+    "color": "rgb(148, 163, 184)",
+    "borderTopColor": "rgb(148, 163, 184)",
+    "borderRightColor": "rgb(148, 163, 184)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.08)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     291,
+     1821,
+     186,
+     42
+    ]
+   },
+   {
+    "backgroundColor": "rgba(15, 23, 42, 0.6)",
+    "backgroundImage": "none",
+    "color": "rgb(148, 163, 184)",
+    "borderTopColor": "rgb(148, 163, 184)",
+    "borderRightColor": "rgb(148, 163, 184)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.08)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     477,
+     1821,
+     196,
+     42
+    ]
+   },
+   {
+    "backgroundColor": "rgba(15, 23, 42, 0.6)",
+    "backgroundImage": "none",
+    "color": "rgb(148, 163, 184)",
+    "borderTopColor": "rgb(148, 163, 184)",
+    "borderRightColor": "rgb(148, 163, 184)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.08)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     673,
+     1821,
+     154,
+     42
+    ]
+   },
+   {
+    "backgroundColor": "rgba(15, 23, 42, 0.6)",
+    "backgroundImage": "none",
+    "color": "rgb(148, 163, 184)",
+    "borderTopColor": "rgb(148, 163, 184)",
+    "borderRightColor": "rgb(148, 163, 184)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.08)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     828,
+     1821,
+     176,
+     42
+    ]
+   }
+  ],
+  ".freshness": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(139, 151, 170)",
+    "borderTopColor": "rgb(139, 151, 170)",
+    "borderRightColor": "rgb(139, 151, 170)",
+    "borderBottomColor": "rgb(139, 151, 170)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     1066,
+     35,
+     79,
+     18
+    ]
+   }
+  ],
+  ".breadcrumbs strong": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderRightColor": "rgb(226, 232, 240)",
+    "borderBottomColor": "rgb(226, 232, 240)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     559,
+     34,
+     48,
+     19
+    ]
+   }
+  ],
+  ".wifi-identity": [
+   {
+    "backgroundColor": "rgba(15, 23, 42, 0.5)",
+    "backgroundImage": "none",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.08)",
+    "borderRightColor": "rgba(255, 255, 255, 0.08)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.08)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     291,
+     505,
+     528,
+     81
+    ]
+   }
+  ],
+  ".battery-estimate-banner": [
+   {
+    "backgroundColor": "rgba(30, 41, 59, 0.7)",
+    "backgroundImage": "none",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.1)",
+    "borderRightColor": "rgba(255, 255, 255, 0.1)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.1)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     291,
+     1194,
+     511,
+     70
+    ]
+   }
+  ],
+  ".panel-heading h2": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderTopColor": "rgb(241, 245, 249)",
+    "borderRightColor": "rgb(241, 245, 249)",
+    "borderBottomColor": "rgb(241, 245, 249)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     266,
+     118,
+     1136,
+     37
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderTopColor": "rgb(241, 245, 249)",
+    "borderRightColor": "rgb(241, 245, 249)",
+    "borderBottomColor": "rgb(241, 245, 249)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderTopColor": "rgb(241, 245, 249)",
+    "borderRightColor": "rgb(241, 245, 249)",
+    "borderBottomColor": "rgb(241, 245, 249)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderTopColor": "rgb(241, 245, 249)",
+    "borderRightColor": "rgb(241, 245, 249)",
+    "borderBottomColor": "rgb(241, 245, 249)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".setting-card": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".monitor-card": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".proxy-card": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".mode-card": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(30, 58, 102, 0.85), rgba(24, 43, 79, 0.72))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(96, 165, 250, 0.6)",
+    "borderRightColor": "rgba(96, 165, 250, 0.6)",
+    "borderBottomColor": "rgba(96, 165, 250, 0.6)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".mode-card.active": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(30, 58, 102, 0.85), rgba(24, 43, 79, 0.72))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(96, 165, 250, 0.6)",
+    "borderRightColor": "rgba(96, 165, 250, 0.6)",
+    "borderBottomColor": "rgba(96, 165, 250, 0.6)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".stats-box": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "blur(14px) saturate(1.75)",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "blur(14px) saturate(1.75)",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "blur(14px) saturate(1.75)",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".setting-group": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "blur(14px) saturate(1.75)",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "blur(14px) saturate(1.75)",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "blur(14px) saturate(1.75)",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "blur(14px) saturate(1.75)",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".metric-box": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".metric-col": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".chart-section": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".device-card": [],
+  ".air-charge-card": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".air-charge-form-box": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".air-charge-stat-item": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".air-charge-field-row": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".parsed-details": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".radar-analysis-box": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".radar-ap-section": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".devices-overview": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".limits-panel": [],
+  ".traffic-card": [],
+  ".panel-box": [],
+  ".dialog": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(30, 41, 59, 0.95), rgba(22, 32, 48, 0.92))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.1)",
+    "borderRightColor": "rgba(255, 255, 255, 0.1)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.1)",
+    "boxShadow": "rgba(0, 0, 0, 0.42) 0px 8px 22px 0px",
+    "backdropFilter": "blur(20px) saturate(1.85)",
+    "__rect": [
+     460,
+     -116,
+     520,
+     64
+    ]
+   }
+  ],
+  ".air-atc-card": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.3) 0px 10px 30px 0px, rgba(255, 255, 255, 0.12) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.3) 0px 10px 30px 0px, rgba(255, 255, 255, 0.12) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.3) 0px 10px 30px 0px, rgba(255, 255, 255, 0.12) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.3) 0px 10px 30px 0px, rgba(255, 255, 255, 0.12) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".air-atc-tab.is-active": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(135deg, rgb(37, 99, 235), rgb(29, 78, 216))",
+    "color": "rgb(255, 255, 255)",
+    "borderTopColor": "rgba(0, 0, 0, 0)",
+    "borderRightColor": "rgba(0, 0, 0, 0)",
+    "borderBottomColor": "rgba(0, 0, 0, 0)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 4px 12px 0px",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".breakdown-card": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".speed-panel": [],
+  ".stat-box": [],
+  ".info-box": [],
+  ".node-item": [],
+  ".setting-sub-row": [
+   {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "linear-gradient(158deg, rgba(26, 36, 54, 0.82), rgba(18, 26, 41, 0.72) 55%, rgba(15, 23, 42, 0.65))",
+    "color": "rgb(226, 232, 240)",
+    "borderTopColor": "rgba(255, 255, 255, 0.09)",
+    "borderRightColor": "rgba(255, 255, 255, 0.09)",
+    "borderBottomColor": "rgba(255, 255, 255, 0.09)",
+    "boxShadow": "rgba(0, 0, 0, 0.35) 0px 10px 30px 0px, rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".udp-policy-tip": [
+   {
+    "backgroundColor": "rgba(251, 191, 36, 0.13)",
+    "backgroundImage": "none",
+    "color": "rgb(252, 211, 77)",
+    "borderTopColor": "rgba(251, 191, 36, 0.28)",
+    "borderRightColor": "rgba(251, 191, 36, 0.28)",
+    "borderBottomColor": "rgba(251, 191, 36, 0.28)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".air-charge-tip": [
+   {
+    "backgroundColor": "rgba(251, 191, 36, 0.13)",
+    "backgroundImage": "none",
+    "color": "rgb(252, 211, 77)",
+    "borderTopColor": "rgba(251, 191, 36, 0.28)",
+    "borderRightColor": "rgba(251, 191, 36, 0.28)",
+    "borderBottomColor": "rgba(251, 191, 36, 0.28)",
+    "boxShadow": "rgba(38, 56, 92, 0.08) 0px 10px 28px 0px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset",
+    "backdropFilter": "none",
+    "__rect": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  ".setting-card::before": [],
+  ".proxy-card::before": []
+ },
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/148.0.7778.96 Safari/537.36"
+}

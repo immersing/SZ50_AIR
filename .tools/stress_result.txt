@@ -1,0 +1,32 @@
+
+──── 第 1 轮 ────
+  切换前: mode=2.4G ch=13 enabled=True carrier=1
+  目标信道=13  热点恢复耗时=5.3s  结果=✓ 正常
+  切换后: mode=5G ch=56 enabled=True carrier=1 | 界面: 频段开关=True(禁用=False) WiFi=True
+  modeStatus: [已生效（DFS 信道，热点正在做雷达检测）]
+
+──── 第 2 轮 ────
+  切换前: mode=5G ch=56 enabled=True carrier=1
+  目标信道=56  热点恢复耗时=33.7s  结果=✓ 正常
+  切换后: mode=2.4G ch=1 enabled=True carrier=1 | 界面: 频段开关=False(禁用=False) WiFi=True
+  modeStatus: [已生效]
+
+──── 第 3 轮 ────
+  切换前: mode=2.4G ch=1 enabled=True carrier=1
+  目标信道=1  热点恢复耗时=46.6s  结果=✓ 正常
+  切换后: mode=5G ch=56 enabled=True carrier=1 | 界面: 频段开关=True(禁用=False) WiFi=True
+  modeStatus: [已生效（DFS 信道，热点正在做雷达检测）]
+
+──── 第 4 轮 ────
+  切换前: mode=5G ch=56 enabled=True carrier=1
+  目标信道=56  热点恢复耗时=93.3s  结果=✓ 正常
+  切换后: mode=2.4G ch=2 enabled=True carrier=1 | 界面: 频段开关=False(禁用=False) WiFi=False
+  modeStatus: [已生效]
+
+===== 汇总 =====
+  第 1 轮: 信道 13, 5.3s, 正常
+  第 2 轮: 信道 56, 33.7s, 正常
+  第 3 轮: 信道 1, 46.6s, 正常
+  第 4 轮: 信道 56, 93.3s, 正常
+  对话框: ['切换 Wi-Fi 频段至 5G（将自动匹配信道 56）会断开当前连接并重启热点。确定继续？', '切换 Wi-Fi 频段至 2.4G（将自动匹配信道 1）会断开当前连接并重启热点。确定继续？', '切换 Wi-Fi 频段至 5G（将自动匹配信道 56）会断开当前连接并重启热点。确定继续？', '切换 Wi-Fi 频段至 2.4G（将自动匹配信道 2）会断开当前连接并重启热点。确定继续？']
+  JS 报错: 无

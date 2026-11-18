@@ -1,0 +1,469 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f5f7fb"><title>网络概览 · SZ50 AIR</title><link rel="stylesheet" href="/layui/css/layui.css"><link rel="stylesheet" href="/air-ui.css?v=2.13"><link rel="stylesheet" href="/air-overview.css?v=2.3"><link rel="stylesheet" href="/air-monitor.css?v=2.13"><link rel="stylesheet" href="/air-trend.css?v=2.13"><script src="/layui/layui.js"></script></head><body><svg class="symbol-library" aria-hidden="true"><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 8.5a15 15 0 0 1 18 0M6 12a10 10 0 0 1 12 0M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r=".7"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol><symbol id="i-sim" viewBox="0 0 24 24"><path d="M8 3h9a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6z"/><rect x="8" y="10" width="8" height="7" rx="1"/><path d="M12 10v7M8 13.5h8"/></symbol><symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="3"/><path d="M23 10v4M6 10v4M9 10v4M12 10v4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-5 4 2 4-7"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m7 0h4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="currentColor" stroke="none"/><circle cx="16" cy="17" r="3" fill="currentColor" stroke="none"/></symbol><symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 19v-3m5 3v-7m5 7V8m5 11V4"/></symbol><symbol id="i-temp" viewBox="0 0 24 24"><path d="M9 14.5V5a3 3 0 0 1 6 0v9.5a5 5 0 1 1-6 0Z"/><path d="M12 7v10"/><circle cx="12" cy="18" r="1.5"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6m-5 5a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5c0 6 9 11 9 11s9-5 9-11V6Z"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-tower" viewBox="0 0 24 24"><circle cx="12" cy="7" r="2"/><path d="m12 9-4 12m4-12 4 12M9 17h6M6 3a8 8 0 0 0 0 8m12-8a8 8 0 0 1 0 8"/></symbol><symbol id="i-chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol></svg>
+<aside class="sidebar" id="sidebar" aria-label="主导航">
+ <a class="brand" href="#dashboard" data-section="dashboard"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg></span><div><strong>SZ50 <span>AIR</span></strong></div></a>
+ <ul class="nav-menu"><li class="nav-caption">工作台</li><li><a href="#dashboard" data-section="dashboard"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>网络概览</span></a></li><li><a href="#monitor" data-section="monitor"><svg class="icon" aria-hidden="true"><use href="#i-temp"/></svg><span>状态监测</span></a></li><li><a href="#clashweb" data-section="clashweb"><svg class="icon" aria-hidden="true"><use href="#i-sim"/></svg><span>网络与 SIM</span></a></li><li><a href="#usbmodeweb" data-section="usbmodeweb"><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg><span>Wi-Fi 设置</span></a></li><li><a href="#devices" data-section="devices"><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg><span>连接设备</span></a></li><li><a href="#tfcweb" data-section="tfcweb"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span>流量管理</span></a></li><li class="nav-caption">设备工具</li><li><a href="#proxyweb" data-section="proxyweb"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>代理设置</span></a></li><li><a href="#chargeweb" data-section="chargeweb"><svg class="icon" aria-hidden="true"><use href="#i-battery"/></svg><span>电池设置</span></a></li><li><a href="#atweb" data-section="atweb"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>AT 控制台</span></a></li><li><a href="#terminalweb" data-section="terminalweb"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><span>网页终端</span></a></li><li><a href="#atcommand" data-section="atcommand"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span>快捷调试</span></a></li><li><a href="#clashui" data-section="clashui"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg><span>系统设置</span></a></li></ul>
+</aside><div id="overlay" class="overlay" aria-hidden="true"></div>
+<main class="main-content"><div class="content-wrapper">
+ <header class="topbar"><button class="icon-button mobile-menu-btn" id="menu-toggle" aria-label="打开导航菜单" aria-expanded="false" aria-controls="sidebar"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button><div class="breadcrumbs"><span>工作台</span><span>/</span><strong id="page-location">网络概览</strong></div><div class="toolbar"><span class="freshness" id="data-freshness" role="status">正在读取设备</span><button class="icon-button" id="refresh-page" title="刷新状态" aria-label="刷新状态"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button><div class="avatar"><b>A</b><span>管理员</span></div></div></header>
+ <section id="dashboard-section">
+  <div class="page-heading"><h1>网络概览</h1></div>
+  <div class="connection-banner compact"><div class="connection-copy"><span class="status-inline" id="networkStatus">读取中</span></div><div class="connection-actions"><button class="btn primary" data-section="usbmodeweb"><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg>Wi-Fi 设置</button><button class="btn" data-section="clashweb">网络设置</button></div></div>
+  <div class="quick-actions"><div class="stat-card"><div class="stat-top"><span>蜂窝网络</span><span class="stat-icon "><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg></span></div><div class="stat-value" id="technology">--</div></div><div class="stat-card"><div class="stat-top"><span>信号强度</span><span class="stat-icon mint"><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg></span></div><div class="stat-value" id="RSRP">--</div></div><div class="stat-card"><div class="stat-top"><span>基带温度</span><span class="stat-icon amber"><svg class="icon" aria-hidden="true"><use href="#i-temp"/></svg></span></div><div class="stat-value" id="temperature">--</div></div><div class="stat-card"><div class="stat-top"><span>电池电量</span><span class="stat-icon violet"><svg class="icon" aria-hidden="true"><use href="#i-battery"/></svg></span></div><div class="stat-value" id="batteryLevel">--</div></div></div>
+  <div class="cards-grid">
+   <article class="info-card"><div class="card-header"><div class="card-heading"><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg><div><div class="card-title">无线连接</div></div></div><span class="pill" id="wifiSwitchStatus">读取中</span></div><div class="wifi-identity"><div><div class="wifi-name" id="wifiSsid">--</div></div><span class="wifi-glyph"><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg></span></div><table class="info-table"><tr><td>Wi-Fi 频段</td><td id="wifiBand">--</td></tr><tr><td>当前信道</td><td id="wifiChannel">--</td></tr><tr><td>加密方式</td><td id="wifiEncryption">--</td></tr><tr><td>连接密码</td><td><span id="wifiPassword" class="secret-value">--</span><button id="reveal-password" class="reveal-btn" aria-pressed="false">显示</button></td></tr><tr><td>运营商</td><td id="ISP">--</td></tr><tr><td>SIM 卡状态</td><td id="simStatus">--</td></tr></table><button id="share-wifi" type="button">分享 Wi-Fi</button><details class="device-details"><summary>设备标识</summary><table class="info-table"><tr><td>IMEI</td><td id="imei">--</td></tr><tr><td>ICCID</td><td id="iccid">--</td></tr></table></details></article>
+   <article class="info-card"><div class="card-header"><div class="card-heading"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg><div><div class="card-title">蜂窝网络与基站</div></div></div><button class="text-link" data-section="clashweb">网络设置<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div><div class="signal-metrics"><div><small>频段 BAND</small><b id="Band">--</b></div><div><small>小区 PCI</small><b id="PCI">--</b></div><div><small>频道 ARFCN</small><b id="ARFCN">--</b></div></div>
+    <div class="cell-contract"><div><small>签约下行上限</small><b id="dl">--</b></div><div><small>签约上行上限</small><b id="ul">--</b></div><div><small>服务等级 QCI</small><b id="qci">--</b></div></div><div id="signal-trends" class="signal-trends"></div><p id="signal-history-status" class="trend-error" role="status" hidden></p>
+   </article>
+  </div>
+<div class="cards-grid device-grid">
+
+ <article class="info-card"><div class="card-header"><div><div class="card-title">电池与供电</div></div></div>
+  <div class="device-highlights">
+    <div>
+      <small>供电状态</small>
+      <div class="charge-status-row">
+        <div class="battery-visual" id="battery-visual" aria-hidden="true">
+          <div class="battery-shell">
+            <div class="battery-core" id="battery-core"></div>
+            <div class="battery-bolt" id="battery-bolt"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-2 8 11-12h-7l2-8z"/></svg></div>
+          </div>
+          <div class="battery-terminal"></div>
+        </div>
+        <strong id="chargeStatus">--</strong>
+      </div>
+    </div>
+    <div><small>电池温度</small><strong id="battery-temp">--</strong></div>
+  </div>
+  <table class="info-table"><tr><td>电池健康</td><td id="battery-health">--</td></tr><tr><td>当前电压</td><td id="battery-voltage">--</td></tr><tr><td>当前电流</td><td id="currentNow">--</td></tr><tr><td>电池检测 / 供电在线</td><td id="battery-presence">--</td></tr></table>
+  <details class="device-details"><summary>更多参数</summary><table class="info-table"><tbody id="battery-details"></tbody></table></details>
+ </article>
+</div>
+  <article class="info-card nearby-card"><div class="card-header"><div class="card-heading"><svg class="icon" aria-hidden="true"><use href="#i-tower"/></svg><div><div class="card-title">基站列表</div></div></div><span id="technology2"></span></div><div class="table-scroll" tabindex="0" role="region" aria-label="基站列表数据，可横向滚动"><table class="network-table"><thead><tr><th>BAND <small>频段</small></th><th>ARFCN <small>频道</small></th><th>PCI <small>小区</small></th><th>RSRP <small>强度</small></th><th>RSRQ <small>质量</small></th><th>SINR <small>信噪比</small></th></tr></thead><tbody id="networkTableBody"><tr><td colspan="6">正在读取小区信息…</td></tr></tbody></table></div></article>
+ </section>
+
+<div id="atcommand-section" hidden>
+    <div class="panel-heading"><h2>快捷调试</h2></div><div class="info-card">
+        <div>
+            <!-- 原有的AT命令输入部分保持不变 -->
+            <div style="margin-bottom:15px">
+                <!-- IMEI1 修改 -->
+                <div style="display:flex;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+                    <div style="width:70px;color:#666;font-size:13px">IMEI 1：</div>
+                    <input id="imei1Input" type="text" class="layui-input" 
+                           placeholder="请输入15位IMEI" 
+                           maxlength="15"
+                           style="width:170px;margin-right:10px;font-family:monospace">
+                    <button onclick="setImei(1)" class="layui-btn layui-btn-sm" style="background:#52c41a;color:white">修改</button>
+                </div>
+                
+                <!-- IMEI2 修改 -->
+                <div style="display:flex;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+                    <div style="width:70px;color:#666;font-size:13px">IMEI 2：</div>
+                    <input id="imei2Input" type="text" class="layui-input" 
+                           placeholder="请输入15位IMEI" 
+                           maxlength="15"
+                           style="width:170px;margin-right:10px;font-family:monospace">
+                    <button onclick="setImei(2)" class="layui-btn layui-btn-sm" style="background:#fa8c16;color:white">修改</button>
+                </div>
+                <br><br>
+                <div><label for="atCommandInput">AT命令：</label></div>
+                <br>
+                <div style="display:flex;align-items:center">
+                    <input id="atCommandInput" type="text" class="layui-input" lay-affix="clear" style="flex:1;max-width:350px;margin-right:10px">
+                    <button id="sendAtCommandBtn" class="layui-btn layui-btn-normal">发送</button>
+                </div>
+            </div>
+
+        <!--<div class="layui-form-item">
+                <div style="margin-bottom:10px;font-size:14px;color:#666">常用命令，点击快捷输入</div>
+                <div id="atcommand-btns">
+                    <button class="layui-btn layui-btn-primary">查询ICCID：AT+CCID</button>
+                    <button class="layui-btn layui-btn-primary">查询IMEI：AT+GSN</button>
+                    <button class="layui-btn layui-btn-primary">查询签约速率：AT+C5GQOSRDP</button>
+                </div>
+            </div>-->
+
+            <div style="margin:15px 0 0">
+                <label for="atCommandResponse">响应内容：</label>
+                <textarea id="atCommandResponse" class="layui-textarea" style="width:100%;height:500px;margin:10px 0 0" readonly="readonly"></textarea>
+            </div>
+        </div>
+    </div>
+</div>
+
+                <section id="monitor-section" hidden><div class="panel-heading"><h2>设备监测</h2></div><div class="info-card frame-card"><iframe id="monitor" data-target="/html/monitor.html" title="设备监测" height="800"></iframe></div></section><section id="devices-section" hidden><div class="panel-heading"><h2>连接设备</h2></div><div class="info-card frame-card"><iframe id="devices" data-target="/html/devices.html" title="连接设备" height="800"></iframe></div></section><section id="proxyweb-section" hidden><div class="panel-heading"><h2>代理设置</h2></div><div class="info-card frame-card"><iframe id="proxyweb" data-target="/html/proxy.html" title="代理设置" height="800"></iframe></div></section><section id="chargeweb-section" hidden><div class="panel-heading"><h2>电池设置</h2></div><div class="info-card frame-card"><iframe id="chargeweb" data-target="/html/charge.html" title="电池设置" height="800"></iframe></div></section><section id="atweb-section" hidden><div class="panel-heading"><h2>AT 控制台</h2></div><div class="info-card frame-card"><iframe id="atweb" data-target="8080" title="AT 控制台" height="800"></iframe></div></section><section id="terminalweb-section" hidden><div class="panel-heading"><h2>网页终端</h2></div><div class="info-card frame-card"><iframe id="terminalweb" data-target="7681" title="网页终端" height="800"></iframe></div></section><section id="clashweb-section" hidden><div class="panel-heading"><h2>网络与 SIM</h2></div><div class="info-card frame-card"><iframe id="clashweb" data-target="/html/sim.html" title="网络与 SIM" height="800"></iframe></div></section><section id="usbmodeweb-section" hidden><div class="panel-heading"><h2>Wi-Fi 设置</h2></div><div class="info-card frame-card"><iframe id="usbmodeweb" data-target="/html/z50_air_wifi.html" title="Wi-Fi 设置" height="800"></iframe></div></section><section id="tfcweb-section" hidden><div class="panel-heading"><h2>流量管理</h2></div><div class="info-card frame-card"><iframe id="tfcweb" data-target="/html/liuliang.html" title="流量管理" height="800"></iframe></div></section><section id="clashui-section" hidden><div class="panel-heading"><h2>系统设置</h2></div><div class="info-card frame-card"><iframe id="clashui" data-target="/html/system.html" title="系统设置" height="800"></iframe></div></section></div></main><script>document.querySelectorAll('iframe[data-target]').forEach(frame=>{const target=frame.dataset.target;if(target.startsWith('/')){frame.dataset.src=target}else{const url=new URL(window.location.origin);url.port=target;frame.dataset.src=url.origin+'/';}});</script><script src="/air-ui.js?v=2.13"></script><script src="/air-overview.js?v=2.9"></script><script src="/air-trend.js?v=2.13"></script><script src="/air-signal.js?v=2.9"></script><script src="/vendor/qrcode.js"></script><script src="/vendor/qrcode_UTF8.js"></script><script src="/air-share.js?v=2.9"></script><script>function setImei(type) {
+    const inputId = type === 1 ? 'imei1Input' : 'imei2Input';
+    const imei = document.getElementById(inputId).value.trim();
+    
+    if (!imei || imei.length !== 15 || !/^\d+$/.test(imei)) {
+        layer.msg('请输入15位有效的IMEI号码', {icon: 2});
+        return;
+    }
+    
+    // 弹出确认提示框
+    layer.confirm(
+        '修改IMEI后必须重启设备才能生效！\n是否继续修改？',
+        {
+            title: '重要提示',
+            icon: 3,
+            btn: ['确认修改', '取消'] // 两个按钮
+        },
+        function(index) {
+            // 点击确认按钮的回调
+            const atCommand = `AT+SPIMEI=${type === 1 ? 0 : 2},"${imei}"`;
+            document.getElementById('atCommandInput').value = atCommand;
+            // 自动点击发送按钮
+            document.getElementById('sendAtCommandBtn').click();
+            
+            // 关闭提示框
+            layer.close(index);
+            
+            // 提示重启
+            layer.msg('IMEI修改命令已发送，请重启设备使修改生效', {icon: 1, time: 3000});
+        },
+        function(index) {
+            // 点击取消按钮的回调
+            layer.close(index); // 关闭提示框
+        }
+    );
+}
+    </script><script>// 完整的JavaScript代码，从8080端口获取所有信息，并添加WiFi状态显示
+const baseUrl = window.location.origin + '/';
+const wifiBaseUrl = window.location.origin + '/'; // WiFi管理接口
+let socThmZoneValue = 0;
+let imei = '';
+let iccid = '';
+let hasAmbrData = false;
+let ambrRefreshInterval = 2000;
+
+layui.use(function() {
+    var element = layui.element;
+    var table = layui.table;
+    var form = layui.form;
+
+    let btns = document.querySelectorAll('#atcommand-btns button');
+    if (btns) {
+        btns.forEach(item => {
+            item.onclick = function() {
+                let atcmd = item.innerText.split('：')[1];
+                document.getElementById('atCommandInput').value = atcmd;
+            }
+        })
+    }
+
+    function fetchNetwork() {
+        fetch(baseUrl + 'api/get/network').then((response) => response.json()).then((data) => {
+            if (data.Code !== 0 || !data.Data) {
+                return;
+            }
+            
+            let networks = data.Data.Network;
+            let networkTableBody = document.getElementById('networkTableBody');
+            networkTableBody.innerHTML = '';
+            
+            for (let network of networks) {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${network.Band}</td><td>${network.ARFCN}</td><td>${network.PCI}</td><td>${network.RSRP}</td><td>${network.RSRQ}</td><td>${network.SINR}</td>`;
+                networkTableBody.appendChild(row);
+            }
+            
+            if (networks.length) {
+                document.getElementById('Band').innerHTML = networks[0].Band;
+                document.getElementById('ARFCN').innerHTML = networks[0].ARFCN;
+                document.getElementById('PCI').innerHTML = networks[0].PCI;
+                
+                const rsrpValue = networks[0].RSRP;
+                document.getElementById('RSRP').innerHTML = rsrpValue + ' dBm';
+
+                
+            }
+            
+            let technology = data.Data.Technology;
+            let technologyDisplay = '';
+            if (technology == 'lte') {
+                technologyDisplay = `<span class="network-type"><span class="network-primary">4G</span><span class="network-secondary">LTE</span></span>`;
+            } else if (technology == 'nr5g' || technology == 'nr') {
+                technologyDisplay = `<span class="network-type"><span class="network-primary">5G</span><span class="network-secondary">NR</span></span>`;
+            } else {
+                technologyDisplay = `<span class="network-type"><span class="network-primary">${String(technology || '--').toUpperCase()}</span></span>`;
+            }
+            
+            document.getElementById('technology').innerHTML = technologyDisplay;
+            document.getElementById('technology2').innerHTML = technologyDisplay;
+            window.airDataUpdated();
+            
+        }).catch((error) => {
+            window.airDataFailed(); console.error('fetchNetwork err', error);
+        });
+    }
+
+    // 独立的签约信息获取函数
+    function fetchAmbrInfo() {
+        fetch(baseUrl + 'api/get/network').then((response) => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        }).then((data) => {
+            if (data.Code === 0 && data.Data && data.Data.Cgeqosrdp) {
+                const ambr = data.Data.Cgeqosrdp;
+                const hasData = !!(ambr && ambr.Qci);
+                
+                // 更新签约信息显示
+                document.getElementById('qci').innerHTML = ambr.Qci || '--';
+                document.getElementById('dl').innerHTML = ambr.DL ? (ambr.DL / 1000 + ' Mbps') : '--';
+                document.getElementById('ul').innerHTML = ambr.UL ? (ambr.UL / 1000 + ' Mbps') : '--';
+                
+                if (ambr.Qci) {
+                    document.getElementById('networkStatus').innerHTML = `签约信息已获取`;
+                    hasAmbrData = true;
+                } else {
+                    document.getElementById('networkStatus').innerHTML = `<span style="color: #e74c3c">签约信息暂不可用</span>`;
+                    hasAmbrData = false;
+                }
+                
+                // 动态调整刷新频率
+                adjustAmbrRefreshRate(hasData);
+            } else {
+                hasAmbrData = false;
+                document.getElementById('networkStatus').innerHTML = `<span style="color: #e74c3c">× 无签约信息</span>`;
+                adjustAmbrRefreshRate(false);
+            }
+        }).catch((error) => {
+            console.log('fetchAmbrInfo err:', error);
+            hasAmbrData = false;
+            adjustAmbrRefreshRate(false);
+        });
+    }
+
+    // 调整签约信息刷新频率
+    function adjustAmbrRefreshRate(hasData) {
+        const newInterval = hasData ? 60000 : 2000;
+        
+        if (newInterval !== ambrRefreshInterval) {
+            ambrRefreshInterval = newInterval;
+            console.log(`签约信息刷新频率调整为: ${ambrRefreshInterval}ms`);
+            restartAmbrTimer();
+        }
+    }
+
+    // 重启签约信息定时器
+    function restartAmbrTimer() {
+        if (window.ambrTimer) {
+            clearInterval(window.ambrTimer);
+        }
+        window.ambrTimer = setInterval(fetchAmbrInfo, ambrRefreshInterval);
+    }
+
+    // 获取WiFi状态信息
+    function fetchWifiInfo() {
+        fetch(wifiBaseUrl + 'cgi-bin/traffic.cgi?action=get_wifi')
+            .then(response => {
+                if (!response.ok) throw new Error('WiFi信息获取失败');
+                return response.json();
+            })
+            .then(data => {
+                // 更新WiFi状态显示
+                updateWifiDisplay(data);
+            })
+            .catch(error => {
+                console.error('获取WiFi信息失败:', error);
+                // 显示错误状态
+                document.getElementById('wifiSwitchStatus').innerHTML = '--';
+                document.getElementById('wifiBand').innerHTML = '--';document.getElementById('wifiChannel').textContent='--';document.getElementById('wifiEncryption').textContent='--';
+                document.getElementById('wifiSsid').innerHTML = '--';
+                document.getElementById('wifiPassword').innerHTML = '--';
+            });
+    }
+
+    // 更新WiFi状态显示
+    function updateWifiDisplay(wifiData) {
+        document.getElementById('wifiChannel').textContent = wifiData.wifi_channel && wifiData.wifi_channel !== 'unknown' ? wifiData.wifi_channel : '--';
+        const security = String(wifiData.wifi_encryption || '').toLowerCase();
+        document.getElementById('wifiEncryption').textContent = ({none:'开放',wpa:'WPA',wpa2:'WPA2'})[security] || (security && security !== 'unknown' ? security.toUpperCase() : '--');
+        // WiFi开关状态
+        const wifiSwitchStatus = document.getElementById('wifiSwitchStatus');
+        if (wifiData.wifi_enabled === "on") {
+            wifiSwitchStatus.innerHTML = '<span style="color: #52c41a">✓ 已开启</span>';
+        } else {
+            wifiSwitchStatus.innerHTML = '<span style="color: #ff4d4f">× 已关闭</span>';
+        }
+
+        // WiFi频段
+        const wifiBand = document.getElementById('wifiBand');
+        if (wifiData.wifi_mode) {
+            wifiBand.innerHTML = wifiData.wifi_mode + "Hz";
+        } else {
+            wifiBand.innerHTML = '--';
+        }
+
+        // WiFi名称
+        const wifiSsid = document.getElementById('wifiSsid');
+        if (wifiData.wifi_ssid) {
+            wifiSsid.textContent = wifiData.wifi_ssid;
+        } else {
+            wifiSsid.textContent = '--';
+        }
+
+    // WiFi密码 - 改为默认显示
+    const wifiPassword = document.getElementById('wifiPassword');
+    if (wifiData.wifi_key && wifiData.wifi_key !== 'unknown') {
+        wifiPassword.textContent = wifiData.wifi_key;  // 直接显示密码
+        wifiPassword.setAttribute('data-password', wifiData.wifi_key);
+    } else {
+        wifiPassword.textContent = '未设置';
+        wifiPassword.removeAttribute('data-password');
+    }
+    }
+
+    // 系统信息获取 - 从8080端口获取电池信息
+    function fetchSysInfo() {
+        fetch(baseUrl + 'api/get/sysinfo').then(response => {
+            if (!response.ok) throw new Error('System status unavailable');
+            return response.json();
+        }).then(data => {
+            if (data.Code !== 0 || !data.Data) throw new Error('System status unavailable');
+            window.airRenderSystem(data.Data);
+        }).catch(() => window.airSystemFailed());
+    }
+
+    // AT命令发送
+    document.getElementById('sendAtCommandBtn').onclick = function() {
+        const commandInput = document.getElementById('atCommandInput').value;
+        const responseBox = document.getElementById('atCommandResponse');
+        if (commandInput === '') {
+            layer.msg('请输入一个 AT 命令！');
+            return;
+        }
+        
+        fetch(baseUrl + 'api/exec/atcmd', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                Method: "execat",
+                Cmd: commandInput
+            }),
+        }).then((response) => response.json()).then((data) => {
+            if (data.Code === 0) {
+                responseBox.value = commandInput + '\n' + data.Data + '\n' + responseBox.value;
+            } else {
+                responseBox.value = commandInput + '\n错误: ' + data.Error + '\n' + responseBox.value;
+            }
+        }).catch((error) => {
+            console.error('Error sending AT command:', error);
+            responseBox.value = commandInput + '\n发送失败：' + error + '\n' + responseBox.value;
+        });
+    };
+
+    // 初始化加载
+    
+    fetchNetwork();
+    fetchSysInfo();
+    fetchAmbrInfo();
+    fetchWifiInfo(); // 获取WiFi信息
+    getIMEI();
+    
+    // 设置定时器
+    setInterval(function() {
+        
+        fetchNetwork();
+        fetchSysInfo();
+        fetchWifiInfo(); // 定期更新WiFi信息
+        if (!imei || !iccid) {
+            getIMEI();
+        }
+    }, 3000);
+    
+    // 启动签约信息定时器
+    restartAmbrTimer();
+    
+    setInterval(function() {
+        getIMEI();
+    }, 1000 * 60);
+});
+
+function calcPercent(value, min, max) {
+    value = Number(value);
+    min = Number(min);
+    max = Number(max);
+    if (min >= max) {
+        console.warn('calcPercent: 最小值必须小于最大值');
+        return 0;
+    }
+    if (value <= min) return 0;
+    if (value >= max) return 100;
+    return Math.round(((value - min) / (max - min)) * 100);
+}
+
+function getIMEI() {
+    fetch(baseUrl + 'api/exec/atcmd', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            Method: "execat",
+            Cmd: "AT+CGSN"
+        }),
+    }).then((response) => response.json()).then((data) => {
+        if (data.Code === 0) {
+            imei = data.Data.replace(/[^\d]/g, '');
+            document.getElementById('imei').innerHTML = imei;
+            getICCID();
+        } else {
+            console.error('Error getIMEI:', data.Error);
+            getICCID();
+        }
+    }).catch((error) => {
+        console.error('Error getIMEI:', error);
+        getICCID();
+    });
+}
+
+
+function getICCID() {
+    fetch(baseUrl + 'api/exec/atcmd', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            Method: "execat",
+            Cmd: "AT+CCID"
+        }),
+    }).then((response) => response.json()).then((data) => {
+        if (data.Code === 0) {
+            let result = data.Data.match(/"([^"]*)"/);
+            if (result) {
+                iccid = result[1];
+                getISP(iccid);
+                document.getElementById('simStatus').innerHTML = '✓ 已插卡';
+            } else {
+                iccid = '';
+                document.getElementById('simStatus').innerHTML = '--';
+            }
+            document.getElementById('iccid').innerHTML = iccid;
+        } else {
+            console.error('Error getICCID:', data.Error);
+        }
+    }).catch((error) => {
+        console.error('Error getICCID:', error);
+    });
+}
+
+function getISP(iccid) {
+    if (iccid.startsWith('898600') || iccid.startsWith('898602') || iccid.startsWith('898604') || iccid.startsWith('898607')) {
+        document.getElementById('ISP').innerHTML = '中国移动';
+    } else if (iccid.startsWith('898601') || iccid.startsWith('898606') || iccid.startsWith('898609')) {
+        document.getElementById('ISP').innerHTML = '中国联通';
+    } else if (iccid.startsWith('898603') || iccid.startsWith('898611')) {
+        document.getElementById('ISP').innerHTML = '中国电信';
+    } else if (iccid.startsWith('898615')) {
+        document.getElementById('ISP').innerHTML = '中国广电';
+    } else {
+        document.getElementById('ISP').innerHTML = '未知';
+    }
+}
+</script></body></html>

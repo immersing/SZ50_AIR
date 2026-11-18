@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>流量监控</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f0f0;
+            height: calc(100% - 20px);
+            overflow-y: auto;
+        }
+
+        .container {
+            background-color: white;
+            padding: 10px 0px;
+            min-height: calc(100% - 20px);
+            box-sizing: border-box;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin: 0 0 12px 0;
+            font-size: 18px;
+            border-bottom: 1px solid #4CAF50;
+            padding-bottom: 8px;
+        }
+        
+        .stats-box {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            border-left: 3px solid #2196F3;
+        }
+        
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        
+        .stats-box h2 {
+            margin: 0;
+            font-size: 15px;
+            color: #444;
+        }
+        
+        .stats-content {
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        
+        .alert {
+            color: #d32f2f;
+            padding: 6px;
+            margin: 8px 0;
+            background-color: #ffebee;
+            border-radius: 3px;
+            font-size: 13px;
+            white-space: pre-line;
+        }
+        
+        .setting-group {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            position: relative;
+        }
+        
+        .setting-group h2 {
+            margin: 0 0 8px 0;
+            font-size: 15px;
+            color: #444;
+        }
+        
+        .btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            font-size: 12px;
+            margin: 2px 0;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-danger {
+            background-color: #f44336;
+        }
+        
+        .btn-warning {
+            background-color: #ff9800;
+        }
+        
+        .btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .btn:active:not(:disabled) {
+            opacity: 0.8;
+        }
+        
+        input[type="number"] {
+            width: 70px;
+            padding: 3px;
+            margin: 0 6px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        
+        .status {
+            display: inline-block;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+            margin-right: 8px;
+        }
+        
+        .enabled {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .disabled {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .control-group {
+            margin: 6px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .control-group.justify-between {
+            justify-content: space-between;
+        }
+        
+        .message {
+            color: #666;
+            font-size: 12px;
+            margin-top: 4px;
+            min-height: 16px;
+        }
+        
+        .action-buttons {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 5px;
+        }
+        
+        .action-btn {
+            padding: 2px 8px;
+            font-size: 11px;
+        }
+        
+        .usage-text {
+            font-size: 13px;
+            margin: 8px 0;
+            font-weight: bold;
+        }
+        
+        .setting-label {
+            display: inline-block;
+            width: 80px;
+        }
+        
+        .refresh-timer {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* 限制插件小标签样式 */
+        .refresh-timer .status {
+            font-size: 11px;
+            padding: 1px 4px;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
+        
+        /* 顶部弹窗样式 */
+        .toast {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            transform: translateY(-100%);
+            background-color: #a4eeba;
+            color: rgb(24, 24, 24);
+            padding: 8px 16px;
+            border-radius: 0 0 6px 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+            font-size: 14px;
+            z-index: 9999;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+        }
+        
+        .toast.error {
+            background-color: #ffcdd2;
+            color: #c62828;
+        }
+        
+        .toast.info {
+            background-color: #bbdefb;
+            color: #0d47a1;
+        }
+        
+        .toast.processing {
+            background-color: #fff9c4;
+            color: #f57f17;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <div class="stats-box">
+            <div class="stats-header">
+                <h2>今日流量</h2>
+                <div class="refresh-timer" id="refresh-timer">30秒后刷新</div>
+            </div>
+            <div id="today-result" class="stats-content">加载中...</div>
+        </div>
+        
+        <div class="stats-box">
+            <div class="stats-header">
+                <h2>当月流量</h2>
+                <button class="btn btn-danger action-btn" id="clear-stats">清空统计</button>
+            </div>
+            <div id="month-result" class="stats-content">加载中...</div>
+        </div>
+        
+        <div id="compare-alert" class="alert" style="display:none;"></div> 
+        
+        <div class="setting-group">
+            <h2>流量限制设置</h2>
+            <div class="control-group justify-between">
+                <div>
+                    <label for="limit-value">限制值 (GiB):</label>
+                    <input type="number" id="limit-value" min="0.1" step="0.1" value="10">
+                </div>
+                <button class="btn action-btn" id="set-limit">保存设置</button>
+            </div>
+        </div>
+        
+        <div class="setting-group">
+            <h2>系统设置</h2>
+            <!-- 飞行模式控制 -->
+            <div class="control-group justify-between">
+                <div>
+                    <span class="setting-label">飞行模式：</span>
+                    <span id="flight-status" class="status">加载中...</span>
+                </div>
+                <button class="btn btn-warning action-btn" id="toggle-flight">切换模式</button>
+            </div>
+            <!-- 流量限制状态控制 -->
+            <div class="control-group justify-between">
+                <div>
+                    <span class="setting-label">流量限制：</span>
+                    <span id="limit-status" class="status">加载中...</span>
+                </div>
+                <button class="btn btn-warning action-btn" id="toggle-limit">切换模式</button>
+            </div>
+            <!-- 统计服务状态 -->
+            <div class="control-group justify-between">
+                <div>
+                    <span class="setting-label">统计服务：</span>
+                    <span id="vnstatd-status" class="status">加载中...</span>
+                </div>
+                <button class="btn btn-warning action-btn" id="restart-vnstatd">重启服务</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 顶部弹窗元素 -->
+    <div id="toast" class="toast">
+        <span id="toast-text"></span>
+    </div>
+
+    <script>
+        // 页面加载时初始化数据
+        let refreshInterval = 30; // 30秒刷新间隔
+        let refreshTimer;
+        let currentRefreshTimer; // 单独用于刷新的定时器
+        let currentData = {}; // 初始化数据对象，避免undefined问题
+        let timerStartTime; // 记录定时器开始时间
+        
+        window.onload = function() {
+            timerStartTime = Date.now(); // 初始化定时器开始时间
+            startAutoRefresh();
+            loadStats();
+        };
+        
+        // 自动刷新功能
+        function startAutoRefresh() {
+            clearInterval(refreshTimer);
+            let seconds = refreshInterval;
+            
+            function updateTimer() {
+                const timerEl = document.getElementById('refresh-timer');
+                if (seconds > 0) {
+                    // 显示限制插件
+                    let statusHtml = '';
+                    if (currentData && currentData.service_status) {
+                        const statusClass = currentData.service_status === '运行中' ? 'status enabled' : 'status disabled';
+                        statusHtml = ` | 限制插件: <span class="${statusClass}">${currentData.service_status}</span>`;
+                    }
+                    timerEl.innerHTML = `${seconds}秒后刷新${statusHtml}`;
+                    seconds--;
+                } else {
+                    // 显示刷新中状态
+                    let statusHtml = '';
+                    if (currentData && currentData.service_status) {
+                        statusHtml = ` | 限制插件: <span class="status disabled">更新中</span>`;
+                    }
+                    timerEl.innerHTML = `正在刷新...${statusHtml}`;
+                    loadStats();
+                }
+            }
+            
+            updateTimer();
+            refreshTimer = setInterval(updateTimer, 1000);
+        }
+        
+        // 更新计时器显示（独立函数）
+        function updateTimerDisplay() {
+            const timerEl = document.getElementById('refresh-timer');
+            const currentSeconds = Math.max(0, refreshInterval - Math.floor((Date.now() - timerStartTime) / 1000) % refreshInterval);
+            
+            let statusHtml = '';
+            if (currentData && currentData.service_status) {
+                const statusClass = currentData.service_status === '运行中' ? 'status enabled' : 'status disabled';
+                statusHtml = ` | 限制插件: <span class="${statusClass}">${currentData.service_status}</span>`;
+            }
+            
+            timerEl.innerHTML = `${currentSeconds}秒后刷新${statusHtml}`;
+        }
+        
+        // 显示刷新成功提示（固定2秒）
+        function showRefreshSuccess() {
+            const timerEl = document.getElementById('refresh-timer');
+            
+            let statusHtml = '';
+            if (currentData && currentData.service_status) {
+                const statusClass = currentData.service_status === '运行中' ? 'status enabled' : 'status disabled';
+                statusHtml = ` | 限制插件: <span class="${statusClass}">${currentData.service_status}</span>`;
+            }
+            
+            timerEl.innerHTML = `刷新成功${statusHtml}`;
+            
+            clearInterval(refreshTimer);
+            
+            setTimeout(() => {
+                timerStartTime = Date.now(); // 重置定时器开始时间
+                startAutoRefresh();
+            }, 2000);
+        }
+        
+        // 从后端加载统计数据
+        function loadStats() {
+            fetch('/cgi-bin/traffic.cgi?action=get_stats')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('网络请求失败: ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    currentData = { ...currentData, ...data }; // 合并数据，保留原有属性
+                    
+                    // 更新流量数据
+                    document.getElementById('today-result').textContent = data.today_result || '无数据';
+                    document.getElementById('month-result').textContent = data.month_result || '无数据';
+                    
+                    // 更新限制状态
+                    const limitStatusEl = document.getElementById('limit-status');
+                    if (data.limit_enabled === "1") {
+                        limitStatusEl.textContent = "已启用";
+                        limitStatusEl.className = "status enabled";
+                    } else {
+                        limitStatusEl.textContent = "已禁用";
+                        limitStatusEl.className = "status disabled";
+                    }
+                    
+                    // 更新飞行模式状态
+                    document.getElementById('flight-status').textContent = data.flight_status.includes("已启用") ? "已启用" : "已禁用";
+                    document.getElementById('flight-status').className = data.flight_status.includes("已启用") ? "status enabled" : "status disabled";
+                    
+                    // 更新统计服务状态和按钮状态
+                    const vnstatdStatusEl = document.getElementById('vnstatd-status');
+                    const restartBtn = document.getElementById('restart-vnstatd');
+                    if (data.vnstatd_status === "运行中") {
+                        vnstatdStatusEl.textContent = "运行中";
+                        vnstatdStatusEl.className = "status enabled";
+                        restartBtn.disabled = true;
+                    } else {
+                        vnstatdStatusEl.textContent = "未运行";
+                        vnstatdStatusEl.className = "status disabled";
+                        restartBtn.disabled = false;
+                    }
+                    
+                    // 更新限制值输入框
+                    if (data.current_limit) {
+                        document.getElementById('limit-value').value = data.current_limit;
+                    }
+                    
+                    // 显示比较结果
+                    const compareAlert = document.getElementById('compare-alert');
+                    if (data.compare_result) {
+                        compareAlert.textContent = data.compare_result;
+                        compareAlert.style.display = 'block';
+                    } else {
+                        compareAlert.style.display = 'none';
+                    }
+                    
+                    // 显示刷新成功提示
+                    showRefreshSuccess();
+                })
+                .catch(error => {
+                    console.error('加载数据失败:', error);
+                    document.getElementById('today-result').textContent = '加载失败';
+                    document.getElementById('month-result').textContent = '加载失败';
+                    
+                    const timerEl = document.getElementById('refresh-timer');
+                    timerEl.innerHTML = `刷新失败 | 限制插件: <span class="status disabled">异常</span>`;
+                    
+                    // 显示刷新失败提示（弹窗）
+                    showToast('刷新失败: ' + error.message, 'error');
+                    
+                    setTimeout(() => {
+                        timerStartTime = Date.now();
+                        startAutoRefresh();
+                    }, 2000);
+                });
+        }
+        
+        // 设置流量限制
+        document.getElementById('set-limit').addEventListener('click', function() {
+            const limitValue = document.getElementById('limit-value').value;
+            
+            if (isNaN(limitValue) || parseFloat(limitValue) <= 0) {
+                showToast('请输入大于0的数字', 'error');
+                return;
+            }
+            
+            fetch('/cgi-bin/traffic.cgi', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/x-www-form-urlencoded' 
+                },
+                body: `action=set_limit&limit=${encodeURIComponent(limitValue)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                showToast(data.message);
+                setTimeout(loadStats, 1000);
+            })
+            .catch(error => {
+                showToast('设置失败', 'error');
+                console.error('Error:', error);
+            });
+        });
+        
+        // 切换流量限制状态
+        document.getElementById('toggle-limit').addEventListener('click', function() {
+            const btn = this;
+            btn.disabled = true;
+            showToast('切换中...', 'processing');
+            
+            fetch('/cgi-bin/traffic.cgi', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/x-www-form-urlencoded' 
+                },
+                body: 'action=toggle_limit'
+            })
+            .then(response => response.json())
+            .then(data => {
+                showToast(data.message);
+                setTimeout(() => {
+                    loadStats();
+                    btn.disabled = false;
+                }, 1000);
+            })
+            .catch(error => {
+                showToast('流量限制切换失败', 'error');
+                console.error('Error:', error);
+                btn.disabled = false;
+            });
+        });
+        
+        // 切换飞行模式
+        document.getElementById('toggle-flight').addEventListener('click', function() {
+            const btn = this;
+            btn.disabled = true;
+            showToast('切换中...', 'processing');
+            
+            fetch('/cgi-bin/traffic.cgi', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/x-www-form-urlencoded' 
+                },
+                body: 'action=toggle_flight'
+            })
+            .then(response => response.json())
+            .then(data => {
+                showToast(data.message);
+                setTimeout(() => {
+                    loadStats();
+                    btn.disabled = false;
+                }, 4000);
+            })
+            .catch(error => {
+                showToast('飞行模式切换失败', 'error');
+                console.error('Error:', error);
+                btn.disabled = false;
+            });
+        });
+
+        // 重启统计服务
+        document.getElementById('restart-vnstatd').addEventListener('click', function() {
+            const btn = this;
+            const vnstatdStatus = document.getElementById('vnstatd-status').textContent;
+            if (vnstatdStatus === "运行中") {
+                showToast('统计服务已在运行中，无需重启', 'info');
+                return;
+            }
+            
+            btn.disabled = true;
+            showToast('服务开启中...', 'processing');
+            
+            fetch('/cgi-bin/traffic.cgi', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/x-www-form-urlencoded' 
+                },
+                body: 'action=restart_vnstatd'
+            })
+            .then(response => response.json())
+            .then(data => {
+                showToast(data.message);
+                setTimeout(() => {
+                    loadStats();
+                    btn.disabled = false;
+                }, 2000);
+            })
+            .catch(error => {
+                showToast('重启服务失败', 'error');
+                console.error('Error:', error);
+                btn.disabled = false;
+            });
+        });
+
+        // 清空统计数据
+        document.getElementById('clear-stats').addEventListener('click', function() {
+            if (!confirm('确定要清空所有流量统计吗？此操作不可撤销！')) {
+                return;
+            }
+            
+            fetch('/cgi-bin/traffic.cgi', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/x-www-form-urlencoded' 
+                },
+                body: 'action=clear_stats'
+            })
+            .then(response => response.json())
+            .then(data => {
+                showToast(data.message);
+                setTimeout(loadStats, 1000);
+            })
+            .catch(error => {
+                showToast('清空失败', 'error');
+                console.error('Error:', error);
+            });
+        });
+        
+        /**
+         * 显示全局提示框
+         * @param {string} text - 提示文本
+         * @param {string} type - 类型（空为成功，error为错误，info为信息，processing为处理中）
+         */
+        function showToast(text, type = '') {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            
+            toastText.textContent = text;
+            toast.className = 'toast';
+            if (type === 'error') {
+                toast.classList.add('error');
+            } else if (type === 'info') {
+                toast.classList.add('info');
+            } else if (type === 'processing') {
+                toast.classList.add('processing');
+            }
+            toast.classList.add('show');
+            
+            // 清除之前的定时器
+            if (toast.timeoutId) {
+                clearTimeout(toast.timeoutId);
+            }
+            
+            // 设置新的定时器
+            toast.timeoutId = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

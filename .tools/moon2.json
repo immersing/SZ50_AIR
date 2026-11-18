@@ -1,0 +1,53 @@
+{
+ "图标": "#i-moon-crescent",
+ "进入前_fill": "rgb(255, 255, 255)",
+ "进入前_品牌区": {
+  "avgRGB": [
+   194,
+   210,
+   246
+  ],
+  "lum": 209.1,
+  "brightPx": 441,
+  "leftBright": 126,
+  "rightBright": 0,
+  "leftMinusRight": 126
+ },
+ "点亮态_fill": "rgb(255, 210, 87)",
+ "点亮态_发光": true,
+ "点亮态_品牌区": {
+  "avgRGB": [
+   91,
+   95,
+   98
+  ],
+  "lum": 94.0,
+  "brightPx": 1364,
+  "leftBright": 485,
+  "rightBright": 133,
+  "leftMinusRight": 352
+ },
+ "彩蛋态_fill": "rgb(255, 210, 87)",
+ "彩蛋态_底色": "rgba(0, 0, 0, 0)",
+ "彩蛋态_品牌区": {
+  "avgRGB": [
+   90,
+   78,
+   48
+  ],
+  "lum": 77.9,
+  "brightPx": 841,
+  "leftBright": 290,
+  "rightBright": 0,
+  "leftMinusRight": 290
+ },
+ "彩蛋态_帧率": [
+  64,
+  60,
+  60,
+  61,
+  59,
+  58
+ ],
+ "报错": []
+}

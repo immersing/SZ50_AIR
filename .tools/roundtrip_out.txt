@@ -1,0 +1,149 @@
+=== 起始 ===
+  起始         界面: 频段开关=True 禁用=False 指示=2.4G/5G | 网关: mode=5G ch=56 enabled=True | carrier=1
+
+=== 第 1 次切换 → 2.4G ===
+  3s         界面: 频段开关=True 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+             toast : 
+
+
+
+
+
+
+
+        频段已切换至 2.4G，信道已自动切为 12
+
+
+
+
+
+
+
+    
+  → 2.4G 切换结果：热点恢复耗时 3 秒，目标信道 12
+
+=== 第 2 次切换 → 5G ===
+  3s         界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=False | carrier=0
+             status: [已生效]
+             toast : 
+
+
+
+
+
+
+
+        频段已切换至 2.4G，信道已自动切为 12
+
+
+
+
+
+
+
+    
+  7s         界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=False | carrier=0
+             status: [已生效]
+  10s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  13s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  17s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  20s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  24s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  27s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  31s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  34s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  37s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  41s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  44s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  48s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  51s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  54s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  58s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  61s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  65s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  68s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  71s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  75s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  78s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  81s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  85s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  88s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  92s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  95s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  99s        界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  102s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  105s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  109s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  112s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  115s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  119s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  122s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  126s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  129s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  132s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  136s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  139s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  143s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  146s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  149s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  153s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  156s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  160s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  163s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  166s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  170s       界面: 频段开关=False 禁用=False 指示=2.4G/5G | 网关: mode=2.4G ch=12 enabled=True | carrier=1
+             status: [已生效]
+  → 5G 切换结果：热点恢复耗时 ★ 未恢复，目标信道 12
+
+=== 汇总 ===
+  切到 2.4G  : 恢复耗时 3s（信道 12）
+  切到 5G    : ★ 未恢复（信道 12）
+  JS 报错: 无

@@ -1,0 +1,192 @@
+theme = dark
+
+================ 网络概览 (dashboard) : 文字低对比度 1 (1 类) / 浅底亮块 0 ================
+  [ 3.94] span#networkStatus.status-inline                   字rgb(99, 130, 182)      底rgb(24,36,64)     L=0.019 11px x1 :: 签约信息已获取
+          rule> .status-inline => color:rgb(99, 130, 182)
+
+================ 状态监测 (monitor) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+
+================ 网络与SIM (clashweb) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+
+================ WiFi设置 (usbmodeweb) : 文字低对比度 2 (2 类) / 浅底亮块 0 ================
+  [ 1.15] span.mode-inactive-setting                         字rgb(148, 163, 184)     底rgb(171,173,180)  L=0.42  13px x1 :: 2.4G
+          rule> .air-inner .mode-inactive-setting => color:rgb(160, 174, 193)
+          rule> .air-inner .setting-card, .air-inner .setting-group, .air-inner .pro => bg:initial;bgimg:linear-gradient(160deg, rgba(255, 255, 255, 0.
+          rule> .mode-inactive-setting => color:rgb(153, 153, 153)
+  [ 1.24] span.mode-active-setting                           字rgb(147, 197, 253)     底rgb(171,173,180)  L=0.42  13px x1 :: /5G
+          rule> .air-inner .mode-active-setting => color:rgb(55, 108, 244)
+          rule> .air-inner .setting-card, .air-inner .setting-group, .air-inner .pro => bg:initial;bgimg:linear-gradient(160deg, rgba(255, 255, 255, 0.
+          rule> .mode-active-setting => color:rgb(0, 0, 0)
+
+================ 连接设备 (devices) : 文字低对比度 3 (3 类) / 浅底亮块 0 ================
+  [ 3.58] label                                              字rgb(102, 116, 142)     底rgb(20,29,46)     L=0.012 11px x1 :: 下行限速 · MB/s
+          rule> .device-limits label, .device-note label => color:rgb(102, 116, 142)
+  [  3.8] span                                               字rgb(104, 120, 151)     底rgb(20,29,46)     L=0.012 11px x1 :: 0 或留空表示不限
+          rule> .limits-heading span => color:rgb(104, 120, 151)
+  [ 3.93] span.legend-item                                   字rgb(108, 120, 144)     底rgb(18,25,44)     L=0.01  12px x1 :: 直连下载
+
+================ 流量管理 (tfcweb) : 文字低对比度 25 (23 类) / 浅底亮块 18 ================
+  [    1] span                                               字rgb(241, 245, 249)     底rgb(244,244,245)  L=0.908 11px x2 :: ↓
+  [    1] span.breakdown-total                               字rgb(241, 245, 249)     底rgb(244,244,245)  L=0.908 11px x1 :: 计:
+          rule> .breakdown-total => color:rgb(30, 41, 59)
+          rule> html[data-theme="dark"] .metric-value, html[data-theme="dark"] .metr => color:rgb(241, 245, 249)
+  [    1] strong#today-direct-total                          字rgb(241, 245, 249)     底rgb(244,244,245)  L=0.908 11px x1 :: 2.07 GiB
+          rule> html[data-theme="dark"] .metric-value, html[data-theme="dark"] .metr => color:rgb(241, 245, 249)
+  [    1] strong#today-proxy-total                           字rgb(241, 245, 249)     底rgb(244,244,245)  L=0.908 11px x1 :: 4.98 GiB
+          rule> html[data-theme="dark"] .metric-value, html[data-theme="dark"] .metr => color:rgb(241, 245, 249)
+  [    1] strong#month-direct-total                          字rgb(241, 245, 249)     底rgb(244,244,245)  L=0.908 11px x1 :: 143.13 GiB
+          rule> html[data-theme="dark"] .metric-value, html[data-theme="dark"] .metr => color:rgb(241, 245, 249)
+  [    1] strong#month-proxy-total                           字rgb(241, 245, 249)     底rgb(244,244,245)  L=0.908 11px x1 :: 6.85 GiB
+          rule> html[data-theme="dark"] .metric-value, html[data-theme="dark"] .metr => color:rgb(241, 245, 249)
+  [ 1.24] span.metric-kicker                                 字rgb(147, 197, 253)     底rgb(171,173,180)  L=0.42  12px x1 :: 今日流量 (蜂窝)
+          rule> .metric-kicker => color:rgb(37, 99, 235)
+          rule> html[data-theme="dark"] .metric-kicker, html[data-theme="dark"] .sta => color:rgb(147, 197, 253)
+  [ 1.26] span.channel-tag.tag-proxy                         字rgb(196, 181, 253)     底rgb(170,168,191)  L=0.403 10px x1 :: Xray 代理
+          rule> .tag-proxy => color:rgb(124, 58, 237);bg:rgb(245, 243, 255);bgimg:initial
+          rule> html[data-theme="dark"] .stat-proxy-down, html[data-theme="dark"] .v => color:rgb(196, 181, 253)
+          rule> html[data-theme="dark"] .tag-proxy, html[data-theme="dark"] .badge-p => bg:rgba(167, 139, 250, 0.16);bgimg:initial
+  [ 1.28] span.channel-tag.tag-direct                        字rgb(147, 197, 253)     底rgb(159,172,191)  L=0.406 10px x1 :: 蜂窝网络
+          rule> .tag-direct => color:rgb(37, 99, 235);bg:rgb(239, 246, 255);bgimg:initial
+          rule> html[data-theme="dark"] .metric-kicker, html[data-theme="dark"] .sta => color:rgb(147, 197, 253)
+          rule> html[data-theme="dark"] .in-use-tag, html[data-theme="dark"] .rec-ta => bg:rgba(96, 165, 250, 0.16);bgimg:initial
+  [ 1.32] b#today-proxy-tx                                   字rgb(252, 211, 77)      底rgb(244,244,245)  L=0.908 11px x1 :: 0.35 GiB
+          rule> .card-proxy .breakdown-card-body b => color:rgb(139, 92, 246)
+          rule> .card-proxy .breakdown-card-body span:nth-child(2) b => color:rgb(245, 158, 11)
+          rule> html[data-theme="dark"] .stat-proxy-down, html[data-theme="dark"] .v => color:rgb(196, 181, 253)
+  [ 1.32] b#month-proxy-tx                                   字rgb(252, 211, 77)      底rgb(244,244,245)  L=0.908 11px x1 :: 0.64 GiB
+          rule> .card-proxy .breakdown-card-body b => color:rgb(139, 92, 246)
+          rule> .card-proxy .breakdown-card-body span:nth-child(2) b => color:rgb(245, 158, 11)
+          rule> html[data-theme="dark"] .stat-proxy-down, html[data-theme="dark"] .v => color:rgb(196, 181, 253)
+  [ 1.39] div.breakdown-card-title                           字rgb(147, 197, 253)     底rgb(225,226,228)  L=0.757 11px x2 :: 直连通道
+          rule> .card-direct .breakdown-card-title => color:rgb(29, 78, 216)
+          rule> html[data-theme="dark"] .metric-kicker, html[data-theme="dark"] .sta => color:rgb(147, 197, 253)
+  [ 1.51] label                                              字rgb(203, 213, 225)     底rgb(171,173,180)  L=0.42  13px x1 :: 当月上限 (GiB):
+  [ 1.59] b#today-direct-tx                                  字rgb(74, 222, 128)      底rgb(244,244,245)  L=0.908 11px x1 :: 0.21 GiB
+          rule> .card-direct .breakdown-card-body b => color:rgb(37, 99, 235)
+          rule> .card-direct .breakdown-card-body span:nth-child(2) b => color:rgb(16, 185, 129)
+          rule> html[data-theme="dark"] .metric-kicker, html[data-theme="dark"] .sta => color:rgb(147, 197, 253)
+  [ 1.65] b#today-direct-rx                                  字rgb(147, 197, 253)     底rgb(244,244,245)  L=0.908 11px x1 :: 1.86 GiB
+          rule> .card-direct .breakdown-card-body b => color:rgb(37, 99, 235)
+          rule> html[data-theme="dark"] .metric-kicker, html[data-theme="dark"] .sta => color:rgb(147, 197, 253)
+  [ 1.65] b#month-direct-rx                                  字rgb(147, 197, 253)     底rgb(244,244,245)  L=0.908 11px x1 :: 106.98 GiB
+          rule> .card-direct .breakdown-card-body b => color:rgb(37, 99, 235)
+          rule> html[data-theme="dark"] .metric-kicker, html[data-theme="dark"] .sta => color:rgb(147, 197, 253)
+  [ 1.65] b#month-direct-tx                                  字rgb(147, 197, 253)     底rgb(244,244,245)  L=0.908 11px x1 :: 36.14 GiB
+          rule> .card-direct .breakdown-card-body b => color:rgb(37, 99, 235)
+          rule> .card-direct .breakdown-card-body span:nth-child(2) b => color:rgb(16, 185, 129)
+          rule> html[data-theme="dark"] .metric-kicker, html[data-theme="dark"] .sta => color:rgb(147, 197, 253)
+  [ 1.68] b#today-proxy-rx                                   字rgb(196, 181, 253)     底rgb(244,244,245)  L=0.908 11px x1 :: 4.62 GiB
+          rule> .card-proxy .breakdown-card-body b => color:rgb(139, 92, 246)
+          rule> html[data-theme="dark"] .stat-proxy-down, html[data-theme="dark"] .v => color:rgb(196, 181, 253)
+  [BRIGHT 0.908 area=  18715] div.breakdown-card-body                              rgba(0, 0, 0, 0) +grad
+          rule> .air-inner .device-card, .air-inner .chart-section, .air-inner .metr => bg:initial;bgimg:linear-gradient(160deg, rgba(255, 255, 255, 0.
+          rule> .breakdown-card-body => color:rgb(71, 85, 105)
+  [BRIGHT 0.908 area=   4970] span                                                 rgba(0, 0, 0, 0) +grad
+  [BRIGHT 0.908 area=    645] b#today-direct-rx                                    rgba(0, 0, 0, 0) +grad
+          rule> .card-direct .breakdown-card-body b => color:rgb(37, 99, 235)
+          rule> html[data-theme="dark"] .metric-kicker, html[data-theme="dark"] .sta => color:rgb(147, 197, 253)
+  [BRIGHT 0.908 area=    645] b#today-direct-tx                                    rgba(0, 0, 0, 0) +grad
+          rule> .card-direct .breakdown-card-body b => color:rgb(37, 99, 235)
+          rule> .card-direct .breakdown-card-body span:nth-child(2) b => color:rgb(16, 185, 129)
+  [BRIGHT 0.908 area=   6100] span.breakdown-total                                 rgba(0, 0, 0, 0) +grad
+          rule> .breakdown-total => color:rgb(30, 41, 59)
+          rule> html[data-theme="dark"] .metric-value, html[data-theme="dark"] .metr => color:rgb(241, 245, 249)
+  [BRIGHT 0.908 area=    680] strong#today-direct-total                            rgba(0, 0, 0, 0) +grad
+          rule> html[data-theme="dark"] .metric-value, html[data-theme="dark"] .metr => color:rgb(241, 245, 249)
+  [BRIGHT 0.908 area=    645] b#today-proxy-rx                                     rgba(0, 0, 0, 0) +grad
+          rule> .card-proxy .breakdown-card-body b => color:rgb(139, 92, 246)
+          rule> html[data-theme="dark"] .stat-proxy-down, html[data-theme="dark"] .v => color:rgb(196, 181, 253)
+  [BRIGHT 0.908 area=    645] b#today-proxy-tx                                     rgba(0, 0, 0, 0) +grad
+          rule> .card-proxy .breakdown-card-body b => color:rgb(139, 92, 246)
+          rule> .card-proxy .breakdown-card-body span:nth-child(2) b => color:rgb(245, 158, 11)
+  [BRIGHT 0.908 area=    684] strong#today-proxy-total                             rgba(0, 0, 0, 0) +grad
+          rule> html[data-theme="dark"] .metric-value, html[data-theme="dark"] .metr => color:rgb(241, 245, 249)
+  [BRIGHT 0.908 area=    835] b#month-direct-rx                                    rgba(0, 0, 0, 0) +grad
+          rule> .card-direct .breakdown-card-body b => color:rgb(37, 99, 235)
+          rule> html[data-theme="dark"] .metric-kicker, html[data-theme="dark"] .sta => color:rgb(147, 197, 253)
+  [BRIGHT 0.908 area=    740] b#month-direct-tx                                    rgba(0, 0, 0, 0) +grad
+          rule> .card-direct .breakdown-card-body b => color:rgb(37, 99, 235)
+          rule> .card-direct .breakdown-card-body span:nth-child(2) b => color:rgb(16, 185, 129)
+  [BRIGHT 0.908 area=    843] strong#month-direct-total                            rgba(0, 0, 0, 0) +grad
+          rule> html[data-theme="dark"] .metric-value, html[data-theme="dark"] .metr => color:rgb(241, 245, 249)
+  [BRIGHT 0.908 area=    645] b#month-proxy-rx                                     rgba(0, 0, 0, 0) +grad
+          rule> .card-proxy .breakdown-card-body b => color:rgb(139, 92, 246)
+          rule> html[data-theme="dark"] .stat-proxy-down, html[data-theme="dark"] .v => color:rgb(196, 181, 253)
+  [BRIGHT 0.908 area=    645] b#month-proxy-tx                                     rgba(0, 0, 0, 0) +grad
+          rule> .card-proxy .breakdown-card-body b => color:rgb(139, 92, 246)
+          rule> .card-proxy .breakdown-card-body span:nth-child(2) b => color:rgb(245, 158, 11)
+  [BRIGHT 0.908 area=    680] strong#month-proxy-total                             rgba(0, 0, 0, 0) +grad
+          rule> html[data-theme="dark"] .metric-value, html[data-theme="dark"] .metr => color:rgb(241, 245, 249)
+  [BRIGHT 0.757 area=  31876] div.breakdown-card.card-direct                       rgba(0, 0, 0, 0) +grad
+          rule> .air-inner .setting-card, .air-inner .setting-group, .air-inner .pro => bg:initial;bgimg:linear-gradient(160deg, rgba(255, 255, 255, 0.
+          rule> .breakdown-card => bg:rgba(255, 255, 255, 0.5);bgimg:initial
+
+================ 代理设置 (proxyweb) : 文字低对比度 8 (8 类) / 浅底亮块 12 ================
+  [ 1.04] span.proto-badge.badge-vless                       字rgb(196, 181, 253)     底rgb(175,186,225)  L=0.495 11px x1 :: VLESS
+          rule> .badge-vless => color:rgb(109, 40, 217);bg:rgb(237, 233, 254);bgimg:initial
+          rule> html[data-theme="dark"] .stat-proxy-down, html[data-theme="dark"] .v => color:rgb(196, 181, 253)
+          rule> html[data-theme="dark"] .tag-proxy, html[data-theme="dark"] .badge-p => bg:rgba(167, 139, 250, 0.16);bgimg:initial
+  [ 1.06] span.in-use-tag                                    字rgb(147, 197, 253)     底rgb(163,190,225)  L=0.5   11px x1 :: 使用中
+          rule> .in-use-tag => color:rgb(37, 99, 235);bg:rgb(219, 234, 254);bgimg:initial
+          rule> html[data-theme="dark"] .metric-kicker, html[data-theme="dark"] .sta => color:rgb(147, 197, 253)
+          rule> html[data-theme="dark"] .in-use-tag, html[data-theme="dark"] .rec-ta => bg:rgba(96, 165, 250, 0.16);bgimg:initial
+  [ 1.09] span.latency-tag.latency-good                      字rgb(74, 222, 128)      底rgb(172,190,214)  L=0.504 11px x1 :: 157 ms
+          rule> .latency-good => color:rgb(22, 101, 52);bg:rgb(220, 252, 231);bgimg:initial
+          rule> html[data-theme="dark"] .empty-nodes, html[data-theme="dark"] .node- => color:rgb(148, 163, 184)
+          rule> html[data-theme="dark"] .pill, html[data-theme="dark"] .status-chip, => color:rgb(74, 222, 128);bg:rgba(52, 211, 153, 0.16);bgimg:initial
+  [ 1.21] button.node-btn.btn-rename                         字rgb(203, 213, 225)     底rgb(176,195,220)  L=0.533 14px x1 :: ✏️
+          rule> .node-btn => color:rgb(71, 85, 105);bg:initial
+          rule> html[data-theme="dark"] .trend-name, html[data-theme="dark"] .device => color:rgb(203, 213, 225)
+  [ 1.21] button.node-btn.btn-ping                           字rgb(203, 213, 225)     底rgb(176,195,220)  L=0.533 14px x1 :: ⚡
+          rule> .node-btn => color:rgb(71, 85, 105);bg:initial
+          rule> html[data-theme="dark"] .trend-name, html[data-theme="dark"] .device => color:rgb(203, 213, 225)
+  [ 1.21] button.node-btn.node-del-btn.btn-del               字rgb(203, 213, 225)     底rgb(176,195,220)  L=0.533 14px x1 :: 🗑️
+          rule> .node-btn => color:rgb(71, 85, 105);bg:initial
+          rule> html[data-theme="dark"] .trend-name, html[data-theme="dark"] .device => color:rgb(203, 213, 225)
+  [ 1.42] span.node-endpoint-text                            字rgb(148, 163, 184)     底rgb(176,195,220)  L=0.533 12px x1 :: 192.69.94.58:443
+          rule> .node-endpoint-text => color:rgb(100, 116, 139)
+          rule> html[data-theme="dark"] .trend-name, html[data-theme="dark"] .device => color:rgb(203, 213, 225)
+          rule> html[data-theme="dark"] .empty-nodes, html[data-theme="dark"] .node- => color:rgb(148, 163, 184)
+  [ 1.64] span.node-name-text                                字rgb(241, 245, 249)     底rgb(176,195,220)  L=0.533 14px x1 :: vless-14180-EaY6YDYj
+          rule> .node-name-text => color:rgb(15, 23, 42)
+          rule> html[data-theme="dark"] .metric-value, html[data-theme="dark"] .metr => color:rgb(241, 245, 249)
+  [BRIGHT 0.533 area=  87446] div.node-item.is-active                              rgba(0, 0, 0, 0) +grad
+          rule> .node-item.is-active => bg:rgb(239, 246, 255);bgimg:initial
+          rule> .air-inner .device-card, .air-inner .chart-section, .air-inner .metr => bg:initial;bgimg:linear-gradient(160deg, rgba(255, 255, 255, 0.
+  [BRIGHT 0.533 area=   9256] div.node-left                                        rgba(0, 0, 0, 0) +grad
+  [BRIGHT 0.533 area=   5685] div.node-info-text                                   rgba(0, 0, 0, 0) +grad
+  [BRIGHT 0.533 area=   3061] span.node-name-text                                  rgba(0, 0, 0, 0) +grad
+          rule> .node-name-text => color:rgb(15, 23, 42)
+          rule> html[data-theme="dark"] .metric-value, html[data-theme="dark"] .metr => color:rgb(241, 245, 249)
+  [BRIGHT 0.533 area=   2623] span.node-endpoint-text                              rgba(0, 0, 0, 0) +grad
+          rule> .node-endpoint-text => color:rgb(100, 116, 139)
+          rule> html[data-theme="dark"] .trend-name, html[data-theme="dark"] .device => color:rgb(203, 213, 225)
+  [BRIGHT 0.533 area=   7860] div.node-right                                       rgba(0, 0, 0, 0) +grad
+  [BRIGHT 0.533 area=   1206] button.node-btn.btn-rename                           rgba(0, 0, 0, 0) +grad
+          rule> .node-btn => color:rgb(71, 85, 105);bg:initial
+          rule> html[data-theme="dark"] .trend-name, html[data-theme="dark"] .device => color:rgb(203, 213, 225)
+  [BRIGHT 0.533 area=   1206] button.node-btn.btn-ping                             rgba(0, 0, 0, 0) +grad
+          rule> .node-btn => color:rgb(71, 85, 105);bg:initial
+          rule> html[data-theme="dark"] .trend-name, html[data-theme="dark"] .device => color:rgb(203, 213, 225)
+  [BRIGHT 0.533 area=   1206] button.node-btn.node-del-btn.btn-del                 rgba(0, 0, 0, 0) +grad
+          rule> .node-btn => color:rgb(71, 85, 105);bg:initial
+          rule> html[data-theme="dark"] .trend-name, html[data-theme="dark"] .device => color:rgb(203, 213, 225)
+  [BRIGHT 0.504 area=   1079] span.latency-tag.latency-good                        rgba(148, 163, 184, 0.15) +grad
+          rule> .latency-good => color:rgb(22, 101, 52);bg:rgb(220, 252, 231);bgimg:initial
+          rule> html[data-theme="dark"] .empty-nodes, html[data-theme="dark"] .node- => color:rgb(148, 163, 184)
+  [BRIGHT   0.5 area=   1156] span.in-use-tag                                      rgba(96, 165, 250, 0.16) +grad
+          rule> .in-use-tag => color:rgb(37, 99, 235);bg:rgb(219, 234, 254);bgimg:initial
+          rule> html[data-theme="dark"] .metric-kicker, html[data-theme="dark"] .sta => color:rgb(147, 197, 253)
+  [BRIGHT 0.495 area=   1034] span.proto-badge.badge-vless                         rgba(167, 139, 250, 0.16) +grad
+          rule> .badge-vless => color:rgb(109, 40, 217);bg:rgb(237, 233, 254);bgimg:initial
+          rule> html[data-theme="dark"] .stat-proxy-down, html[data-theme="dark"] .v => color:rgb(196, 181, 253)
+
+================ 电池设置 (chargeweb) : 文字低对比度 1 (1 类) / 浅底亮块 0 ================
+  [  3.6] span                                               字rgb(225, 29, 72)       底rgb(20,29,46)     L=0.012 11px x1 :: ⚡ 硬件充电已断开（保护生效）
+
+================ 快捷调试 (atcommand) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+  [DEADBLACK 0.0057] textarea#atCommandResponse.layui-textarea rgba(10, 15, 26, 0.85)
+
+================ 系统设置 (clashui) : 文字低对比度 0 (0 类) / 浅底亮块 0 ================
+
+-> .tools/dark_audit.json

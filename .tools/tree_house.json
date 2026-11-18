@@ -1,0 +1,23 @@
+{
+ "第一次": {
+  "trees": 6,
+  "smokes": 5,
+  "house": {
+   "x": 0.24
+  },
+  "ridgePts": 31,
+  "towerX": 0.56,
+  "darkAboveRidge": 4534,
+  "warmAboveRidge": 26,
+  "smokeHaze": 31625,
+  "sampled": 24480
+ },
+ "帧率": [
+  66,
+  60,
+  60,
+  60,
+  60
+ ],
+ "报错": []
+}

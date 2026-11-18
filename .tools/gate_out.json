@@ -1,0 +1,183 @@
+{
+ "A1_浅色非全屏": {
+  "ready": false,
+  "egg": false,
+  "apiFullscreen": false,
+  "isFullFallback": false,
+  "iconFill": "none",
+  "iconStroke": "rgb(255, 255, 255)",
+  "hasGlow": false,
+  "viewport": [
+   1440,
+   900
+  ],
+  "screen": [
+   1920,
+   1080
+  ],
+  "page": "网络概览"
+ },
+ "A2_浅色非全屏_点星星后": {
+  "ready": false,
+  "egg": false,
+  "apiFullscreen": false,
+  "isFullFallback": false,
+  "iconFill": "none",
+  "iconStroke": "rgb(255, 255, 255)",
+  "hasGlow": false,
+  "viewport": [
+   1440,
+   900
+  ],
+  "screen": [
+   1920,
+   1080
+  ],
+  "page": "网络概览"
+ },
+ "A3_深色非全屏": {
+  "ready": false,
+  "egg": false,
+  "apiFullscreen": false,
+  "isFullFallback": false,
+  "iconFill": "none",
+  "iconStroke": "rgb(255, 255, 255)",
+  "hasGlow": false,
+  "viewport": [
+   1440,
+   900
+  ],
+  "screen": [
+   1920,
+   1080
+  ],
+  "page": "网络概览"
+ },
+ "A4_深色非全屏_点星星后": {
+  "ready": false,
+  "egg": false,
+  "apiFullscreen": false,
+  "isFullFallback": false,
+  "iconFill": "none",
+  "iconStroke": "rgb(255, 255, 255)",
+  "hasGlow": false,
+  "viewport": [
+   1440,
+   900
+  ],
+  "screen": [
+   1920,
+   1080
+  ],
+  "page": "网络概览"
+ },
+ "B1_请求全屏": {
+  "called": true,
+  "ready": true,
+  "egg": false,
+  "apiFullscreen": true,
+  "isFullFallback": false,
+  "iconFill": "rgb(255, 210, 87)",
+  "iconStroke": "rgb(255, 231, 168)",
+  "hasGlow": true,
+  "viewport": [
+   1440,
+   900
+  ],
+  "screen": [
+   1920,
+   1080
+  ],
+  "page": "网络概览"
+ },
+ "B2_深色全屏_点星星后": {
+  "ready": true,
+  "egg": true,
+  "apiFullscreen": true,
+  "isFullFallback": false,
+  "iconFill": "rgb(255, 210, 87)",
+  "iconStroke": "rgb(255, 231, 168)",
+  "hasGlow": true,
+  "viewport": [
+   1440,
+   900
+  ],
+  "screen": [
+   1920,
+   1080
+  ],
+  "page": "网络概览"
+ },
+ "B3_退出彩蛋后(应仍全屏且仍点亮)": {
+  "ready": true,
+  "egg": false,
+  "apiFullscreen": true,
+  "isFullFallback": false,
+  "iconFill": "rgb(255, 210, 87)",
+  "iconStroke": "rgb(255, 231, 168)",
+  "hasGlow": true,
+  "viewport": [
+   1440,
+   900
+  ],
+  "screen": [
+   1920,
+   1080
+  ],
+  "page": "网络概览"
+ },
+ "C1_浅色视口等于屏幕(兜底视为全屏)": {
+  "ready": false,
+  "egg": false,
+  "apiFullscreen": false,
+  "isFullFallback": true,
+  "iconFill": "none",
+  "iconStroke": "rgb(255, 255, 255)",
+  "hasGlow": false,
+  "viewport": [
+   1600,
+   900
+  ],
+  "screen": [
+   1600,
+   900
+  ],
+  "page": "网络概览"
+ },
+ "C2_深色_视口等于屏幕": {
+  "ready": true,
+  "egg": false,
+  "apiFullscreen": false,
+  "isFullFallback": true,
+  "iconFill": "rgb(255, 210, 87)",
+  "iconStroke": "rgb(255, 231, 168)",
+  "hasGlow": true,
+  "viewport": [
+   1600,
+   900
+  ],
+  "screen": [
+   1600,
+   900
+  ],
+  "page": "网络概览"
+ },
+ "C3_点星星后(应进彩蛋)": {
+  "ready": true,
+  "egg": true,
+  "apiFullscreen": false,
+  "isFullFallback": true,
+  "iconFill": "rgb(255, 210, 87)",
+  "iconStroke": "rgb(255, 231, 168)",
+  "hasGlow": true,
+  "viewport": [
+   1600,
+   900
+  ],
+  "screen": [
+   1600,
+   900
+  ],
+  "page": "网络概览"
+ }
+}
