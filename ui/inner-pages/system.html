@@ -480,49 +480,6 @@
         </div>
     </div>
 
-    <!-- USB 网卡模式独立卡片 -->
-    <div class="setting-card" id="usb-mode-card">
-        <div class="card-header">
-            <div class="card-title-group">
-                <span class="card-icon">&#128268;</span>
-                <div>
-                    <h2 class="card-title">USB 网卡模式</h2>
-                    <p class="card-desc">切换随身 WiFi 插入电脑时的 USB 虚拟网卡协议</p>
-                </div>
-            </div>
-            <div class="card-control">
-                <span class="status-badge" id="usb-mode-badge" style="background:rgba(2,132,199,0.12);color:#0284c7;border:1px solid rgba(2,132,199,0.3);padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;">RNDIS</span>
-            </div>
-        </div>
-        <div class="usb-mode-group">
-            <button class="usb-mode-btn is-active" id="btn-usb-rndis" data-mode="rndis" type="button">
-                <div class="mode-header">
-                    <span class="mode-dot"></span>
-                    <span class="mode-name">RNDIS</span>
-                </div>
-                <span class="mode-tag">Windows 首选免驱</span>
-            </button>
-            <button class="usb-mode-btn" id="btn-usb-ecm" data-mode="ecm" type="button">
-                <div class="mode-header">
-                    <span class="mode-dot"></span>
-                    <span class="mode-name">CDC-ECM</span>
-                </div>
-                <span class="mode-tag">Mac / iPad 免驱</span>
-            </button>
-            <button class="usb-mode-btn" id="btn-usb-ncm" data-mode="ncm" type="button">
-                <div class="mode-header">
-                    <span class="mode-dot"></span>
-                    <span class="mode-name">CDC-NCM</span>
-                </div>
-                <span class="mode-tag">高速现代推荐</span>
-            </button>
-        </div>
-        <div class="card-note" style="margin-top:12px;">
-            <p id="usb-mode-tip"><strong>说明：</strong>切换后随身 WiFi 将向电脑主机重新发起 USB 枚举握手（约需 3~5 秒恢复连接）。</p>
-        </div>
-    </div>
-
-    
     <!-- 后台登录密码 -->
     <div class="setting-card">
         <div class="card-header">
