@@ -22,7 +22,7 @@
 
 
 
- <ul class="nav-menu"><li class="nav-caption">工作台</li><li><a href="#dashboard" data-section="dashboard"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>网络概览</span></a></li><li><a href="#monitor" data-section="monitor"><svg class="icon" aria-hidden="true"><use href="#i-temp"/></svg><span>状态监测</span></a></li><li><a href="#clashweb" data-section="clashweb"><svg class="icon" aria-hidden="true"><use href="#i-sim"/></svg><span>网络与 SIM</span></a></li><li><a href="#usbmodeweb" data-section="usbmodeweb"><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg><span>Wi-Fi 设置</span></a></li><li><a href="#devices" data-section="devices"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span>连接设备</span></a></li><li><a href="#tfcweb" data-section="tfcweb"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span>流量管理</span></a></li><li class="nav-caption">设备工具</li><li><a href="#proxyweb" data-section="proxyweb"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>代理设置</span></a></li><li><a href="#chargeweb" data-section="chargeweb"><svg class="icon" aria-hidden="true"><use href="#i-battery"/></svg><span>电池设置</span></a></li><li><a href="#atweb" data-section="atweb"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>AT 控制台</span></a></li><li><a href="#terminalweb" data-section="terminalweb"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><span>网页终端</span></a></li><li><a href="#atcommand" data-section="atcommand"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span>快捷调试</span></a></li><li><a href="#clashui" data-section="clashui"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg><span>系统设置</span></a></li></ul>
+ <ul class="nav-menu"><li class="nav-caption">工作台</li><li><a href="#dashboard" data-section="dashboard"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>网络概览</span></a></li><li><a href="#monitor" data-section="monitor"><svg class="icon" aria-hidden="true"><use href="#i-temp"/></svg><span>状态监测</span></a></li><li><a href="#clashweb" data-section="clashweb"><svg class="icon" aria-hidden="true"><use href="#i-sim"/></svg><span>网络与 SIM</span></a></li><li><a href="#usbmodeweb" data-section="usbmodeweb"><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg><span>Wi-Fi 设置</span></a></li><li><a href="#devices" data-section="devices"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span>连接设备</span></a></li><li><a href="#tfcweb" data-section="tfcweb"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span>流量管理</span></a></li><li class="nav-caption">设备工具</li><li><a href="#proxyweb" data-section="proxyweb"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>代理设置</span></a></li><li><a href="#chargeweb" data-section="chargeweb"><svg class="icon" aria-hidden="true"><use href="#i-battery"/></svg><span>电池设置</span></a></li><li><a href="#atweb" data-section="atweb"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>AT 控制台</span></a></li><li><a href="#terminalweb" data-section="terminalweb"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><span>网页终端</span></a></li><li><a href="#atcommand" data-section="atcommand"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span>快捷调试</span></a></li><li><a href="#clashui" data-section="clashui"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg><span>系统设置</span></a></li><li class="nav-caption">网络工具</li><li><a href="https://ip.net.coffee/link" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>IP 连通性检测 ↗</span></a></li><li><a href="https://ipi6.com/" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg><span>IP 质量检测 ↗</span></a></li></ul>
 
 
 
@@ -922,6 +922,12 @@
 
 
         </button>
+        <a href="https://ip.net.coffee/link" target="_blank" rel="noopener noreferrer" class="action-button ext-tool-btn" style="text-decoration:none;" title="在新标签页打开 ip.net.coffee 检测 IP 连通性与分流">
+          <span class="btn-icon">☕</span> IP 连通性 (ip.net.coffee/link) ↗
+        </a>
+        <a href="https://ipi6.com/" target="_blank" rel="noopener noreferrer" class="action-button ext-tool-btn" style="text-decoration:none;" title="在新标签页打开 ipi6.com 检测 IP 质量与网络指标">
+          <span class="btn-icon">🚀</span> IP 速度检测 (ipi6.com) ↗
+        </a>
 
 
 
@@ -971,6 +977,17 @@
           <strong id="metric-memory" class="metric-value">--</strong>
           <span class="metric-sub">物理内存 (RSS)</span>
         </div>
+      </div>
+
+      
+      <div class="proxy-quick-tools" style="display:flex;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(148,163,184,0.22);flex-wrap:wrap;align-items:center;">
+        <span style="font-size:13px;font-weight:600;color:#64748b;">网络快速检测：</span>
+        <a href="https://ip.net.coffee/link" target="_blank" rel="noopener noreferrer" class="action-button ext-tool-btn" style="text-decoration:none;" title="在新标签页打开 ip.net.coffee 检测 IP 连通性与分流">
+          <span class="btn-icon">☕</span> IP 连通性 (ip.net.coffee/link) ↗
+        </a>
+        <a href="https://ipi6.com/" target="_blank" rel="noopener noreferrer" class="action-button ext-tool-btn" style="text-decoration:none;" title="在新标签页打开 ipi6.com 检测 IP 质量与网络指标">
+          <span class="btn-icon">🚀</span> IP 质量检测 (ipi6.com) ↗
+        </a>
       </div>
 
       <!-- 兼容隐藏元素 -->
@@ -2114,7 +2131,7 @@ apple.com
 
 
 
-        <div class="setting-group"><h2>SIM 卡与网络模式</h2><div class="control-group"><span class="setting-label">SIM 卡切换：</span><div class="button-group"><button class="btn is-active-option" id="switch-to-sim1" disabled="">SIM 1</button><button class="btn" id="switch-to-sim2">SIM 2</button></div></div><div class="control-group"><span class="setting-label">网络模式：</span><div class="button-group"><button class="btn is-active-option" id="switch-to-auto" disabled="">自动模式</button><button class="btn" id="switch-to-5g">仅5G模式</button><button class="btn" id="switch-to-4g">仅4G模式</button></div></div></div>
+        <div class="setting-group"><h2>SIM 卡与网络模式</h2><div class="control-group"><span class="setting-label">SIM 卡切换：</span><div class="button-group"><button class="btn is-active-option" id="switch-to-sim1" disabled="">SIM 1</button><button class="btn" id="switch-to-sim2">SIM 2</button></div></div><div class="control-group"><span class="setting-label">网络模式：</span><div class="button-group"><button class="btn is-active-option" id="switch-to-auto" disabled="">自动模式</button><button class="btn" id="switch-to-5g">仅5G模式</button><button class="btn" id="switch-to-4g">仅4G模式</button></div><div class="control-group" id="usb-mode-control-group"><span class="setting-label">USB 模式：</span><div class="button-group"><button class="btn is-active-option" id="usb-mode-rndis" data-mode="rndis">RNDIS (Win首选)</button><button class="btn" id="usb-mode-ecm" data-mode="ecm">CDC-ECM (Mac/Linux)</button><button class="btn" id="usb-mode-ncm" data-mode="ncm">CDC-NCM (高速)</button></div></div></div></div>
 
 
 

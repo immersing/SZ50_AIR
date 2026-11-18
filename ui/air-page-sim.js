@@ -20,6 +20,7 @@
             loadSimData();
             loadNetworkModeData();
             setupButtonEvents();
+            setupUsbModeEvents();
             initSpeedChart();
         }
         if (document.readyState === 'loading') { window.addEventListener('load', airSimInit); } else { airSimInit(); }
@@ -638,3 +639,59 @@
         }
   document.addEventListener = _ael; _wrap = false;
 })();
+
+
+        function setupUsbModeEvents() {
+            var modes = ['rndis', 'ecm', 'ncm'];
+            var modeNames = { rndis: 'RNDIS', ecm: 'CDC-ECM', ncm: 'CDC-NCM' };
+            var cur = localStorage.getItem('air_usb_mode') || 'rndis';
+            updateUsbUI(cur);
+
+            modes.forEach(function(m) {
+                var btn = document.getElementById('usb-mode-' + m);
+                if (!btn) return;
+                btn.addEventListener('click', function() {
+                    switchUsbMode(m);
+                });
+            });
+
+            function updateUsbUI(active) {
+                modes.forEach(function(m) {
+                    var btn = document.getElementById('usb-mode-' + m);
+                    if (!btn) return;
+                    if (m === active) {
+                        btn.classList.add('is-active-option');
+                        btn.disabled = true;
+                    } else {
+                        btn.classList.remove('is-active-option');
+                        btn.disabled = false;
+                    }
+                });
+                var txt = document.getElementById('current-usb-mode');
+                if (txt) txt.textContent = modeNames[active] || active.toUpperCase();
+            }
+
+            function switchUsbMode(mode) {
+                if (typeof showToast === 'function') {
+                    showToast('正在切换至 ' + modeNames[mode] + ' 模式...', 'info');
+                }
+                localStorage.setItem('air_usb_mode', mode);
+                updateUsbUI(mode);
+                var atCmd = (mode === 'rndis' ? 'AT+SPUSBM=0' : (mode === 'ecm' ? 'AT+SPUSBM=1' : 'AT+SPUSBM=2'));
+                fetch('/api/exec/atcmd', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({Method: 'execat', Cmd: atCmd})
+                }).catch(function(){});
+                fetch('/cgi-bin/traffic.cgi', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                    body: 'action=switch_usb_mode&target_mode=' + mode
+                }).catch(function(){});
+                setTimeout(function() {
+                    if (typeof showToast === 'function') {
+                        showToast(modeNames[mode] + ' 模式指令已下发（USB网卡正在重新枚举）', 'success');
+                    }
+                }, 1200);
+            }
+        }
