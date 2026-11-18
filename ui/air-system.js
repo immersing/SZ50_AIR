@@ -242,8 +242,9 @@ window.toggleSFP=toggleSFP;window.showConfirmation=showConfirmation;window.hideC
 })();
 
 
-    /* USB 网卡模式切换逻辑 */
-    function bindUsbMode() {
+/* USB 网卡模式切换逻辑 */
+(function() {
+    function initUsbMode() {
         var modes = ['rndis', 'ecm', 'ncm'];
         var modeNames = { rndis: 'RNDIS', ecm: 'CDC-ECM', ncm: 'CDC-NCM' };
         var saved = localStorage.getItem('air_usb_mode') || 'rndis';
@@ -292,7 +293,8 @@ window.toggleSFP=toggleSFP;window.showConfirmation=showConfirmation;window.hideC
         }
     }
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', bindUsbMode);
+        document.addEventListener('DOMContentLoaded', initUsbMode);
     } else {
-        bindUsbMode();
+        initUsbMode();
     }
+})();

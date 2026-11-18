@@ -20,7 +20,6 @@
             loadSimData();
             loadNetworkModeData();
             setupButtonEvents();
-            
             initSpeedChart();
         }
         if (document.readyState === 'loading') { window.addEventListener('load', airSimInit); } else { airSimInit(); }
