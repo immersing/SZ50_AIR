@@ -1,9 +1,9 @@
 #!/bin/sh
 
 # 嵌入式 209MB 内存路由器专用 Go 运行时优化：
-# 降低 GOGC 避免内存囤积，限制软上限 GOMEMLIMIT=35MiB，限制并发核数 GOMAXPROCS=1 防止 CPU 100% 触发硬件看门狗复位。
-export GOGC=20
-export GOMEMLIMIT=35MiB
+# 降低 GOGC 避免内存囤积，限制软上限 GOMEMLIMIT=25MiB，限制并发核数 GOMAXPROCS=1 防止 CPU 100% 触发硬件看门狗复位。
+export GOGC=10
+export GOMEMLIMIT=25MiB
 export GOMAXPROCS=1
 
 check_wifi_and_connman() {
@@ -25,6 +25,17 @@ check_wifi_and_connman() {
             brctl addif tether wlan0 2>/dev/null
         fi
     fi
+
+    # 4. USB 网卡与以太网桥全自动自愈：usb0 / sipa_usb0 只要存在且未被桥接，秒级自动接入 tether
+    for udev in usb0 sipa_usb0; do
+        if ifconfig "$udev" >/dev/null 2>&1; then
+            if ! brctl show tether 2>/dev/null | grep -q "$udev"; then
+                brctl addif tether "$udev" 2>/dev/null
+                connmanctl enable gadget 2>/dev/null || true
+                connmanctl tether gadget on 2>/dev/null || true
+            fi
+        fi
+    done
 }
 
 while true; do

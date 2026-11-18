@@ -103,6 +103,11 @@
 
 
    <article class="info-card"><div class="card-header"><div class="card-heading"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg><div><div class="card-title">蜂窝网络与基站</div></div></div><button class="text-link" data-section="clashweb">网络设置<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div><div class="signal-metrics"><div><small>频段 BAND</small><b id="Band">--</b></div><div><small>小区 PCI</small><b id="PCI">--</b></div><div><small>频道 ARFCN</small><b id="ARFCN">--</b></div></div>
+   <div class="quick-lock-toolbar" style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.2);display:flex;gap:6px;flex-wrap:wrap;">
+       <button type="button" class="action-button" id="btn-quick-lock-5g" title="仅锁定 5G NR 高速频段 (N78/N41)，杜绝回退 4G 拥堵频段" style="padding:5px 10px;font-size:11px;">⚡ 锁 5G 极速</button>
+       <button type="button" class="action-button" id="btn-quick-lock-cell" title="锁定当前连接的物理小区 PCI 与频点，防止跳基站" style="padding:5px 10px;font-size:11px;">🔒 锁定当前小区</button>
+       <button type="button" class="action-button" id="btn-quick-unlock-all" title="恢复全频段自动驻网与基站自选" style="padding:5px 10px;font-size:11px;">🌐 恢复全网自动</button>
+   </div>
 
 
 
@@ -7620,6 +7625,105 @@ function getISP(iccid) {
             /* 只有"自己仍是最新那次"才收尾，避免旧过渡的回调摘掉新过渡的类 */
             var done = function() { if (currentVT === vt) { endVT(); } };
             vt.finished.then(done, done);
+        });
+    }
+})();
+
+/* 首页蜂窝网络与基站快捷锁频/锁基站控制 */
+(function initQuickLock() {
+    function apiReq(method, path, body) {
+        var opt = { method: method, headers: {'Content-Type': 'application/json'}, cache: 'no-store' };
+        if (body) opt.body = JSON.stringify(body);
+        return fetch(path, opt).then(function(r) { return r.json(); });
+    }
+
+    var btn5g = document.getElementById('btn-quick-lock-5g');
+    if (btn5g) {
+        btn5g.addEventListener('click', function() {
+            if (!confirm('确定锁定 5G 极速频段 (N78/N41) 吗？\n设备将仅在高质量 5G 频段驻网，禁止回退 4G。')) return;
+            btn5g.disabled = true;
+            btn5g.textContent = '锁定中…';
+            apiReq('GET', '/api/get/band/info').then(function(res) {
+                if (!res || res.Code !== 0 || !res.Data) throw new Error(res.Error || '获取频段失败');
+                var allBands = res.Data;
+                var payload = {};
+                for (var k in allBands) {
+                    if (k === 'NR_BAND_78' || k === 'NR_BAND_41') {
+                        payload[k] = true;
+                    } else {
+                        payload[k] = false;
+                    }
+                }
+                return apiReq('POST', '/api/set/band', payload);
+            }).then(function(res) {
+                if (res && res.Code === 0) {
+                    alert('已成功锁定 5G 极速频段 (N78/N41)！网络正在重新驻网');
+                } else {
+                    alert('锁定失败: ' + (res ? res.Error : '未知错误'));
+                }
+            }).catch(function(err) {
+                alert('请求异常: ' + err.message);
+            }).finally(function() {
+                btn5g.disabled = false;
+                btn5g.textContent = '⚡ 锁 5G 极速';
+            });
+        });
+    }
+
+    var btnCell = document.getElementById('btn-quick-lock-cell');
+    if (btnCell) {
+        btnCell.addEventListener('click', function() {
+            var bandEl = document.getElementById('Band');
+            var arfcnEl = document.getElementById('ARFCN');
+            var pciEl = document.getElementById('PCI');
+            var band = bandEl ? bandEl.textContent.trim() : '';
+            var arfcn = arfcnEl ? arfcnEl.textContent.trim() : '';
+            var pci = pciEl ? pciEl.textContent.trim() : '';
+
+            if (!arfcn || arfcn === '--' || !pci || pci === '--') {
+                alert('当前未获取到有效的小区频点与 PCI，请稍后网络就绪后再试');
+                return;
+            }
+
+            var tech = (band && band.toUpperCase().indexOf('N') === 0) ? 'nr' : 'lte';
+            if (!confirm('确定锁定当前小区吗？\n制式: ' + tech.toUpperCase() + '，频点: ' + arfcn + '，物理小区 PCI: ' + pci)) return;
+
+            btnCell.disabled = true;
+            btnCell.textContent = '锁定中…';
+            apiReq('POST', '/api/set/station', {
+                Technology: tech,
+                ARFCN: arfcn,
+                PCI: pci
+            }).then(function(res) {
+                if (res && res.Code === 0) {
+                    alert('已成功锁定当前物理小区！基站连接已锚定');
+                } else {
+                    alert('锁定失败: ' + (res ? res.Error : '未知错误'));
+                }
+            }).catch(function(err) {
+                alert('请求异常: ' + err.message);
+            }).finally(function() {
+                btnCell.disabled = false;
+                btnCell.textContent = '🔒 锁定当前小区';
+            });
+        });
+    }
+
+    var btnUnlock = document.getElementById('btn-quick-unlock-all');
+    if (btnUnlock) {
+        btnUnlock.addEventListener('click', function() {
+            if (!confirm('确定解除全部锁频与锁基站，恢复全频段自动漫游吗？')) return;
+            btnUnlock.disabled = true;
+            btnUnlock.textContent = '解除中…';
+            Promise.all([
+                apiReq('POST', '/api/set/band/clear', {}).catch(function(){}),
+                apiReq('POST', '/api/set/station/clear', {}).catch(function(){})
+            ]).then(function() {
+                alert('已恢复全频段自动驻网与基站自选！');
+            }).finally(function() {
+                btnUnlock.disabled = false;
+                btnUnlock.textContent = '🌐 恢复全网自动';
+            });
         });
     }
 })();
