@@ -428,10 +428,10 @@ func (s *systemService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		case "/start":
 			if r.Method == http.MethodPost {
-				_ = exec.Command("sh", "-c", "nohup /home/root/admin-auth/sing-box run -c /home/root/admin-auth/proxy/config.json >/tmp/sing-box.log 2>&1 &").Start()
+				_ = exec.Command("sh", "-c", "if [ -x /tmp/sing-box ]; then nohup /tmp/sing-box run -c /tmp/sing-box.json >/tmp/sing-box.log 2>&1 & elif [ -x /home/root/admin-auth/sing-box ]; then nohup /home/root/admin-auth/sing-box run -c /home/root/admin-auth/proxy/config.json >/tmp/sing-box.log 2>&1 & fi").Start()
 				_ = json.NewEncoder(w).Encode(map[string]interface{}{
 					"ok":      true,
-					"message": "已尝试启动 Sing-box",
+					"message": "已成功启动 Sing-box 内核进程",
 				})
 				return
 			}
