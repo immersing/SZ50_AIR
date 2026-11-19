@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net"
 	"net/url"
-	"os"
 	"strconv"
 	"strings"
 )
@@ -252,12 +251,7 @@ func GenerateSingBoxConfig(node *ProxyNode, routingMode string, bypassList []str
 	return json.MarshalIndent(config, "", "  ")
 }
 
-// 检查是否存在 sing-box 二进制
+// 固定使用成熟稳定的 Xray 内核
 func getActiveProxyBinary() (binPath string, isSingBox bool) {
-	singBoxCandidate := "/home/root/admin-auth/sing-box"
-	if _, err := os.Stat(singBoxCandidate); err == nil {
-		return singBoxCandidate, true
-	}
-	// 兜底使用 xray
 	return "/home/root/admin-auth/xray", false
 }
