@@ -1439,16 +1439,7 @@ func (m *proxyManager) applyLocked() error {
 
 		// 关键防死机治理：坚决杜绝在旧实例存活时再跑重型测试！
 		// 配置在代码内已由 Go 结构完成序列化，在 209MB 物理内存设备上，
-		binPath, isSingBox := getActiveProxyBinary()
-		if isSingBox {
-			sbCfg, sbErr := GenerateSingBoxConfig(active, m.state.RoutingMode, m.state.BypassList)
-			if sbErr != nil {
-				return fmt.Errorf("生成 Sing-box 配置失败: %v", sbErr)
-			}
-			if err := os.WriteFile(m.configPath, sbCfg, 0644); err != nil {
-				return fmt.Errorf("写入 Sing-box 配置失败: %v", err)
-			}
-		}
+		binPath := m.xrayBin
 
 		// 任何多余的测试进程都会引起双实例并发驻留，极易引爆 Linux 内核 OOM-killer 或硬件看门狗复位。
 		// 先杀旧实例彻底释放内存：

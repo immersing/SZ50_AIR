@@ -186,7 +186,7 @@ func authHandler(c credentials, upstream, api string) http.Handler {
   }
   if strings.HasPrefix(r.URL.Path,"/air-api/proxy") || strings.HasPrefix(r.URL.Path,"/air-api/network") {proxyService.ServeHTTP(w,r);return}
   if r.URL.Path=="/air-api/charge" || strings.HasPrefix(r.URL.Path,"/air-api/charge/") {chargeManager.ServeHTTP(w,r);return}
-  if strings.HasPrefix(r.URL.Path,"/air-api/system/") || r.URL.Path=="/air-api/system" || strings.HasPrefix(r.URL.Path,"/air-api/singbox") {systemManager.ServeHTTP(w,r);return}
+  if strings.HasPrefix(r.URL.Path,"/air-api/system/") || r.URL.Path=="/air-api/system" {systemManager.ServeHTTP(w,r);return}
   if strings.HasPrefix(r.URL.Path,"/air-api/") {wifiDevices.ServeHTTP(w,r);return}
   proxy.ServeHTTP(w,r)
  })

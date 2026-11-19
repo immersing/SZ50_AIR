@@ -9,10 +9,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/immersing/SZ50_AIR/releases/tag/v2.1.0-singbox-ready"><img src="https://img.shields.io/badge/Release-v2.1.0-blue.svg?style=flat-square" alt="Latest Release"/></a>
+  <a href="https://github.com/immersing/SZ50_AIR/releases/tag/v2.1.0-release"><img src="https://img.shields.io/badge/Release-v2.1.0-blue.svg?style=flat-square" alt="Latest Release"/></a>
   <img src="https://img.shields.io/badge/Platform-Unisoc%20UDX710-orange.svg?style=flat-square" alt="Platform"/>
   <img src="https://img.shields.io/badge/Arch-ARM64%20(A55%20Dual--Core)-green.svg?style=flat-square" alt="Architecture"/>
-  <img src="https://img.shields.io/badge/Engine-Xray%20%7C%20Sing--box-purple.svg?style=flat-square" alt="Dual Engine"/>
+  <img src="https://img.shields.io/badge/Engine-Xray%20Core%20(Stable)-brightgreen.svg?style=flat-square" alt="Xray Core Stable"/>
   <img src="https://img.shields.io/badge/Memory-209MB%20RAM%20Optimized-red.svg?style=flat-square" alt="RAM Optimized"/>
   <img src="https://img.shields.io/badge/License-MIT-lightgrey.svg?style=flat-square" alt="License"/>
 </p>
@@ -24,7 +24,7 @@
 **SZ50 AIR** 是一款基于紫光展锐（Unisoc）芯片方案的 4G/5G 随身 WiFi。本项目对其原厂复杂割裂的后台管理系统进行了**全方位深度重构与性能重铸**：
 - **单进程服务收敛**：通过统一认证网关（`admin-gateway`）收纳原厂 4 个割裂服务，提供统一安全鉴权；
 - **全机透明代理**：无需客户端配置，连入 Wi-Fi 自动享有智能分流、高速 DNS 劫持代答与双栈直通能力；
-- **双内核引擎保障**：以成熟稳健的 **Xray** 为生产默认常驻核心，并配套完成 **Sing-box 定制精简版**（瘦身至 6.83MB、内存常驻降至 18MB），系统内建无缝自动降级自愈机制；
+- **坚守成熟 Xray 核心**：全面坚守经实机长期检验成熟稳健的 **Xray Core**（早前探索的 Sing-box 嵌入式裁剪方案因在真实蜂窝场景下稳定性不足，已被正式否定并全量归档），保障 100% 生产零故障；
 - **全站现代 UI**：重构具有科技感的磨砂玻璃拟态交互界面，配备平滑流动折线看板、基站设置雷达与 USB 网卡模式热切换。
 
 ---
@@ -34,7 +34,7 @@
 | 模块 | 特性亮点 | 技术说明 |
 | :--- | :--- | :--- |
 | 🚀 **透明代理与分流** | **免配置入网翻墙**<br>国内直连 / 境外代理智能分流 | 基于 iptables PREROUTING 劫持 TCP 12345 端口；内置纯内存中国域名与 CIDR 路由裁决，0 磁盘开销，境外出国与国内流量 100% 精准分离。 |
-| 🛡️ **双引擎自适应架构** | **生产稳定 + 极限轻量**<br>双内核无缝热回退 | 生产环境默认运行成熟的 **Xray** 内核；实验室支持嵌入式精简版 **Sing-box**（6.83MB / 内存仅 18MB / 纯内存分流防自环）。删去 sing-box 即自动平滑回退 Xray。 |
+| 🛡️ **成熟稳定的 Xray 基石** | **高可靠生产级核心**<br>深度内存守护与进程看门狗 | 全面运行成熟的 **Xray Core**；配合网关看门狗与 `GOMEMLIMIT=25MiB` 深度内存 GC 治理，杜绝 209MB 设备 OOM 风险。 |
 | 🌐 **智能 IPv6 优化** | **终结双栈超时卡顿**<br>保留完整 IPv6 协议栈 | FORWARD 链对失效蜂窝 IPv6 DNS 秒级回退（0.01ms ICMPv6 快速拒止），彻底消灭移动终端 7.2 秒超时死锁，B站/淘宝 0.4s 秒开。 |
 | 🔌 **USB 三模式热切换** | **多平台即插即用**<br>免重启快速切换 | 适配 **RNDIS**（Windows 极速免驱直连）、**ECM**（macOS / Linux 标准直连）、**NCM**（高吞吐低延迟加速），支持一键无感切换。 |
 | 📡 **蜂窝基站设置** | **45s 邻区驻留防抖**<br>信号全景精细看板 | 实时采集 LTE/NR 主小区与邻区频段（RSRP/RSRQ/SINR/PCI/EARFCN），引入 45s 防抖驻留缓存，彻底消除 299/301/302 邻区刷新抖动。 |
@@ -71,8 +71,7 @@
  │                         └── systemManager (USB 模式热加载与系统切换)
  │
  └── 代理核心 (由 admin-gateway 按需拉起)
-       ├── 🟢 [生产默认] Xray Core (成熟稳健，7.9MB)
-       └── 🧪 [实验可选] Sing-box Core (深度裁剪，6.8MB / 18MB 物理内存)
+       └── 🟢 Xray Core (成熟稳健，经实机长期运行验证的唯一生产级代理核心)
 ```
 
 ---
@@ -83,8 +82,7 @@
 SZ50_AIR/
 ├── admin-auth/                 # 后端核心源码 (Go 静态交叉编译)
 │   ├── gateway.go              # 网关主入口与统一端口反代
-│   ├── proxy.go                # 透明代理控制器与状态机
-│   ├── singbox_adapter.go      # Sing-box 纯内存分流与配置适配器
+│   ├── proxy.go                # 透明代理控制器与状态机 (驱动 Xray)
 │   ├── proxy_rules.go          # 内嵌轻量中国域名与 CIDR 路由规则
 │   ├── cell_radar.go           # 蜂窝基站数据采集与解析
 │   ├── system.go               # USB 模式、SFP 旁路与系统控制
@@ -169,11 +167,11 @@ adb shell "killall -9 admin-gateway 2>/dev/null; /home/root/admin-auth/supervise
 
 | 需求 | 执行命令 (ADB Shell) |
 | :--- | :--- |
-| **查看网关与代理进程** | `ps \| grep -E 'admin-gateway\|xray\|sing-box'` |
+| **查看网关与代理进程** | `ps \| grep -E 'admin-gateway\|xray'` |
 | **查看实时网络监听端口** | `netstat -tuln \| grep -E '18080\|12345\|10808\|1054'` |
 | **测试代理连通性 (SOCKS5)** | `curl -s -m 10 --socks5-hostname 127.0.0.1:10808 https://api.ipify.org` |
 | **一键启闭透明代理** | `curl -u admin:password -X POST -d '{"enabled":true}' http://127.0.0.1:18080/air-api/proxy/toggle` |
-| **紧急回退 Xray** | `rm -f /home/root/admin-auth/sing-box` *(网关自动无缝回退至 Xray)* |
+| **查看 Xray 运行日志** | `cat /home/root/admin-auth/proxy/xray.log` |
 
 ---
 
