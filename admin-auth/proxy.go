@@ -1441,8 +1441,12 @@ func (m *proxyManager) applyLocked() error {
 		// 配置在代码内已由 Go 结构完成序列化，在 209MB 物理内存设备上，
 		binPath, isSingBox := getActiveProxyBinary()
 		if isSingBox {
-			if sbCfg, sbErr := GenerateSingBoxConfig(active, m.state.RoutingMode, m.state.BypassList); sbErr == nil {
-				_ = os.WriteFile(m.configPath, sbCfg, 0644)
+			sbCfg, sbErr := GenerateSingBoxConfig(active, m.state.RoutingMode, m.state.BypassList)
+			if sbErr != nil {
+				return fmt.Errorf("生成 Sing-box 配置失败: %v", sbErr)
+			}
+			if err := os.WriteFile(m.configPath, sbCfg, 0644); err != nil {
+				return fmt.Errorf("写入 Sing-box 配置失败: %v", err)
 			}
 		}
 

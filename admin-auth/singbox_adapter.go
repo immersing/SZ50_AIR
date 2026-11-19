@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"net"
 	"net/url"
 	"os"
 	"strconv"
@@ -89,10 +90,34 @@ func GenerateSingBoxConfig(node *ProxyNode, routingMode string, bypassList []str
 			outbound["uuid"] = u.User.Username()
 		}
 		q := u.Query()
-		if q.Get("security") == "tls" || q.Get("security") == "reality" {
+		if flow := q.Get("flow"); flow != "" {
+			outbound["flow"] = flow
+		}
+		sec := strings.ToLower(q.Get("security"))
+		if sec == "tls" || sec == "reality" {
 			tlsMap := map[string]interface{}{"enabled": true}
 			if sni := q.Get("sni"); sni != "" {
 				tlsMap["server_name"] = sni
+			} else if sname := q.Get("servername"); sname != "" {
+				tlsMap["server_name"] = sname
+			}
+			if sec == "reality" {
+				realityMap := map[string]interface{}{"enabled": true}
+				if pbk := q.Get("pbk"); pbk != "" {
+					realityMap["public_key"] = pbk
+				}
+				if sid := q.Get("sid"); sid != "" {
+					realityMap["short_id"] = sid
+				}
+				tlsMap["reality"] = realityMap
+				fp := q.Get("fp")
+				if fp == "" {
+					fp = "chrome"
+				}
+				tlsMap["utls"] = map[string]interface{}{
+					"enabled":     true,
+					"fingerprint": fp,
+				}
 			}
 			outbound["tls"] = tlsMap
 		}
@@ -124,8 +149,8 @@ func GenerateSingBoxConfig(node *ProxyNode, routingMode string, bypassList []str
 		},
 		"dns": map[string]interface{}{
 			"servers": []map[string]interface{}{
-				{"tag": "dns-remote", "address": "1.1.1.1", "detour": "proxy"},
 				{"tag": "dns-direct", "address": "223.5.5.5", "detour": "direct"},
+				{"tag": "dns-remote", "address": "1.1.1.1", "detour": "proxy"},
 				{"tag": "dns-block", "address": "rcode://success"},
 			},
 			"strategy": "prefer_ipv4",
@@ -144,10 +169,12 @@ func GenerateSingBoxConfig(node *ProxyNode, routingMode string, bypassList []str
 				"listen_port": proxySOCKSPort, // 10808
 			},
 			{
-				"type":        "direct",
-				"tag":         "dns-in",
-				"listen":      "127.0.0.1",
-				"listen_port": proxyDNSPort, // 1054
+				"type":             "direct",
+				"tag":              "dns-in",
+				"listen":           "127.0.0.1",
+				"listen_port":      proxyDNSPort, // 1054
+				"override_address": "223.5.5.5",
+				"override_port":    53,
 			},
 		},
 		"outbounds": []interface{}{
@@ -160,6 +187,7 @@ func GenerateSingBoxConfig(node *ProxyNode, routingMode string, bypassList []str
 			"auto_detect_interface": true,
 			"final":                 "proxy",
 			"rules": []map[string]interface{}{
+				{"port": []int{proxyTCPPort, proxyDNSPort, proxySOCKSPort}, "outbound": "block"},
 				{"inbound": []string{"dns-in"}, "outbound": "dns-out"},
 				{"port": []int{53}, "outbound": "dns-out"},
 				{"protocol": "dns", "outbound": "dns-out"},
@@ -168,19 +196,58 @@ func GenerateSingBoxConfig(node *ProxyNode, routingMode string, bypassList []str
 		},
 	}
 
-	// 绕过大陆分流
-	if routingMode == "bypass_cn" {
-		rules := config["route"].(map[string]interface{})["rules"].([]map[string]interface{})
-		rules = append(rules, map[string]interface{}{
-			"geoip":    []string{"cn", "private"},
-			"outbound": "direct",
-		})
-		rules = append(rules, map[string]interface{}{
-			"geosite":  []string{"cn"},
-			"outbound": "direct",
-		})
-		config["route"].(map[string]interface{})["rules"] = rules
+	rules := config["route"].(map[string]interface{})["rules"].([]map[string]interface{})
+
+	// 1. 用户自定义白名单（强制直连，不受路由模式限制）
+	var customDomains []string
+	var customIPs []string
+	for _, item := range bypassList {
+		item = strings.ToLower(strings.TrimSpace(item))
+		if item == "" {
+			continue
+		}
+		if strings.Contains(item, "/") || net.ParseIP(item) != nil {
+			customIPs = append(customIPs, item)
+		} else {
+			item = strings.TrimPrefix(item, "domain:")
+			customDomains = append(customDomains, item)
+		}
 	}
+	if len(customDomains) > 0 {
+		rules = append(rules, map[string]interface{}{
+			"domain_suffix": customDomains,
+			"outbound":      "direct",
+		})
+	}
+	if len(customIPs) > 0 {
+		rules = append(rules, map[string]interface{}{
+			"ip_cidr":  customIPs,
+			"outbound": "direct",
+		})
+	}
+
+	// 2. 绕过大陆模式（直接复用内置内存 chinaDomains 和 chinaCIDRs，0 磁盘开销，0 外部 geoip.db 依赖）
+	if routingMode == "bypass_cn" {
+		var sbChinaDomains []string
+		for _, d := range chinaDomains {
+			d = strings.TrimPrefix(d, "domain:")
+			sbChinaDomains = append(sbChinaDomains, d)
+		}
+		if len(sbChinaDomains) > 0 {
+			rules = append(rules, map[string]interface{}{
+				"domain_suffix": sbChinaDomains,
+				"outbound":      "direct",
+			})
+		}
+		if len(chinaCIDRs) > 0 {
+			rules = append(rules, map[string]interface{}{
+				"ip_cidr":  chinaCIDRs,
+				"outbound": "direct",
+			})
+		}
+	}
+
+	config["route"].(map[string]interface{})["rules"] = rules
 
 	return json.MarshalIndent(config, "", "  ")
 }

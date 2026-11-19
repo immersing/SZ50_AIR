@@ -42,6 +42,7 @@ while true; do
     check_wifi_and_connman
 
     if ! pidof admin-gateway >/dev/null 2>&1; then
+        chmod +x /home/root/admin-auth/admin-gateway 2>/dev/null
         /home/root/admin-auth/admin-gateway &
         CHILD=$!
         echo "$CHILD" >/var/run/admin-auth.pid
