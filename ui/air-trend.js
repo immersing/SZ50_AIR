@@ -128,20 +128,23 @@ window.AirTrend = {
 
     const getY = v => bottomY - (Math.max(low, Math.min(high, v)) - low) / (high - low) * (bottomY - topY);
 
+    const streamGroup = this.node('g', { 'class': 'trend-stream-g' });
+    svg.append(streamGroup);
+
     let segmentPts = [], last = null;
     const flush = () => {
       if (segmentPts.length > 1) {
         const curveD = this.getCurvePath(segmentPts, 0.18, clampMaxY, clampMinY);
         if (showArea && gradId) {
           const areaD = `${curveD} L ${segmentPts[segmentPts.length - 1].x.toFixed(1)},${bottomY} L ${segmentPts[0].x.toFixed(1)},${bottomY} Z`;
-          svg.append(this.node('path', {
+          streamGroup.append(this.node('path', {
             d: areaD,
             fill: `url(#${gradId})`,
             'pointer-events': 'none',
             'class': 'trend-area'
           }));
         }
-        svg.append(this.node('path', {
+        streamGroup.append(this.node('path', {
           d: curveD,
           fill: 'none',
           stroke: color,
@@ -192,10 +195,27 @@ window.AirTrend = {
         'stroke-width': pt.isLatest ? 1.5 : 0,
         'class': pt.isLatest ? 'trend-dot trend-dot-live' : 'trend-dot'
       });
-      svg.append(dot);
+      streamGroup.append(dot);
       last = s;
     });
     flush();
+
+    // 平滑向左流动平移动画过渡（消除采样时间推移引起的突兀瞬移跳变）
+    const latestSample = samples[samples.length - 1];
+    const latestAt = latestSample ? latestSample.at : '';
+    const isShift = Boolean(svg._lastSampleAt && latestAt && svg._lastSampleAt !== latestAt);
+    svg._lastSampleAt = latestAt;
+    if (isShift && !document.hidden) {
+      const stepX = plotWidth / 29;
+      streamGroup.style.transform = `translateX(${stepX.toFixed(2)}px)`;
+      streamGroup.style.transition = 'none';
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          streamGroup.style.transition = 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)';
+          streamGroup.style.transform = 'translateX(0px)';
+        });
+      });
+    }
 
     // Active hover circle (in SVG)
     const activeDot = this.node('circle', {

@@ -481,3 +481,109 @@
                 gap: 12px;
             }
         }
+
+/* USB 虚拟网卡模式按键体系 (含 Hover 动效与深浅色模式完美适配) */
+.usb-mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.usb-mode-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    user-select: none;
+}
+
+.usb-mode-btn:hover {
+    transform: translateY(-2px);
+    border-color: #3b82f6;
+    background: #f8fafc;
+    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.12);
+}
+
+.usb-mode-btn:active {
+    transform: scale(0.98);
+}
+
+.usb-mode-btn .usb-mode-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.2s ease;
+}
+
+.usb-mode-btn .usb-mode-desc {
+    font-size: 11px;
+    color: #64748b;
+    line-height: 1.4;
+    transition: color 0.2s ease;
+}
+
+/* 激活状态 */
+.usb-mode-btn.active {
+    background: #2563eb !important;
+    border-color: #1d4ed8 !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3) !important;
+}
+
+.usb-mode-btn.active:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38) !important;
+}
+
+.usb-mode-btn.active .usb-mode-name {
+    color: #ffffff !important;
+}
+
+.usb-mode-btn.active .usb-mode-desc {
+    color: rgba(255, 255, 255, 0.88) !important;
+}
+
+/* 深色模式深层适配 (确保文字清晰可见) */
+[data-theme="dark"] .usb-mode-btn {
+    background: rgba(30, 41, 59, 0.6);
+    border-color: rgba(71, 85, 105, 0.5);
+}
+
+[data-theme="dark"] .usb-mode-btn:hover {
+    background: rgba(51, 65, 85, 0.7);
+    border-color: #60a5fa;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .usb-mode-btn .usb-mode-name {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .usb-mode-btn .usb-mode-desc {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .usb-mode-btn.active {
+    background: #2563eb !important;
+    border-color: #3b82f6 !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45) !important;
+}
+
+[data-theme="dark"] .usb-mode-btn.active .usb-mode-name {
+    color: #ffffff !important;
+}
+
+[data-theme="dark"] .usb-mode-btn.active .usb-mode-desc {
+    color: rgba(255, 255, 255, 0.9) !important;
+}

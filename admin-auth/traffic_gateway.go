@@ -249,33 +249,6 @@ func (m *trafficGatewayManager) HandleCGI(w http.ResponseWriter, r *http.Request
 		_ = json.NewEncoder(w).Encode(data)
 		return
 
-	case "get_wifi":
-		// 读取 hostapd.conf 或返回缓存
-		wifiInfo := map[string]string{
-			"wifi_enabled":    "on",
-			"wifi_mode":       "5G",
-			"wifi_channel":    "36",
-			"wifi_ssid":       "SZ-immersing-5G",
-			"wifi_key":        "317317317",
-			"wifi_encryption": "wpa2",
-			"sim_status":      "SIM2",
-		}
-		// 如果本地已有配置
-		if b, err := os.ReadFile("/etc/hostapd.conf"); err == nil {
-			for _, line := range strings.Split(string(b), "\n") {
-				line = strings.TrimSpace(line)
-				if strings.HasPrefix(line, "ssid=") {
-					wifiInfo["wifi_ssid"] = strings.TrimPrefix(line, "ssid=")
-				} else if strings.HasPrefix(line, "channel=") {
-					wifiInfo["wifi_channel"] = strings.TrimPrefix(line, "channel=")
-				} else if strings.HasPrefix(line, "wpa_passphrase=") {
-					wifiInfo["wifi_key"] = strings.TrimPrefix(line, "wpa_passphrase=")
-				}
-			}
-		}
-		_ = json.NewEncoder(w).Encode(wifiInfo)
-		return
-
 	case "get_network_mode":
 		_ = json.NewEncoder(w).Encode(map[string]string{
 			"network_mode": "自动模式",

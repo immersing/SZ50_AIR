@@ -230,26 +230,56 @@
         }
     }
 
+    // 邻区平滑缓存：防止硬件上报邻区列表（如 299, 301, 302）一会有一会没有导致高度剧烈跳动
+    const neighborMap = new Map(); // key: arfcn_pci -> { cell, lastSeen }
+    const NEIGHBOR_TTL_MS = 45000; // 保留 45 秒内探测到的周边小区
+
+    function updateNeighborCache(nearbyList) {
+        const now = Date.now();
+        if (Array.isArray(nearbyList)) {
+            nearbyList.forEach(c => {
+                if (c && (c.pci !== undefined || c.arfcn !== undefined)) {
+                    const key = `${c.arfcn || ''}_${c.pci || ''}`;
+                    neighborMap.set(key, { cell: c, lastSeen: now });
+                }
+            });
+        }
+        // 清理超时的陈旧小区
+        for (const [key, item] of neighborMap.entries()) {
+            if (now - item.lastSeen > NEIGHBOR_TTL_MS) {
+                neighborMap.delete(key);
+            }
+        }
+        const smoothed = [];
+        for (const [_, item] of neighborMap.entries()) {
+            smoothed.push({ ...item.cell, is_stale: (now - item.lastSeen > 8000) });
+        }
+        // 按 RSRP 信号强度从强到弱排序
+        smoothed.sort((a, b) => (parseFloat(b.rsrp) || -140) - (parseFloat(a.rsrp) || -140));
+        return smoothed;
+    }
+
     function renderTable(data) {
         const tbody = $('networkTableBody');
         if (!tbody) return;
 
         const all = [];
-        if (data.serving_cell) all.push(data.serving_cell);
-        if (Array.isArray(data.nearby_cells)) {
-            data.nearby_cells.forEach(c => all.push(c));
-        }
+        if (data.serving_cell) all.push({ ...data.serving_cell, is_serving: true });
+        
+        const smoothedNearby = updateNeighborCache(data.nearby_cells || []);
+        smoothedNearby.forEach(c => all.push({ ...c, is_serving: false }));
 
         if (all.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6">暂无小区信息</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:16px;">暂无小区信息</td></tr>';
             return;
         }
 
         let html = '';
         all.forEach(c => {
             const isServ = c.is_serving;
+            const isStale = c.is_stale;
             html += `
-                <tr style="${isServ ? 'background:rgba(59,130,246,0.06);font-weight:600;' : ''}">
+                <tr class="${isStale ? 'cell-stale' : ''}" style="${isServ ? 'background:rgba(59,130,246,0.06);font-weight:600;' : ''}">
                     <td>${c.band || '--'} ${isServ ? '<span style="color:#10b981;font-size:10px;">(主)</span>' : ''}</td>
                     <td>${c.arfcn || '--'}</td>
                     <td><b>${c.pci || '--'}</b></td>
@@ -261,6 +291,35 @@
         });
         tbody.innerHTML = html;
     }
+
+    // 导出给外部（如 index.html fetchNetwork）调用，实现全局统一防抖平滑渲染
+    window.airRenderCellTableFromRaw = function (networks) {
+        if (!Array.isArray(networks) || networks.length === 0) return;
+        const net0 = networks[0];
+        const serving = {
+            band: net0.Band,
+            arfcn: net0.ARFCN,
+            pci: net0.PCI,
+            rsrp: net0.RSRP,
+            rsrq: net0.RSRQ,
+            sinr: net0.SINR,
+            is_serving: true
+        };
+        const nearby = [];
+        for (let i = 1; i < networks.length; i++) {
+            const n = networks[i];
+            nearby.push({
+                band: n.Band,
+                arfcn: n.ARFCN,
+                pci: n.PCI,
+                rsrp: n.RSRP,
+                rsrq: n.RSRQ,
+                sinr: n.SINR,
+                is_serving: false
+            });
+        }
+        renderTable({ serving_cell: serving, nearby_cells: nearby });
+    };
 
     function fetchRadarData(manual) {
         if (isScanning && !manual) return;
@@ -317,7 +376,7 @@
             .finally(() => {
                 if (manual) {
                     const btn = $('btn-scan-cell-radar');
-                    if (btn) btn.textContent = '🔄 探测基站雷达';
+                    if (btn) btn.textContent = '🔄 刷新基站信息';
                     isScanning = false;
                 }
             });
@@ -338,11 +397,9 @@
         if (btnToggleView) {
             btnToggleView.addEventListener('click', () => {
                 const compass = $('cell-radar-body-main');
-                const table = $('cell-radar-table-section');
-                if (!compass || !table) return;
-                const isCompassHidden = compass.style.display === 'none';
-                compass.style.display = isCompassHidden ? 'grid' : 'none';
-                btnToggleView.textContent = isCompassHidden ? '📋 切换纯列表' : '📡 切换雷达盘';
+                if (!compass) return;
+                const isCollapsed = compass.classList.toggle('radar-collapsed');
+                btnToggleView.textContent = isCollapsed ? '📡 展开基站雷达' : '📋 折叠收起雷达';
             });
         }
     }

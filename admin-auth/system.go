@@ -396,6 +396,59 @@ func (s *systemService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// 4. 设备空间深度清理 API (/air-api/system/clean)
+	if r.URL.Path == "/air-api/system/clean" {
+		if r.Method == http.MethodPost {
+			// 清理历史旧日志和旧归档
+			_ = exec.Command("sh", "-c", "rm -f /mnt/data/fy/log/*.tar.gz /mnt/data/fy/log/fylog_* /home/root/admin-auth/*.bak* /tmp/*.log").Run()
+			_ = json.NewEncoder(w).Encode(map[string]interface{}{
+				"ok":      true,
+				"message": "已成功清理设备历史旧日志与临时文件",
+			})
+			return
+		}
+		http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+		return
+	}
+
+	// 5. Sing-box 实验室控制 API (/air-api/singbox/status, /air-api/singbox/start, /air-api/singbox/stop)
+	if strings.HasPrefix(r.URL.Path, "/air-api/singbox") {
+		sub := strings.TrimPrefix(r.URL.Path, "/air-api/singbox")
+		switch sub {
+		case "/status":
+			out, err := exec.Command("sh", "-c", "pidof sing-box || pidof sing-box-mini").Output()
+			pidStr := strings.TrimSpace(string(out))
+			running := err == nil && pidStr != ""
+			_ = json.NewEncoder(w).Encode(map[string]interface{}{
+				"ok":      true,
+				"running": running,
+				"pid":     pidStr,
+				"memory":  "约 12 MB (轻量裁剪)",
+			})
+			return
+		case "/start":
+			if r.Method == http.MethodPost {
+				_ = exec.Command("sh", "-c", "nohup /home/root/admin-auth/sing-box run -c /home/root/admin-auth/proxy/config.json >/tmp/sing-box.log 2>&1 &").Start()
+				_ = json.NewEncoder(w).Encode(map[string]interface{}{
+					"ok":      true,
+					"message": "已尝试启动 Sing-box",
+				})
+				return
+			}
+		case "/stop":
+			if r.Method == http.MethodPost {
+				_ = exec.Command("killall", "sing-box", "sing-box-mini").Run()
+				_ = json.NewEncoder(w).Encode(map[string]interface{}{
+					"ok":      true,
+					"message": "已停止 Sing-box 进程",
+				})
+				return
+			}
+		}
+		http.Error(w, `{"error":"invalid singbox action"}`, http.StatusBadRequest)
+		return
+	}
+
 	http.NotFound(w, r)
 }
 

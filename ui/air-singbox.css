@@ -1,0 +1,80 @@
+/* =========================================================
+   SZ50 AIR - Sing-box 实验室样式体系
+   ========================================================= */
+
+.singbox-shell {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px 0 40px;
+}
+
+.singbox-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+}
+
+.singbox-card {
+    background: var(--card-bg, rgba(255, 255, 255, 0.92));
+    border: 1px solid var(--border-color, rgba(226, 232, 240, 0.8));
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+    backdrop-filter: blur(12px);
+    transition: all 0.25s ease;
+}
+
+[data-theme="dark"] .singbox-card {
+    background: rgba(30, 41, 59, 0.7);
+    border-color: rgba(51, 65, 85, 0.7);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25);
+}
+
+.singbox-card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary, #0f172a);
+    margin-bottom: 14px;
+}
+
+.singbox-status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #f1f5f9;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.singbox-status-badge.active {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+}
+
+.singbox-detail-line {
+    font-size: 13px;
+    color: var(--text-secondary, #64748b);
+    margin-bottom: 6px;
+}
+
+.singbox-detail-line b {
+    color: var(--text-primary, #0f172a);
+    font-family: ui-monospace, monospace;
+}
+
+.singbox-action-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.singbox-action-row .btn {
+    padding: 7px 14px;
+    font-size: 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}

@@ -16,3 +16,7 @@ ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 .DS_Store
+
+# Scratch and temp build files
+scratch/
+
