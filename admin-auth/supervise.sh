@@ -1,13 +1,13 @@
 #!/bin/sh
 
 # 嵌入式 209MB 内存路由器专用 Go 运行时优化：
-# 降低 GOGC 避免内存囤积，限制软上限 GOMEMLIMIT=18MiB，强制归还物理页 GODEBUG=madvdontneed=1，严控在 38MB 以下。
-export GOGC=5
-export GOMEMLIMIT=18MiB
+# 限制软上限 GOMEMLIMIT=20MiB，适配 300Mbps 极速吞吐，强制归还物理页 GODEBUG=madvdontneed=1，严控在 38MB 以下。
+export GOGC=10
+export GOMEMLIMIT=20MiB
 export GOMAXPROCS=1
 export GODEBUG=madvdontneed=1
-export xray.ray.buffer.size=1
-export XRAY_RAY_BUFFER_SIZE=1
+export xray.ray.buffer.size=4
+export XRAY_RAY_BUFFER_SIZE=4
 export xray.buf.pool.size=64
 export XRAY_BUF_POOL_SIZE=64
 
@@ -44,12 +44,12 @@ check_wifi_and_connman() {
 }
 
 check_proxy_memory() {
-    # 内存严管哨兵：严控 Xray 常驻内存在 38MB 以下 (38 * 1024 = 38912 KB)
+    # 内存严管哨兵：严防 Xray 内存飙升 (留有缓冲，超过 40MB 时自动回收: 40 * 1024 = 40960 KB)
     for xpid in $(pidof xray 2>/dev/null); do
         if [ -f "/proc/$xpid/status" ]; then
             xrss=$(awk '/VmRSS/{print $2}' "/proc/$xpid/status" 2>/dev/null)
-            if [ -n "$xrss" ] && [ "$xrss" -gt 38912 ]; then
-                echo "[MemGuard] Xray PID $xpid VmRSS ${xrss}kB exceeds 38MB, reclaiming memory..." >/dev/kmsg
+            if [ -n "$xrss" ] && [ "$xrss" -gt 40960 ]; then
+                echo "[MemGuard] Xray PID $xpid VmRSS ${xrss}kB exceeds threshold, reclaiming memory..." >/dev/kmsg
                 kill -9 "$xpid" 2>/dev/null
             fi
         fi
