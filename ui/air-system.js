@@ -83,6 +83,98 @@ let currentAction = '';
             }, 2600);
         }
         
+        async function fetchRouterStatus() {
+            const badge = document.getElementById('router-status-badge');
+            const detail = document.getElementById('router-detail');
+            try {
+                const resp = await fetch('/air-api/router', { cache: 'no-store' });
+                const data = await resp.json().catch(() => ({}));
+                if (!resp.ok) throw new Error(data.error || '读取路由状态失败');
+                const cfg = data.config || {};
+                const el = id => document.getElementById(id);
+                if (el('router-wan')) el('router-wan').value = cfg.wan_interface || 'sipa_eth0';
+                if (el('router-lan')) el('router-lan').value = cfg.lan_interface || 'tether';
+                if (el('router-address')) el('router-address').value = cfg.lan_address || '192.168.0.1';
+                if (el('router-prefix')) el('router-prefix').value = cfg.lan_prefix || 24;
+                if (el('router-dhcp-start')) el('router-dhcp-start').value = cfg.dhcp_start || '192.168.0.100';
+                if (el('router-dhcp-end')) el('router-dhcp-end').value = cfg.dhcp_end || '192.168.0.200';
+                if (el('router-nat')) el('router-nat').checked = cfg.nat_enabled !== false;
+                if (el('router-dhcp')) el('router-dhcp').checked = cfg.dhcp_enabled !== false;
+                if (el('router-dns')) el('router-dns').checked = cfg.dns_enabled !== false;
+                if (badge) {
+                    badge.textContent = data.applied ? '已应用' : '未应用';
+                    badge.className = 'status-badge ' + (data.applied ? 'active' : 'inactive');
+                }
+                if (detail) {
+                    const wan = (data.wan_addresses && data.wan_addresses.join(', ')) || '无地址';
+                    const lan = (data.lan_addresses && data.lan_addresses.join(', ')) || '无地址';
+                    detail.innerHTML = '<strong>状态：</strong>IPv4 转发 ' + (data.ipv4_forward ? '开启' : '关闭') +
+                        '；WAN ' + wan + '；LAN ' + lan +
+                        (data.last_error ? '；错误：' + data.last_error : '');
+                }
+            } catch (e) {
+                if (badge) {
+                    badge.textContent = '读取失败';
+                    badge.className = 'status-badge inactive';
+                }
+                if (detail) detail.textContent = '读取失败: ' + e.message;
+            }
+        }
+
+        async function saveRouterConfig() {
+            const el = id => document.getElementById(id);
+            const button = el('router-save');
+            if (button) button.disabled = true;
+            const cfg = {
+                version: 1,
+                mode: 'router',
+                wan_interface: el('router-wan').value.trim(),
+                lan_interface: el('router-lan').value.trim(),
+                lan_address: el('router-address').value.trim(),
+                lan_prefix: Number(el('router-prefix').value),
+                nat_enabled: el('router-nat').checked,
+                ipv4_forward: true,
+                dhcp_enabled: el('router-dhcp').checked,
+                dhcp_start: el('router-dhcp-start').value.trim(),
+                dhcp_end: el('router-dhcp-end').value.trim(),
+                dhcp_lease_seconds: 86400,
+                dns_enabled: el('router-dns').checked,
+                dns_listen: el('router-address').value.trim() + ':53',
+                proxy_enabled: false
+            };
+            try {
+                const resp = await fetch('/air-api/router', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(cfg)
+                });
+                const data = await resp.json().catch(() => ({}));
+                if (!resp.ok) throw new Error(data.error || '路由配置应用失败');
+                showToast('路由配置已应用并持久化', 'success');
+                await fetchRouterStatus();
+            } catch (e) {
+                showToast('路由配置失败: ' + e.message, 'error');
+            } finally {
+                if (button) button.disabled = false;
+            }
+        }
+
+        async function rollbackRouterConfig() {
+            const button = document.getElementById('router-rollback');
+            if (button) button.disabled = true;
+            try {
+                const resp = await fetch('/air-api/router/rollback', { method: 'POST' });
+                const data = await resp.json().catch(() => ({}));
+                if (!resp.ok) throw new Error(data.error || '路由配置回滚失败');
+                showToast('路由配置已回滚', 'success');
+                await fetchRouterStatus();
+            } catch (e) {
+                showToast('回滚失败: ' + e.message, 'error');
+            } finally {
+                if (button) button.disabled = false;
+            }
+        }
+
         // 展锐转发加速 (SFP) 读取与切换
         async function fetchSFPStatus() {
             const toggle = document.getElementById('sfp-toggle');
@@ -218,8 +310,13 @@ let currentAction = '';
             const c = document.getElementById('confirmation');
             if (c && c.parentElement !== document.body) { document.body.appendChild(c); }
             fetchSFPStatus();
+            fetchRouterStatus();
             document.getElementById('pwd-save').addEventListener('click', saveCredentials);
             document.getElementById('logout-btn').addEventListener('click', showLogoutConfirm);
+            const routerSave = document.getElementById('router-save');
+            const routerRollback = document.getElementById('router-rollback');
+            if (routerSave) routerSave.addEventListener('click', saveRouterConfig);
+            if (routerRollback) routerRollback.addEventListener('click', rollbackRouterConfig);
 
             // 点击对话框外部关闭
             document.getElementById('confirmation').addEventListener('click', function(e) {

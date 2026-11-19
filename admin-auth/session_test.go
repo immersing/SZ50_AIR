@@ -63,6 +63,8 @@ func TestVisitorIsReadOnly(t *testing.T){
  if code:=do("GET","/api/exec/atcmd",roleVisitor);code!=403{t.Fatalf("访客读 AT 接口应被拒: %d",code)}
  if code:=do("GET","/air-api/traffic",roleVisitor);code!=403{t.Fatalf("访客读流量接口应被拒: %d",code)}
  if code:=do("GET","/air-api/devices",roleVisitor);code!=403{t.Fatalf("访客读设备列表应被拒: %d",code)}
+ if code:=do("GET","/air-api/router",roleVisitor);code!=200{t.Fatalf("访客读路由状态应放行: %d",code)}
+ if code:=do("PUT","/air-api/router",roleVisitor);code!=403{t.Fatalf("访客写路由配置应被拒: %d",code)}
  if code:=do("GET","/air-api/whoami",roleAdmin);code!=200{t.Fatalf("管理员应放行: %d",code)}
  if code:=do("POST","/air-api/wifi/channel",roleAdmin);code==403{t.Fatal("管理员不该被访客规则拦到")}
 }

@@ -4051,6 +4051,33 @@ apple.com
 </section>
 
 <section id="clashui-section" hidden><div class="panel-heading"><h2>系统设置</h2><p>设备运行与系统管理</p></div><div class="air-system-shell air-inner">
+    <div class="setting-card" id="router-setting-card">
+        <div class="card-header">
+            <div class="card-title-group">
+                <span class="card-icon">&#127760;</span>
+                <div><h2 class="card-title">IPv4 路由与 NAT</h2><p class="card-desc">管理蜂窝 WAN、tether LAN、NAT 和代理组合</p></div>
+            </div>
+            <div class="card-control"><span class="status-badge inactive" id="router-status-badge">读取中…</span></div>
+        </div>
+        <div class="pwd-form" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+            <input id="router-wan" placeholder="WAN 接口，例如 sipa_eth0">
+            <input id="router-lan" placeholder="LAN/网桥，例如 tether">
+            <input id="router-address" placeholder="LAN 地址，例如 192.168.0.1">
+            <input id="router-prefix" type="number" min="1" max="30" placeholder="前缀长度，例如 24">
+            <input id="router-dhcp-start" placeholder="DHCP 起始地址">
+            <input id="router-dhcp-end" placeholder="DHCP 结束地址">
+        </div>
+        <div class="card-control" style="margin-top:12px;gap:12px;">
+            <label><input type="checkbox" id="router-nat" checked> 启用 NAT</label>
+            <label><input type="checkbox" id="router-dhcp" checked> 启用 DHCP 地址池配置</label>
+            <label><input type="checkbox" id="router-dns" checked> 启用 DNS 网关地址</label>
+        </div>
+        <div class="dialog-buttons" style="margin-top:14px;">
+            <button class="dialog-btn dialog-confirm" id="router-save" type="button">应用路由配置</button>
+            <button class="dialog-btn dialog-cancel" id="router-rollback" type="button">回滚上次配置</button>
+        </div>
+        <div class="card-note"><p id="router-detail"><strong>状态：</strong>读取中…</p></div>
+    </div>
     <!-- 展锐转发加速 (SFP) 设置卡片 -->
 
 
