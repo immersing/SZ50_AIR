@@ -1229,13 +1229,13 @@ func buildXrayConfig(outbound *ParsedOutbound, routingMode string, bypassList []
 			"cacheTTL":      3600,
 			"servers":       dnsServers,
 		},
-		// 限制并发缓冲与空闲连接：缓冲区调至 128KB 满足 300Mbps 极速跑满，长连接空闲保持 60 秒
+		// 限制并发缓冲与空闲连接：缓冲区调至 64KB，长连接空闲超时设为 30 秒
 		"policy": map[string]interface{}{
 			"levels": map[string]interface{}{
 				"0": map[string]interface{}{
 					"handshake": 4,
-					"connIdle":  60,
-					"buffer":    128,
+					"connIdle":  30,
+					"buffer":    64,
 				},
 			},
 			"system": map[string]interface{}{
