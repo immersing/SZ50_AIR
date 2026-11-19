@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>流量监控</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f0f0;
+            height: auto;
+            min-height: 0;
+            overflow-y: visible;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background-color: white;
+            padding: 10px 0px;
+            box-sizing: border-box;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin: 0 0 12px 0;
+            font-size: 18px;
+            border-bottom: 1px solid #4CAF50;
+            padding-bottom: 8px;
+        }
+        
+        .stats-box {
+            margin: 10px 0;
+            padding: 14px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #2196F3;
+        }
+        
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .stats-box h2 {
+            margin: 0;
+            font-size: 16px;
+            color: #1e293b;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .stats-content {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #334155;
+            word-break: break-all;
+        }
+
+        /* 统一今日与本月用量栅格 */
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .metric-col {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+
+        .metric-kicker {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #2563eb;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+        
+        .alert {
+            color: #d32f2f;
+            padding: 8px 12px;
+            margin: 10px 0;
+            background-color: #ffebee;
+            border-radius: 6px;
+            font-size: 13px;
+            white-space: pre-line;
+            border: 1px solid #ffcdd2;
+        }
+        
+        /* 30天图表样式 */
+        .chart-section {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 10px;
+        }
+
+        .chart-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: #334155;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .chart-legend {
+            font-size: 11px;
+            color: #64748b;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 3px;
+        }
+
+        .rx-dot { background-color: #3b82f6; }
+        .rx-dot { background-color: #2563eb; }
+        .tx-dot { background-color: #10b981; }
+
+        /* 全机与通道一体化统计模块专属样式 */
+        .stats-box-unified {
+            border-left: 4px solid #2563eb !important;
+            background-color: #f8fafc;
+        }
+
+        .stats-title-group {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .stats-subtitle {
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .metric-head-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .metric-head-total {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1e293b;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .breakdown-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .breakdown-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 8px;
+            font-size: 11px;
+        }
+
+        .card-direct {
+            background: #f0f7ff;
+            border-color: #dbeafe;
+        }
+
+        .card-proxy {
+            background: #faf5ff;
+            border-color: #ede9fe;
+        }
+
+        .breakdown-card-title {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            font-size: 11px;
+        }
+
+        .card-direct .breakdown-card-title { color: #1d4ed8; }
+        .card-proxy .breakdown-card-title { color: #6b21a8; }
+
+        .pill-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .dot-direct { background: #2563eb; }
+        .dot-proxy { background: #8b5cf6; }
+
+        .breakdown-card-body {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-variant-numeric: tabular-nums;
+            color: #475569;
+        }
+
+        .card-direct .breakdown-card-body b { color: #2563eb; }
+        .card-direct .breakdown-card-body span:nth-child(2) b { color: #10b981; }
+        .card-proxy .breakdown-card-body b { color: #8b5cf6; }
+        .card-proxy .breakdown-card-body span:nth-child(2) b { color: #f59e0b; }
+
+        .breakdown-total {
+            margin-top: 3px;
+            padding-top: 3px;
+            border-top: 1px dashed rgba(0,0,0,0.08);
+            font-weight: 600;
+            color: #1e293b !important;
+        }
+
+        .charts-unified-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 10px;
+        }
+
+        .chart-title-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .chart-title-group strong {
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .channel-tag {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+        .tag-direct {
+            background: #eff6ff;
+            color: #2563eb;
+            border: 1px solid #bfdbfe;
+        }
+        .tag-proxy {
+            background: #f5f3ff;
+            color: #7c3aed;
+            border: 1px solid #ddd6fe;
+        }
+
+        @media (max-width: 860px) {
+            .charts-unified-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stats-box-proxy {
+            border-left: 4px solid #8b5cf6 !important;
+            margin-top: 14px;
+        }
+        .proxy-tag-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background-color: #f3e8ff;
+            color: #7e22ce;
+            border: 1px solid #e9d5ff;
+            letter-spacing: 0.02em;
+        }
+        .kicker-proxy {
+            color: #7c3aed !important;
+        }
+        .rx-dot-proxy { background-color: #8b5cf6 !important; }
+        .tx-dot-proxy { background-color: #f59e0b !important; }
+
+        .daily-chart-svg {
+            width: 100%;
+            min-height: 140px;
+        }
+
+        .chart-empty {
+            text-align: center;
+            padding: 30px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+
+        /* 系统设置组 */
+        .setting-group {
+            margin: 14px 0;
+            padding: 16px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .setting-group h2 {
+            margin: 0 0 14px 0;
+            font-size: 16px;
+            color: #1e293b;
+            font-weight: 700;
+        }
+
+        /* 滑块行 */
+        .setting-switch-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        .setting-switch-row:last-child {
+            border-bottom: none;
+        }
+
+        .setting-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .setting-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .setting-desc {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .setting-switch-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* 流量限制子行 */
+        .setting-sub-row {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 10px 14px;
+            margin: 8px 0 12px 0;
+        }
+
+        .limit-input-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 13px;
+            color: #334155;
+        }
+        
+        .btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+            font-weight: 600;
+        }
+        
+        .btn-danger {
+            background-color: #ef4444;
+        }
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+        
+        .btn-warning {
+            background-color: #f59e0b;
+        }
+        
+        .btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .btn:active:not(:disabled) {
+            opacity: 0.8;
+        }
+        
+        input[type="number"] {
+            width: 80px;
+            padding: 5px 8px;
+            margin: 0 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 13px;
+            outline: none;
+        }
+        input[type="number"]:focus {
+            border-color: #3b82f6;
+        }
+        
+        .status {
+            display: inline-block;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        
+        .enabled {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .disabled {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .refresh-timer {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .refresh-timer .status {
+            font-size: 11px;
+            padding: 1px 4px;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
+
+        /* 现代滑块开关 */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #cbd5e1;
+            transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+
+        input:checked + .slider {
+            background-color: #10b981;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+        
+        /* 顶部弹窗样式 */
+        .toast {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            transform: translateY(-100%);
+            background-color: #a4eeba;
+            color: rgb(24, 24, 24);
+            padding: 8px 16px;
+            border-radius: 0 0 6px 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+            font-size: 14px;
+            z-index: 9999;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+        }
+        
+        .toast.error {
+            background-color: #ffcdd2;
+            color: #c62828;
+        }
+        
+        .toast.info {
+            background-color: #bbdefb;
+            color: #0d47a1;
+        }
+        
+        .toast.processing {
+            background-color: #fff9c4;
+            color: #f57f17;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <!-- 全机与通道流量概览（蜂窝 · 直连 · 代理 统一模块，含双30天趋势图表） -->
+        <div class="stats-box stats-box-unified">
+            <div class="stats-header">
+                <div class="stats-title-group">
+                    <h2>流量概览与趋势</h2>
+                    <span class="stats-subtitle">蜂窝 · 直连 · 代理 统一统计</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-danger action-btn" id="clear-stats">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 3px;"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>清空统计
+                    </button>
+                </div>
+            </div>
+
+            <div class="metrics-row">
+                <!-- 当月流量 -->
+                <div class="metric-col">
+                    <div class="metric-head-row">
+                        <span class="metric-kicker">当月流量</span>
+                        <strong class="metric-head-total" id="month-total-badge">--</strong>
+                    </div>
+                    <div class="breakdown-grid">
+                        <div class="breakdown-card card-direct">
+                            <div class="breakdown-card-title"><span class="pill-dot dot-direct"></span>直连通道</div>
+                            <div class="breakdown-card-body">
+                                <span>↓ <b id="month-direct-rx">--</b></span>
+                                <span>↑ <b id="month-direct-tx">--</b></span>
+                                <span class="breakdown-total">计: <strong id="month-direct-total">--</strong></span>
+                            </div>
+                        </div>
+                        <div class="breakdown-card card-proxy">
+                            <div class="breakdown-card-title"><span class="pill-dot dot-proxy"></span>代理通道</div>
+                            <div class="breakdown-card-body">
+                                <span>↓ <b id="month-proxy-rx">--</b></span>
+                                <span>↑ <b id="month-proxy-tx">--</b></span>
+                                <span class="breakdown-total">计: <strong id="month-proxy-total">--</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="month-result" class="stats-content-raw" style="display:none;"></div>
+                    <div id="month-proxy-result" class="stats-content-raw" style="display:none;"></div>
+                </div>
+
+                <!-- 今日流量 -->
+                <div class="metric-col">
+                    <div class="metric-head-row">
+                        <span class="metric-kicker">今日流量</span>
+                        <strong class="metric-head-total" id="today-total-badge">--</strong>
+                    </div>
+                    <div class="breakdown-grid">
+                        <div class="breakdown-card card-direct">
+                            <div class="breakdown-card-title"><span class="pill-dot dot-direct"></span>直连通道</div>
+                            <div class="breakdown-card-body">
+                                <span>↓ <b id="today-direct-rx">--</b></span>
+                                <span>↑ <b id="today-direct-tx">--</b></span>
+                                <span class="breakdown-total">计: <strong id="today-direct-total">--</strong></span>
+                            </div>
+                        </div>
+                        <div class="breakdown-card card-proxy">
+                            <div class="breakdown-card-title"><span class="pill-dot dot-proxy"></span>代理通道</div>
+                            <div class="breakdown-card-body">
+                                <span>↓ <b id="today-proxy-rx">--</b></span>
+                                <span>↑ <b id="today-proxy-tx">--</b></span>
+                                <span class="breakdown-total">计: <strong id="today-proxy-total">--</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="today-result" class="stats-content-raw" style="display:none;"></div>
+                    <div id="today-proxy-result" class="stats-content-raw" style="display:none;"></div>
+                </div>
+            </div>
+
+            <div id="compare-alert" class="alert" style="display:none;"></div>
+
+            <!-- 7天周期切换与周轮换控制器 -->
+            <div class="chart-week-bar">
+                <div class="week-nav-actions">
+                    <button type="button" class="week-nav-btn" id="week-prev-btn" title="查看上个七天">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+                        <span>上周</span>
+                    </button>
+                    <div class="week-range-badge">
+                        <span class="week-text-main" id="week-range-text">-- ~ --</span>
+                        <span class="week-text-tag is-current" id="week-tag">本周</span>
+                    </div>
+                    <button type="button" class="week-nav-btn" id="week-next-btn" title="查看下个七天" disabled>
+                        <span>下周</span>
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+                    </button>
+                    <button type="button" class="week-nav-btn week-now-btn" id="week-cur-btn" title="回到本周" style="display:none;">回到本周</button>
+                </div>
+
+                <!-- 周切换旁边的设备筛选控件 -->
+                <div class="week-device-filter-wrap">
+                    <label for="chart-device-select" class="week-filter-label">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align: -1px; margin-right: 3px;"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                        <span>设备：</span>
+                    </label>
+                    <select id="chart-device-select" class="chart-device-dropdown">
+                        <option value="">全部设备 (全机统计)</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- 7天趋势图表合为一个网格区域（双柱分段二合一） -->
+            <div class="charts-unified-grid" id="charts-unified-grid" style="grid-template-columns: 1fr;">
+                <div class="chart-section chart-section-unified" id="chart-card-unified">
+                    <div class="chart-title-row">
+                        <div class="chart-title-group">
+                            <strong id="chart-main-title">每日用量 · 全部设备</strong>
+                            <span class="channel-tag tag-direct" id="chart-device-tag">全机统计</span>
+                        </div>
+                        <div class="chart-legend chart-legend-four">
+                            <span title="左柱下段"><span class="legend-dot tx-dot"></span>直连上传</span>
+                            <span title="左柱上段"><span class="legend-dot tx-dot-proxy"></span>代理上传</span>
+                            <span title="右柱下段"><span class="legend-dot rx-dot"></span>直连下载</span>
+                            <span title="右柱上段"><span class="legend-dot rx-dot-proxy"></span>代理下载</span>
+                        </div>
+                    </div>
+                    <div id="daily-traffic-chart" class="daily-chart-svg"></div>
+                    <div id="daily-proxy-chart" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 系统设置模块（滑块开关 + 流量限制设置） -->
+        <div class="setting-group">
+
+            <h2>系统与流量设置</h2>
+
+            <!-- 流量限制状态控制 -->
+            <div class="setting-switch-row">
+                <div class="setting-text">
+                    <span class="setting-name">流量限制功能</span>
+                    <span class="setting-desc">达到设定上限后自动采取保护措施</span>
+                </div>
+                <div class="setting-switch-wrap">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="switch-limit">
+                        <span class="slider"></span>
+                    </label>
+                    <span id="limit-status" class="status">加载中...</span>
+                    <!-- 兼容原有按钮 -->
+                    
+                </div>
+            </div>
+
+            <!-- 流量限制设置（已放入系统设置中） -->
+            <div class="setting-sub-row" id="limit-sub-row">
+                <div class="limit-input-wrap">
+                    <div>
+                        <label for="limit-value">当月上限 (GiB):</label>
+                        <input type="number" id="limit-value" min="0.1" step="0.1" value="10">
+                    </div>
+                    <button class="btn action-btn" id="set-limit">保存设置</button>
+                </div>
+            </div>
+
+            <!-- 飞行模式控制 -->
+            <div class="setting-switch-row">
+                <div class="setting-text">
+                    <span class="setting-name">飞行模式</span>
+                    <span class="setting-desc">关闭蜂窝网络调制解调器连接</span>
+                </div>
+                <div class="setting-switch-wrap">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="switch-flight">
+                        <span class="slider"></span>
+                    </label>
+                    <span id="flight-status" class="status">加载中...</span>
+                    <!-- 兼容原有按钮 -->
+                    
+                </div>
+            </div>
+
+            <!-- 统计服务状态 -->
+            <div class="setting-switch-row">
+                <div class="setting-text">
+                    <span class="setting-name">统计服务 (vnstatd)</span>
+                    <span class="setting-desc">后台守护采集网络接口历史流量</span>
+                </div>
+                <div class="setting-switch-wrap">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="switch-vnstatd">
+                        <span class="slider"></span>
+                    </label>
+                    <span id="vnstatd-status" class="status">加载中...</span>
+                    <!-- 兼容原有按钮 -->
+                    <button class="btn btn-warning action-btn" id="restart-vnstatd" style="display:none;">重启服务</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 顶部弹窗元素 -->
+    <div id="toast" class="toast">
+        <span id="toast-text"></span>
+    </div>
+
+    <script>
+        // 页面加载时初始化数据
+        let refreshInterval = 30; // 30秒刷新间隔
+        let refreshTimer;
+        let currentData = {}; // 初始化数据对象
+        let timerStartTime; // 记录定时器开始时间
+        
+        window.onload = function() {
+            timerStartTime = Date.now();
+            startAutoRefresh();
+            loadStats();
+            loadDailyChart();
+        };
+        
+        // 自动刷新功能（每30秒静默自动更新，移除倒计时行）
+        function startAutoRefresh() {
+            clearInterval(refreshTimer);
+            refreshTimer = setInterval(() => {
+                if (!document.hidden) {
+                    loadStats();
+                    loadDailyChart();
+                }
+            }, 30000);
+        }
+        
+        // 静默更新
+        function showRefreshSuccess() {
+        }
+        
+        // 从后端加载统计数据
+        function loadStats() {
+            fetch('/cgi-bin/traffic.cgi?action=get_stats')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('网络请求失败: ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    currentData = { ...currentData, ...data };
+                    
+                    // 更新流量数据原始节点
+                    const todayEl = document.getElementById('today-result');
+                    const monthEl = document.getElementById('month-result');
+                    if (todayEl) todayEl.textContent = data.today_result || '无数据';
+                    if (monthEl) monthEl.textContent = data.month_result || '无数据';
+
+                    const todayBadge = document.getElementById('today-total-badge');
+                    const monthBadge = document.getElementById('month-total-badge');
+                    if (todayBadge && todayBadge.textContent === '--' && data.today_result) {
+                        const m = data.today_result.match(/总计\s*([0-9.]+\s*[A-Za-z]+)/);
+                        todayBadge.textContent = m ? m[1] : data.today_result;
+                    }
+                    if (monthBadge && monthBadge.textContent === '--' && data.month_result) {
+                        const m = data.month_result.match(/总计\s*([0-9.]+\s*[A-Za-z]+)/);
+                        monthBadge.textContent = m ? m[1] : data.month_result;
+                    }
+                    
+                    // 更新限制状态与滑块
+                    const limitStatusEl = document.getElementById('limit-status');
+                    const switchLimitEl = document.getElementById('switch-limit');
+                    if (data.limit_enabled === "1") {
+                        limitStatusEl.textContent = "已启用";
+                        limitStatusEl.className = "status enabled";
+                        switchLimitEl.checked = true;
+                    } else {
+                        limitStatusEl.textContent = "已禁用";
+                        limitStatusEl.className = "status disabled";
+                        switchLimitEl.checked = false;
+                    }
+                    
+                    // 更新飞行模式状态与滑块
+                    const flightStatusEl = document.getElementById('flight-status');
+                    const switchFlightEl = document.getElementById('switch-flight');
+                    const isFlight = (data.flight_status || "").includes("已启用");
+                    flightStatusEl.textContent = isFlight ? "已启用" : "已禁用";
+                    flightStatusEl.className = isFlight ? "status enabled" : "status disabled";
+                    switchFlightEl.checked = isFlight;
+                    
+                    // 更新统计服务状态与滑块
+                    const vnstatdStatusEl = document.getElementById('vnstatd-status');
+                    const switchVnstatdEl = document.getElementById('switch-vnstatd');
+                    const isVnstatdRunning = (data.vnstatd_status === "运行中");
+                    if (isVnstatdRunning) {
+                        vnstatdStatusEl.textContent = "运行中";
+                        vnstatdStatusEl.className = "status enabled";
+                        switchVnstatdEl.checked = true;
+                    } else {
+                        vnstatdStatusEl.textContent = "未运行";
+                        vnstatdStatusEl.className = "status disabled";
+                        switchVnstatdEl.checked = false;
+                    }
+                    
+                    // 更新限制值输入框
+                    if (data.current_limit) {
+                        document.getElementById('limit-value').value = data.current_limit;
+                    }
+                    
+                    // 显示比较结果
+                    const compareAlert = document.getElementById('compare-alert');
+                    if (data.compare_result) {
+                        compareAlert.textContent = data.compare_result;
+                        compareAlert.style.display = 'block';
+                    } else {
+                        compareAlert.style.display = 'none';
+                    }
+                })
+                .catch(error => {
+                    console.error('加载数据失败:', error);
+                    const todayEl = document.getElementById('today-result');
+                    const monthEl = document.getElementById('month-result');
+                    if (todayEl) todayEl.textContent = '加载失败';
+                    if (monthEl) monthEl.textContent = '加载失败';
+                    showToast('刷新失败: ' + error.message, 'error');
+                });
+        }
+
+        // 周状态管理与图表数据缓存
+        let currentWeekOffset = 0; // 0=本周, -1=上个7天, -2=上上个7天...
+        let cachedRawDays = [];
+        let cachedRawProxyDays = [];
+        let weekControlsBound = false;
+
+        // 计算自然周周一 (当地时间 00:00:00，周一为每周第 1 天，每周一轮换)
+        function getWeekMonday(refDate, weekOffset = 0) {
+            const d = new Date(refDate);
+            const day = d.getDay(); // 0 是周日, 1-6 是周一到周六
+            const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+            const monday = new Date(d.getFullYear(), d.getMonth(), diff + weekOffset * 7, 0, 0, 0, 0);
+            return monday;
+        }
+
+        function formatDateISO(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        // 构造7天数据序列：若某天无记录（如未开代理），仍补全该天日期并设用量为0
+        function buildWeekDays(rawRecords, mondayDate, labelPrefix) {
+            const dayNames = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+            const todayStr = formatDateISO(new Date());
+            const list = [];
+
+            for (let i = 0; i < 7; i++) {
+                const cur = new Date(mondayDate);
+                cur.setDate(mondayDate.getDate() + i);
+                const dateStr = formatDateISO(cur);
+                const shortDate = dateStr.substring(5); // MM-DD
+                const dayName = dayNames[i];
+                const isToday = (dateStr === todayStr);
+
+                // 在后端历史数据中匹配该日期
+                const found = (rawRecords || []).find(r => r && r.date === dateStr);
+                const rx = found ? (found.rx_bytes || 0) : 0;
+                const tx = found ? (found.tx_bytes || 0) : 0;
+                const total = found ? (found.total_bytes || (rx + tx)) : (rx + tx);
+
+                list.push({
+                    date: dateStr,
+                    shortDate: shortDate,
+                    dayName: dayName,
+                    isToday: isToday,
+                    rx_bytes: rx,
+                    tx_bytes: tx,
+                    total_bytes: total,
+                    hasData: !!found && total > 0
+                });
+            }
+            return list;
+        }
+
+        // 渲染单个7天柱状图 (带滑动动画支持)
+        function render7DayChart(weekDays, containerId, rxColor, txColor, labelPrefix, animClass) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            // 计算当前7天最大值 (最低标尺 30MB)
+            let maxTotal = 1024 * 1024 * 30;
+            weekDays.forEach(d => {
+                if (d.total_bytes > maxTotal) maxTotal = d.total_bytes;
+            });
+            maxTotal = maxTotal * 1.15; // 15% 顶部留白
+
+            const svgHeight = 155;
+            const svgWidth = 600;
+            const padLeft = 65;
+            const padRight = 15;
+            const padTop = 16;
+            const padBottom = 36;
+            const plotWidth = svgWidth - padLeft - padRight;
+            const plotHeight = svgHeight - padTop - padBottom;
+
+            const barSlot = plotWidth / 7;
+            const barWidth = 26; // 7天适中宽柱，间距清爽
+
+            let svg = `<svg viewBox="0 0 ${svgWidth} ${svgHeight}" style="width:100%;height:auto;display:block;" role="img">`;
+
+            // 绘制水平参考虚线与Y轴刻度
+            for (let i = 0; i <= 3; i++) {
+                const y = padTop + (plotHeight / 3) * i;
+                const val = maxTotal * (1 - i / 3);
+                svg += `<line x1="${padLeft}" y1="${y}" x2="${svgWidth - padRight}" y2="${y}" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="2,2"/>`;
+                svg += `<text x="${padLeft - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#94a3b8">${fmtBytesLocal(val)}</text>`;
+            }
+
+            const prefix = labelPrefix ? labelPrefix + ' ' : '';
+
+            // 绘制7根柱子与X轴日期
+            weekDays.forEach((d, idx) => {
+                const cx = padLeft + barSlot * idx + barSlot / 2;
+                const barX = cx - barWidth / 2;
+                const rxH = (d.rx_bytes / maxTotal) * plotHeight;
+                const txH = (d.tx_bytes / maxTotal) * plotHeight;
+                const rxY = padTop + plotHeight - rxH;
+                const txY = rxY - txH;
+
+                // 1. 今天高亮指示背景
+                if (d.isToday) {
+                    svg += `<rect x="${cx - barSlot * 0.44}" y="${padTop}" width="${barSlot * 0.88}" height="${plotHeight}" rx="4" fill="rgba(37, 99, 235, 0.06)" />`;
+                }
+
+                // 2. 柱体：若无用量（如未开代理的那天），渲染极细底线保证日期柱位对齐且可见
+                if (d.total_bytes === 0) {
+                    const zeroY = padTop + plotHeight - 2;
+                    svg += `<rect x="${barX}" y="${zeroY}" width="${barWidth}" height="2" fill="rgba(148, 163, 184, 0.35)" rx="1">
+                        <title>${d.date} (${d.dayName})\n${prefix}用量: 0 B${d.isToday ? ' (暂无数据)' : ' (未产生或未开启)'}</title>
+                    </rect>`;
+                } else {
+                    if (rxH > 0) {
+                        svg += `<rect x="${barX}" y="${rxY}" width="${barWidth}" height="${rxH}" fill="${rxColor}" rx="3">
+                            <title>${d.date} (${d.dayName})\n${prefix}下载: ${fmtBytesLocal(d.rx_bytes)}</title>
+                        </rect>`;
+                    }
+                    if (txH > 0) {
+                        svg += `<rect x="${barX}" y="${txY}" width="${barWidth}" height="${txH}" fill="${txColor}" rx="3">
+                            <title>${d.date} (${d.dayName})\n${prefix}上传: ${fmtBytesLocal(d.tx_bytes)}</title>
+                        </rect>`;
+                    }
+                }
+
+                // 3. X轴文字：上行短日期 MM-DD，下行周几（无论哪天开没开代理，该天必定完整显示）
+                const textColor = d.isToday ? '#2563eb' : '#64748b';
+                const subColor = d.isToday ? '#2563eb' : '#94a3b8';
+                const weight = d.isToday ? '600' : 'normal';
+
+                svg += `<text x="${cx}" y="${svgHeight - 19}" text-anchor="middle" font-size="11" font-weight="${weight}" fill="${textColor}">${d.shortDate}</text>`;
+                svg += `<text x="${cx}" y="${svgHeight - 6}" text-anchor="middle" font-size="9.5" font-weight="${weight}" fill="${subColor}">${d.dayName}${d.isToday ? '·今' : ''}</text>`;
+            });
+
+            svg += '</svg>';
+            container.innerHTML = svg;
+
+            if (animClass) {
+                container.classList.remove('chart-slide-in-right', 'chart-slide-in-left');
+                void container.offsetWidth; // 触发 reflow
+                container.classList.add(animClass);
+                setTimeout(() => {
+                    container.classList.remove('chart-slide-in-right', 'chart-slide-in-left');
+                }, 260);
+            }
+        }
+
+        // 统一渲染双图表与更新周导航控制器
+        function renderAllWeekCharts(animClass) {
+            const today = new Date();
+            const monday = getWeekMonday(today, currentWeekOffset);
+
+            const cell7 = buildWeekDays(cachedRawDays, monday, '蜂窝');
+            const proxy7 = buildWeekDays(cachedRawProxyDays, monday, '代理');
+
+            // 更新周导航条状态
+            const monStr = cell7[0].shortDate;
+            const sunStr = cell7[6].shortDate;
+            const rangeEl = document.getElementById('week-range-text');
+            const tagEl = document.getElementById('week-tag');
+            const prevBtn = document.getElementById('week-prev-btn');
+            const nextBtn = document.getElementById('week-next-btn');
+            const curBtn = document.getElementById('week-cur-btn');
+
+            if (rangeEl) rangeEl.textContent = `${monStr} ~ ${sunStr}`;
+            if (tagEl) {
+                if (currentWeekOffset === 0) {
+                    tagEl.textContent = '本周';
+                    tagEl.className = 'week-text-tag is-current';
+                } else if (currentWeekOffset === -1) {
+                    tagEl.textContent = '上周';
+                    tagEl.className = 'week-text-tag is-past';
+                } else {
+                    tagEl.textContent = Math.abs(currentWeekOffset) + '周前';
+                    tagEl.className = 'week-text-tag is-past';
+                }
+            }
+            if (nextBtn) {
+                nextBtn.disabled = (currentWeekOffset >= 0);
+            }
+            if (curBtn) {
+                curBtn.style.display = (currentWeekOffset < 0) ? 'inline-flex' : 'none';
+            }
+
+            render7DayChart(cell7, 'daily-traffic-chart', '#2563eb', '#10b981', '蜂窝', animClass);
+            render7DayChart(proxy7, 'daily-proxy-chart', '#8b5cf6', '#f59e0b', '代理', animClass);
+        }
+
+        // 周翻页切换函数
+        function navigateWeek(delta, animClass) {
+            if (delta > 0 && currentWeekOffset >= 0) return;
+            currentWeekOffset += delta;
+            const anim = animClass || (delta < 0 ? 'chart-slide-in-right' : 'chart-slide-in-left');
+            renderAllWeekCharts(anim);
+        }
+
+        function resetToCurrentWeek() {
+            if (currentWeekOffset === 0) return;
+            currentWeekOffset = 0;
+            renderAllWeekCharts('chart-slide-in-left');
+        }
+
+        // 绑定导航按钮与滑动手势
+        function initWeekControls() {
+            if (weekControlsBound) return;
+            weekControlsBound = true;
+
+            const prevBtn = document.getElementById('week-prev-btn');
+            const nextBtn = document.getElementById('week-next-btn');
+            const curBtn = document.getElementById('week-cur-btn');
+
+            if (prevBtn) {
+                prevBtn.addEventListener('click', () => navigateWeek(-1, 'chart-slide-in-right'));
+            }
+            if (nextBtn) {
+                nextBtn.addEventListener('click', () => navigateWeek(1, 'chart-slide-in-left'));
+            }
+            if (curBtn) {
+                curBtn.addEventListener('click', resetToCurrentWeek);
+            }
+
+            // 在图表区域支持触摸滑动与鼠标拖拽滑动
+            const grid = document.getElementById('charts-unified-grid') || document.querySelector('.charts-unified-grid');
+            if (grid) {
+                let touchStartX = 0, touchStartY = 0;
+                let mouseStartX = 0, isMouseDown = false;
+
+                grid.addEventListener('touchstart', (e) => {
+                    if (e.touches.length === 1) {
+                        touchStartX = e.touches[0].clientX;
+                        touchStartY = e.touches[0].clientY;
+                    }
+                }, { passive: true });
+
+                grid.addEventListener('touchend', (e) => {
+                    if (e.changedTouches.length === 1) {
+                        const touchEndX = e.changedTouches[0].clientX;
+                        const touchEndY = e.changedTouches[0].clientY;
+                        handleSwipe(touchStartX, touchEndX, touchStartY, touchEndY);
+                    }
+                }, { passive: true });
+
+                grid.addEventListener('mousedown', (e) => {
+                    if (e.button !== 0) return;
+                    mouseStartX = e.clientX;
+                    isMouseDown = true;
+                    grid.classList.add('is-dragging');
+                });
+
+                window.addEventListener('mouseup', (e) => {
+                    if (!isMouseDown) return;
+                    isMouseDown = false;
+                    grid.classList.remove('is-dragging');
+                    const mouseEndX = e.clientX;
+                    handleSwipe(mouseStartX, mouseEndX, 0, 0);
+                });
+
+                function handleSwipe(sX, eX, sY, eY) {
+                    const dx = eX - sX;
+                    const dy = eY - sY;
+                    if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                        if (dx > 0) {
+                            // 向右滑：查看上周 (更早7天)
+                            navigateWeek(-1, 'chart-slide-in-right');
+                        } else {
+                            // 向左滑：查看下周 (更近7天)
+                            if (currentWeekOffset < 0) {
+                                navigateWeek(1, 'chart-slide-in-left');
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 加载历史图表数据与全机/直连/代理用量统计
+        function loadDailyChart() {
+            const chartBox = document.getElementById('daily-traffic-chart');
+            const proxyChartBox = document.getElementById('daily-proxy-chart');
+            const todayProxyEl = document.getElementById('today-proxy-result');
+            const monthProxyEl = document.getElementById('month-proxy-result');
+
+            fetch('/air-api/traffic/daily', { cache: 'no-store' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.ok) {
+                        const days = data.days || [];
+                        const proxyDays = data.proxy_days || [];
+                        cachedRawDays = days;
+                        cachedRawProxyDays = proxyDays;
+
+                        const pToday = data.proxy_today || {};
+                        const pMonth = data.proxy_month || {};
+
+                        const pTodayRx = pToday.rx_bytes || 0;
+                        const pTodayTx = pToday.tx_bytes || 0;
+                        const pTodayTotal = pToday.total_bytes || (pTodayRx + pTodayTx);
+
+                        const pMonthRx = pMonth.rx_bytes || 0;
+                        const pMonthTx = pMonth.tx_bytes || 0;
+                        const pMonthTotal = pMonth.total_bytes || (pMonthRx + pMonthTx);
+
+                        const now = new Date();
+                        const localTodayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+                        const todayStr = pToday.date || localTodayStr;
+                        const monthPrefix = pMonth.date || todayStr.substring(0, 7);
+
+                        // 从蜂窝统计中提取今日与当月 (优先后端聚合，兼容旧前端回退)
+                        const cTodayItem = days.find(d => d.date === todayStr);
+                        const cTodayRx = data.cellular_today ? data.cellular_today.rx_bytes : (cTodayItem ? (cTodayItem.rx_bytes || 0) : 0);
+                        const cTodayTx = data.cellular_today ? data.cellular_today.tx_bytes : (cTodayItem ? (cTodayItem.tx_bytes || 0) : 0);
+                        const cTodayTotal = data.cellular_today ? data.cellular_today.total_bytes : (cTodayItem ? (cTodayItem.total_bytes || (cTodayRx + cTodayTx)) : 0);
+
+                        let cMonthRx = data.cellular_month ? data.cellular_month.rx_bytes : 0;
+                        let cMonthTx = data.cellular_month ? data.cellular_month.tx_bytes : 0;
+                        let cMonthTotal = data.cellular_month ? data.cellular_month.total_bytes : 0;
+                        if (!data.cellular_month) {
+                            days.forEach(d => {
+                                if (d.date && d.date.startsWith(monthPrefix)) {
+                                    cMonthRx += (d.rx_bytes || 0);
+                                    cMonthTx += (d.tx_bytes || 0);
+                                    cMonthTotal += (d.total_bytes || ((d.rx_bytes || 0) + (d.tx_bytes || 0)));
+                                }
+                            });
+                        }
+
+                        // 直连统计：优先直接读取后端高精度计算值 (蜂窝 - 真实代理节点IP流量)
+                        const dTodayRx = data.direct_today ? data.direct_today.rx_bytes : Math.max(0, cTodayRx - pTodayRx);
+                        const dTodayTx = data.direct_today ? data.direct_today.tx_bytes : Math.max(0, cTodayTx - pTodayTx);
+                        const dTodayTotal = data.direct_today ? data.direct_today.total_bytes : (dTodayRx + dTodayTx);
+
+                        const dMonthRx = data.direct_month ? data.direct_month.rx_bytes : Math.max(0, cMonthRx - pMonthRx);
+                        const dMonthTx = data.direct_month ? data.direct_month.tx_bytes : Math.max(0, cMonthTx - pMonthTx);
+                        const dMonthTotal = data.direct_month ? data.direct_month.total_bytes : (dMonthRx + dMonthTx);
+
+                        // 更新今日卡片
+                        const todayBadge = document.getElementById('today-total-badge');
+                        if (todayBadge) todayBadge.textContent = fmtBytesLocal(cTodayTotal > 0 ? cTodayTotal : (dTodayTotal + pTodayTotal));
+                        const tDRx = document.getElementById('today-direct-rx'); if (tDRx) tDRx.textContent = fmtBytesLocal(dTodayRx);
+                        const tDTx = document.getElementById('today-direct-tx'); if (tDTx) tDTx.textContent = fmtBytesLocal(dTodayTx);
+                        const tDTotal = document.getElementById('today-direct-total'); if (tDTotal) tDTotal.textContent = fmtBytesLocal(dTodayTotal);
+                        const tPRx = document.getElementById('today-proxy-rx'); if (tPRx) tPRx.textContent = fmtBytesLocal(pTodayRx);
+                        const tPTx = document.getElementById('today-proxy-tx'); if (tPTx) tPTx.textContent = fmtBytesLocal(pTodayTx);
+                        const tPTotal = document.getElementById('today-proxy-total'); if (tPTotal) tPTotal.textContent = fmtBytesLocal(pTodayTotal);
+
+                        // 更新当月卡片
+                        const monthBadge = document.getElementById('month-total-badge');
+                        if (monthBadge) monthBadge.textContent = fmtBytesLocal(cMonthTotal > 0 ? cMonthTotal : (dMonthTotal + pMonthTotal));
+                        const mDRx = document.getElementById('month-direct-rx'); if (mDRx) mDRx.textContent = fmtBytesLocal(dMonthRx);
+                        const mDTx = document.getElementById('month-direct-tx'); if (mDTx) mDTx.textContent = fmtBytesLocal(dMonthTx);
+                        const mDTotal = document.getElementById('month-direct-total'); if (mDTotal) mDTotal.textContent = fmtBytesLocal(dMonthTotal);
+                        const mPRx = document.getElementById('month-proxy-rx'); if (mPRx) mPRx.textContent = fmtBytesLocal(pMonthRx);
+                        const mPTx = document.getElementById('month-proxy-tx'); if (mPTx) mPTx.textContent = fmtBytesLocal(pMonthTx);
+                        const mPTotal = document.getElementById('month-proxy-total'); if (mPTotal) mPTotal.textContent = fmtBytesLocal(pMonthTotal);
+
+                        // 保持兼容旧节点文本
+                        if (todayProxyEl) todayProxyEl.textContent = `下载: ${fmtBytesLocal(pTodayRx)} 上传: ${fmtBytesLocal(pTodayTx)} 总计: ${fmtBytesLocal(pTodayTotal)}`;
+                        if (monthProxyEl) monthProxyEl.textContent = `下载: ${fmtBytesLocal(pMonthRx)} 上传: ${fmtBytesLocal(pMonthTx)} 总计: ${fmtBytesLocal(pMonthTotal)}`;
+
+                        // 渲染7天柱状图与绑定周翻页控件
+                        initWeekControls();
+                        renderAllWeekCharts();
+                    } else {
+                        if (chartBox) chartBox.innerHTML = '<div class="chart-empty">暂无历史数据</div>';
+                        if (proxyChartBox) proxyChartBox.innerHTML = '<div class="chart-empty">暂无代理历史记录</div>';
+                    }
+                })
+                .catch(() => {
+                    if (chartBox) chartBox.innerHTML = '<div class="chart-empty">流量历史图表加载中…</div>';
+                    if (proxyChartBox) proxyChartBox.innerHTML = '<div class="chart-empty">代理历史图表加载中…</div>';
+                });
+        }
+
+        function fmtBytesLocal(bytes) {
+            const gb = bytes / (1024 * 1024 * 1024);
+            if (gb >= 0.1) return gb.toFixed(2) + ' GiB';
+            const mb = bytes / (1024 * 1024);
+            return mb.toFixed(1) + ' MiB';
+        }
+
+        
+        // 设置流量限制
+        document.getElementById('set-limit').addEventListener('click', function() {
+            const limitValue = document.getElementById('limit-value').value;
+            
+            if (isNaN(limitValue) || parseFloat(limitValue) <= 0) {
+                showToast('请输入大于0的数字', 'error');
+                return;
+            }
+            
+            fetch('/cgi-bin/traffic.cgi', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/x-www-form-urlencoded' 
+                },
+                body: `action=set_limit&limit=${encodeURIComponent(limitValue)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                showToast(data.message);
+                setTimeout(loadStats, 1000);
+            })
+            .catch(error => {
+                showToast('设置失败', 'error');
+                console.error('Error:', error);
+            });
+        });
+        
+        // 滑块开关直接控制流量限制（彻底移除冲突的切换模式按钮）
+        const switchLimitEl = document.getElementById('switch-limit');
+        if (switchLimitEl) {
+            switchLimitEl.addEventListener('change', function() {
+                const sw = this;
+                sw.disabled = true;
+                showToast('切换中...', 'processing');
+                
+                fetch('/cgi-bin/traffic.cgi', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/x-www-form-urlencoded' 
+                    },
+                    body: 'action=toggle_limit'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    showToast(data.message);
+                    setTimeout(() => {
+                        loadStats();
+                        sw.disabled = false;
+                    }, 1000);
+                })
+                .catch(error => {
+                    showToast('流量限制切换失败', 'error');
+                    console.error('Error:', error);
+                    sw.checked = !sw.checked;
+                    sw.disabled = false;
+                });
+            });
+        }
+        
+        // 滑块开关直接控制飞行模式（彻底移除冲突的切换模式按钮）
+        const switchFlightEl = document.getElementById('switch-flight');
+        if (switchFlightEl) {
+            switchFlightEl.addEventListener('change', function() {
+                const sw = this;
+                sw.disabled = true;
+                showToast('切换中...', 'processing');
+                
+                fetch('/cgi-bin/traffic.cgi', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/x-www-form-urlencoded' 
+                    },
+                    body: 'action=toggle_flight'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    showToast(data.message);
+                    setTimeout(() => {
+                        loadStats();
+                        sw.disabled = false;
+                    }, 4000);
+                })
+                .catch(error => {
+                    showToast('飞行模式切换失败', 'error');
+                    console.error('Error:', error);
+                    sw.checked = !sw.checked;
+                    sw.disabled = false;
+                });
+            });
+        }
+
+        // 启停统计服务 (vnstatd)
+        document.getElementById('switch-vnstatd').addEventListener('change', async function() {
+            const sw = this;
+            const wantEnable = sw.checked;
+            sw.disabled = true;
+            showToast(wantEnable ? '统计服务启动中...' : '统计服务停止中...', 'processing');
+            
+            try {
+                const res = await fetch('/air-api/traffic/vnstatd', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ enabled: wantEnable })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    sw.checked = !!data.running;
+                    const stEl = document.getElementById('vnstatd-status');
+                    stEl.textContent = data.running ? '运行中' : '未运行';
+                    stEl.className = 'status ' + (data.running ? 'enabled' : 'disabled');
+                    showToast(data.message || (data.running ? '统计服务已启动' : '统计服务已停止'));
+                } else {
+                    throw new Error(data.error || '操作失败');
+                }
+            } catch (err) {
+                sw.checked = !wantEnable;
+                showToast('统计服务切换失败: ' + err.message, 'error');
+            } finally {
+                sw.disabled = false;
+                setTimeout(loadStats, 1000);
+            }
+        });
+
+        // 清空统计数据
+        document.getElementById('clear-stats').addEventListener('click', function() {
+            if (!confirm('确定要清空所有流量统计吗？此操作不可撤销！')) {
+                return;
+            }
+            
+            // 同时清空代理30天历史
+            fetch('/air-api/traffic/daily', { method: 'DELETE' }).catch(() => {});
+
+            fetch('/cgi-bin/traffic.cgi', {
+
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/x-www-form-urlencoded' 
+                },
+                body: 'action=clear_stats'
+            })
+            .then(response => response.json())
+            .then(data => {
+                showToast(data.message);
+                setTimeout(() => {
+                    loadStats();
+                    loadDailyChart();
+                }, 1000);
+            })
+            .catch(error => {
+                showToast('清空失败', 'error');
+                console.error('Error:', error);
+            });
+        });
+        
+        /**
+         * 显示全局提示框
+         * @param {string} text - 提示文本
+         * @param {string} type - 类型（空为成功，error为错误，info为信息，processing为处理中）
+         */
+        function showToast(text, type = '') {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            
+            toastText.textContent = text;
+            toast.className = 'toast';
+            if (type === 'error') {
+                toast.classList.add('error');
+            } else if (type === 'info') {
+                toast.classList.add('info');
+            } else if (type === 'processing') {
+                toast.classList.add('processing');
+            }
+            toast.classList.add('show');
+            
+            if (toast.timeoutId) {
+                clearTimeout(toast.timeoutId);
+            }
+            
+            toast.timeoutId = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

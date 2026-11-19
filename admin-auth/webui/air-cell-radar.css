@@ -1,0 +1,447 @@
+/* =========================================================
+   SZ50 AIR - 5G / 4G 蜂窝基站信号雷达 (Cellular Signal Radar)
+   ========================================================= */
+
+.cell-radar-card {
+    position: relative;
+    background: var(--card-bg, rgba(255, 255, 255, 0.92));
+    border-radius: 16px;
+    border: 1px solid var(--border-color, rgba(226, 232, 240, 0.8));
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+    backdrop-filter: blur(12px);
+    overflow: hidden;
+    transition: all 0.25s ease;
+}
+
+[data-theme="dark"] .cell-radar-card {
+    background: rgba(30, 41, 59, 0.7);
+    border-color: rgba(51, 65, 85, 0.7);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25);
+}
+
+.cell-radar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.cell-radar-title-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.cell-radar-badge-pulse {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    animation: cell-radar-pulse 2s infinite;
+}
+
+@keyframes cell-radar-pulse {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.cell-radar-title-box h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink, #0f172a);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+[data-theme="dark"] .cell-radar-title-box h3,
+html[data-theme="dark"] .cell-radar-title-box h3 {
+    color: #f1f5f9 !important;
+}
+
+.cell-radar-tech-pill {
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+}
+
+.cell-radar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cell-radar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border-color, #cbd5e1);
+    background: var(--btn-bg, #ffffff);
+    color: var(--ink, #334155);
+    transition: all 0.2s ease;
+}
+
+[data-theme="dark"] .cell-radar-btn,
+html[data-theme="dark"] .cell-radar-btn {
+    background: rgba(30, 41, 59, 0.8) !important;
+    color: #e2e8f0 !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.cell-radar-btn:hover {
+    border-color: #3b82f6;
+    color: #3b82f6;
+    background: rgba(59, 130, 246, 0.05);
+}
+
+[data-theme="dark"] .cell-radar-btn:hover,
+html[data-theme="dark"] .cell-radar-btn:hover {
+    background: rgba(51, 65, 85, 0.9) !important;
+    color: #60a5fa !important;
+    border-color: #60a5fa !important;
+}
+
+.cell-radar-btn.primary {
+    background: #3b82f6;
+    color: #ffffff;
+    border-color: #2563eb;
+}
+
+[data-theme="dark"] .cell-radar-btn.primary,
+html[data-theme="dark"] .cell-radar-btn.primary {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #3b82f6 !important;
+}
+
+.cell-radar-btn.primary:hover {
+    background: #2563eb;
+}
+
+[data-theme="dark"] .cell-radar-btn.primary:hover,
+html[data-theme="dark"] .cell-radar-btn.primary:hover {
+    background: #1d4ed8 !important;
+}
+
+/* 核心雷达展示区 (双栏响应式：左侧雷达罗盘，右侧指标 HUD) */
+.cell-radar-body {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 20px;
+    align-items: center;
+    max-height: 480px;
+    opacity: 1;
+    overflow: hidden;
+    transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, margin 0.3s ease;
+}
+
+.cell-radar-body.radar-collapsed {
+    max-height: 0;
+    opacity: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    pointer-events: none;
+}
+
+@media (max-width: 860px) {
+    .cell-radar-body {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 雷达罗盘容器 */
+.cell-radar-compass-wrap {
+    position: relative;
+    width: 280px;
+    height: 280px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.08) 0%, rgba(15, 23, 42, 0.03) 70%, transparent 100%);
+    box-shadow: inset 0 0 24px rgba(59, 130, 246, 0.15);
+}
+
+[data-theme="dark"] .cell-radar-compass-wrap {
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, rgba(15, 23, 42, 0.6) 70%, transparent 100%);
+    box-shadow: inset 0 0 30px rgba(59, 130, 246, 0.25);
+}
+
+.cell-radar-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* 扫掠动画已根据用户要求移除 */
+.cell-radar-sweeper {
+    display: none !important;
+}
+
+/* 右侧健康度与基站 HUD 矩阵 */
+.cell-radar-hud {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.cell-radar-score-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%);
+    border: 1px solid rgba(59, 130, 246, 0.15);
+}
+
+[data-theme="dark"] .cell-radar-score-banner,
+html[data-theme="dark"] .cell-radar-score-banner {
+    background: linear-gradient(135deg, rgba(30, 58, 102, 0.45) 0%, rgba(16, 185, 129, 0.18) 100%) !important;
+    border-color: rgba(96, 165, 250, 0.25) !important;
+}
+
+.cell-radar-score-left {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.cell-radar-score-num {
+    font-size: 32px;
+    font-weight: 800;
+    color: #2563eb;
+    font-feature-settings: "tnum";
+    line-height: 1;
+}
+
+[data-theme="dark"] .cell-radar-score-num,
+html[data-theme="dark"] .cell-radar-score-num {
+    color: #60a5fa !important;
+}
+
+.cell-radar-score-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink, #1e293b);
+}
+
+[data-theme="dark"] .cell-radar-score-label,
+html[data-theme="dark"] .cell-radar-score-label {
+    color: #f1f5f9 !important;
+}
+
+.cell-radar-score-desc {
+    font-size: 12px;
+    color: var(--muted, #64748b);
+    line-height: 1.4;
+    margin-top: 4px;
+}
+
+[data-theme="dark"] .cell-radar-score-desc,
+html[data-theme="dark"] .cell-radar-score-desc {
+    color: #94a3b8 !important;
+}
+
+.cell-radar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+}
+
+.cell-radar-stat-box {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--subcard-bg, rgba(248, 250, 252, 0.8));
+    border: 1px solid var(--border-color, #e2e8f0);
+}
+
+[data-theme="dark"] .cell-radar-stat-box,
+html[data-theme="dark"] .cell-radar-stat-box {
+    background: rgba(15, 23, 42, 0.6) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.cell-radar-stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted, #64748b);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+[data-theme="dark"] .cell-radar-stat-label,
+html[data-theme="dark"] .cell-radar-stat-label {
+    color: #94a3b8 !important;
+}
+
+.cell-radar-stat-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink, #0f172a);
+    font-feature-settings: "tnum";
+}
+
+[data-theme="dark"] .cell-radar-stat-val,
+html[data-theme="dark"] .cell-radar-stat-val {
+    color: #f8fafc !important;
+}
+
+.cell-radar-stat-sub {
+    font-size: 11px;
+    color: var(--muted, #94a3b8);
+    margin-left: 2px;
+}
+
+[data-theme="dark"] .cell-radar-stat-sub,
+html[data-theme="dark"] .cell-radar-stat-sub {
+    color: #64748b !important;
+}
+
+/* 信号强度指示条 */
+.cell-radar-bar-wrap {
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(148, 163, 184, 0.2);
+    margin-top: 6px;
+    overflow: hidden;
+}
+
+[data-theme="dark"] .cell-radar-bar-wrap,
+html[data-theme="dark"] .cell-radar-bar-wrap {
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.cell-radar-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: #10b981;
+    transition: width 0.4s ease;
+}
+
+/* 小区列表表格（固定稳定展示高度，彻底消除行数变化造成的界面上下颠簸乱跳） */
+.cell-radar-table-wrap {
+    margin-top: 14px;
+    border-top: 1px solid var(--border-color, #e2e8f0);
+    padding-top: 12px;
+    min-height: 168px;
+    transition: min-height 0.3s ease;
+}
+
+[data-theme="dark"] .cell-radar-table-wrap,
+html[data-theme="dark"] .cell-radar-table-wrap {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.cell-radar-table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+[data-theme="dark"] .cell-radar-table-wrap .network-table th,
+html[data-theme="dark"] .cell-radar-table-wrap .network-table th {
+    background: rgba(15, 23, 42, 0.7) !important;
+    color: #94a3b8 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .cell-radar-table-wrap .network-table th small,
+html[data-theme="dark"] .cell-radar-table-wrap .network-table th small {
+    color: #64748b !important;
+}
+
+[data-theme="dark"] .cell-radar-table-wrap .network-table td,
+html[data-theme="dark"] .cell-radar-table-wrap .network-table td {
+    color: #cbd5e1 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+[data-theme="dark"] .cell-radar-table-wrap .network-table tbody tr:hover td,
+html[data-theme="dark"] .cell-radar-table-wrap .network-table tbody tr:hover td {
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+[data-theme="dark"] .cell-radar-table-wrap .network-table tbody tr.cell-serving td,
+html[data-theme="dark"] .cell-radar-table-wrap .network-table tbody tr.cell-serving td {
+    background: rgba(59, 130, 246, 0.16) !important;
+    color: #93c5fd !important;
+}
+
+.cell-radar-table-wrap tbody tr {
+    transition: background-color 0.25s ease, opacity 0.3s ease;
+}
+
+.cell-radar-table-wrap tbody tr.cell-stale {
+    opacity: 0.65;
+}
+
+/* 交互 Tooltip */
+.cell-radar-tooltip {
+    position: absolute;
+    z-index: 50;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.95);
+    color: #f8fafc;
+    font-size: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    pointer-events: none;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, -100%) translateY(-10px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.cell-radar-tooltip.show {
+    opacity: 1;
+    transform: translate(-50%, -100%) translateY(-8px);
+}
+
+/* 罗盘与小区表格深色文本精准增强 */
+.radar-node-label {
+    fill: var(--ink, #334155);
+    transition: fill 0.2s ease;
+}
+.radar-node-label.serving {
+    fill: #10b981 !important;
+}
+[data-theme="dark"] .radar-node-label,
+html[data-theme="dark"] .radar-node-label {
+    fill: #f1f5f9 !important;
+}
+
+.cell-sinr-val {
+    font-variant-numeric: tabular-nums;
+}
+.cell-sinr-val[data-good="true"] {
+    color: #10b981 !important;
+}
+.cell-sinr-val[data-good="false"] {
+    color: var(--muted, #64748b);
+}
+[data-theme="dark"] .cell-sinr-val[data-good="false"],
+html[data-theme="dark"] .cell-sinr-val[data-good="false"] {
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .cell-radar-table-wrap .network-table b,
+html[data-theme="dark"] .cell-radar-table-wrap .network-table b {
+    color: #f8fafc !important;
+}

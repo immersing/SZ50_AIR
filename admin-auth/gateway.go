@@ -110,8 +110,19 @@ func authHandler(c credentials, upstream, api string) http.Handler {
   // 自建登录页（含浏览器自动请求的 favicon 与全站背景脚本）在认证之前处理 —— 它本身不需要认证
   if r.URL.Path==loginPath {loginHandler(w,r);return}
   if r.URL.Path==logoutPath {logoutHandler(w,r);return}
-  if r.URL.Path=="/favicon.ico" {w.WriteHeader(http.StatusNoContent);return}
-  if r.URL.Path=="/air-bg.js" {proxy.ServeHTTP(w,r);return}
+  // 免登录放行所有嵌入式公共静态资源（样式表、脚本、图标、字体、图片），确保登录页面完整呈现
+  if isStaticAsset(r.URL.Path) && hasEmbeddedFile(r.URL.Path) {
+    serveEmbeddedStatic(w, r)
+    return
+  }
+  if r.URL.Path=="/favicon.ico" {
+    if hasEmbeddedFile("/favicon.ico") {
+      serveEmbeddedStatic(w, r)
+    } else {
+      w.WriteHeader(http.StatusNoContent)
+    }
+    return
+  }
   u,p,ok := r.BasicAuth()
   // 主动退出过的浏览器：不再接受它缓存里的 Basic 凭据，否则会被静默重新登录
   if _,cerr:=r.Cookie(noBasicCookieName);cerr==nil {ok=false}
@@ -188,6 +199,16 @@ func authHandler(c credentials, upstream, api string) http.Handler {
   if r.URL.Path=="/air-api/charge" || strings.HasPrefix(r.URL.Path,"/air-api/charge/") {chargeManager.ServeHTTP(w,r);return}
   if strings.HasPrefix(r.URL.Path,"/air-api/system/") || r.URL.Path=="/air-api/system" {systemManager.ServeHTTP(w,r);return}
   if strings.HasPrefix(r.URL.Path,"/air-api/") {wifiDevices.ServeHTTP(w,r);return}
+  // 底层原生 API（如 /api/get/network、/api/exec/atcmd 等）反向代理至原版后端
+  if r.URL.Path=="/api" || strings.HasPrefix(r.URL.Path,"/api/") {
+    proxy.ServeHTTP(w,r)
+    return
+  }
+  // 静态 Web 资源（HTML、CSS、JS、图片等）：直接从内嵌二进制内存中零 I/O 极速响应
+  if hasEmbeddedFile(r.URL.Path) {
+    serveEmbeddedStatic(w,r)
+    return
+  }
   proxy.ServeHTTP(w,r)
  })
 }
@@ -207,13 +228,28 @@ func main() {
  var c credentials
  if json.Unmarshal(data,&c)!=nil || c.Username=="" || c.Password=="" { log.Fatal("Invalid credentials") }
  applyCred(c)   // 装入全局哈希，供认证与改密码接口共用
- mappings:=[][2]int{{18080,80},{18081,8080},{17681,7681},{19998,9998}}
+ type portRoute struct {
+  listen int
+  target int
+  api    string
+ }
+ routes := []portRoute{
+  {listen: 80, target: 8080, api: "127.0.0.1:8080"},
+  {listen: 18080, target: 8080, api: "127.0.0.1:8080"},
+  {listen: 18081, target: 8080, api: ""},
+  {listen: 17681, target: 7681, api: ""},
+  {listen: 19998, target: 9998, api: ""},
+ }
  type service struct { listener net.Listener; handler http.Handler }
  var services []service
- for _,ports:=range mappings {
-  listener,e:=net.Listen("tcp",fmt.Sprintf(":%d",ports[0])); if e!=nil { log.Fatal(e) }
-  api:=""; if ports[1]==80 { api="127.0.0.1:8080" }
-  services=append(services,service{listener,authHandler(c,fmt.Sprintf("http://127.0.0.1:%d",ports[1]),api)})
+ for _,rt:=range routes {
+  listener,e:=net.Listen("tcp",fmt.Sprintf(":%d",rt.listen))
+  if e!=nil {
+   log.Printf("Warning: failed to listen on port %d: %v", rt.listen, e)
+   if rt.listen != 80 { log.Fatal(e) }
+   continue
+  }
+  services=append(services,service{listener,authHandler(c,fmt.Sprintf("http://127.0.0.1:%d",rt.target),rt.api)})
  }
  for _,s:=range services {
   srv:= &http.Server{Handler:s.handler, ReadHeaderTimeout:10*time.Second,ReadTimeout:60*time.Second, IdleTimeout:30*time.Second,MaxHeaderBytes:32768}
