@@ -11,7 +11,7 @@ def run_adb(*args):
     return p.stdout
 
 print("[1/6] Pushing admin-gateway...")
-run_adb('push', 'admin-auth/admin-gateway', '/home/root/admin-auth/admin-gateway.new')
+run_adb('push', 'admin-auth/dist/admin-gateway', '/home/root/admin-auth/admin-gateway.new')
 run_adb('shell', 'chmod +x /home/root/admin-auth/admin-gateway.new && mv -f /home/root/admin-auth/admin-gateway.new /home/root/admin-auth/admin-gateway')
 
 print("[2/6] Updating charge_rule.json & resetting charging_enabled=true...")

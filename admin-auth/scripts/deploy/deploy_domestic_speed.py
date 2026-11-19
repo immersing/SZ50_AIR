@@ -1,8 +1,10 @@
 ﻿"""Deploy the domestic speed-test source with rollback."""
-from pathlib import Path
+import sys
 import time,json,hashlib,base64,urllib.request,urllib.error
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from deploy_devices import ROOT,adb,shell
-FILES=[('admin-auth/admin-gateway','/home/root/admin-auth/admin-gateway'),('ui/at-app.js','/home/root/8080/dist/js/app.e4a615bb.js'),('ui/inner-pages/at-index.html','/home/root/8080/dist/index.html'),('ui/inner-pages/speedtest.html','/home/root/8080/dist/speedtest.html'),('ui/air-speedtest.js','/home/root/8080/dist/air-speedtest.js')]
+FILES=[('admin-auth/dist/admin-gateway','/home/root/admin-auth/admin-gateway'),('ui/at-app.js','/home/root/8080/dist/js/app.e4a615bb.js'),('ui/inner-pages/at-index.html','/home/root/8080/dist/index.html'),('ui/inner-pages/speedtest.html','/home/root/8080/dist/speedtest.html'),('ui/air-speedtest.js','/home/root/8080/dist/air-speedtest.js')]
 
 def verify_features():
  adb('forward','tcp:18880','tcp:18080');adb('forward','tcp:18881','tcp:18081')

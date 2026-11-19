@@ -27,5 +27,5 @@ for act in ''' + ' '.join(actions) + '''; do
 done
 '''
 
-with open('admin-auth/test_actions.sh', 'w', newline='\n') as f:
+with open('admin-auth/scripts/device/test_actions.sh', 'w', newline='\n') as f:
     f.write(script)

@@ -11,7 +11,7 @@ def adb(*args, check=True):
     return p.stdout
 
 print('[1] 推送 admin-gateway ...')
-adb('push', 'admin-auth/admin-gateway', '/home/root/admin-auth/admin-gateway.new')
+adb('push', 'admin-auth/dist/admin-gateway', '/home/root/admin-auth/admin-gateway.new')
 adb('shell', 'chmod +x /home/root/admin-auth/admin-gateway.new && mv -f /home/root/admin-auth/admin-gateway.new /home/root/admin-auth/admin-gateway')
 
 print('[2] 推送前端资源（js / css / 页面）...')

@@ -2,7 +2,7 @@
 from pathlib import Path
 import os,subprocess,json,hashlib,time,urllib.request,urllib.error,base64,sys,shlex
 os.environ.setdefault('ANDROID_ADB_SERVER_PORT', '5038')
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[3]
 ADB=str(next(ROOT.glob('*/SZ*/adb.exe')))
 
 def adb(*args):
@@ -134,14 +134,14 @@ if __name__=='__main__':
  assert len(stamp)==15 and stamp.replace('-','').isdigit()
  backup='/home/root/admin-auth/devices-backup-'+stamp
  stage='/home/root/admin-auth/devices-stage-'+stamp
- files=[('admin-auth/admin-gateway','/home/root/admin-auth/admin-gateway'),('ui/index.html','/webui/index.html'),('ui/air-ui.js','/webui/air-ui.js'),('ui/air-ui.css','/webui/air-ui.css'),('ui/air-overview.css','/webui/air-overview.css'),('ui/inner-pages/devices.html','/webui/html/devices.html'),('ui/air-devices.js','/webui/air-devices.js'),('ui/air-devices.css','/webui/air-devices.css'),('ui/inner-pages/monitor.html','/webui/html/monitor.html'),('ui/air-monitor.js','/webui/air-monitor.js'),('ui/air-monitor.css','/webui/air-monitor.css'),('ui/air-share.js','/webui/air-share.js'),('ui/vendor/qrcode.js','/webui/vendor/qrcode.js'),('ui/vendor/qrcode_UTF8.js','/webui/vendor/qrcode_UTF8.js'),('ui/vendor/qrcode-LICENSE','/webui/vendor/qrcode-LICENSE')]
+ files=[('admin-auth/dist/admin-gateway','/home/root/admin-auth/admin-gateway'),('ui/index.html','/webui/index.html'),('ui/air-ui.js','/webui/air-ui.js'),('ui/air-ui.css','/webui/air-ui.css'),('ui/air-overview.css','/webui/air-overview.css'),('ui/inner-pages/devices.html','/webui/html/devices.html'),('ui/air-devices.js','/webui/air-devices.js'),('ui/air-devices.css','/webui/air-devices.css'),('ui/inner-pages/monitor.html','/webui/html/monitor.html'),('ui/air-monitor.js','/webui/air-monitor.js'),('ui/air-monitor.css','/webui/air-monitor.css'),('ui/air-share.js','/webui/air-share.js'),('ui/vendor/qrcode.js','/webui/vendor/qrcode.js'),('ui/vendor/qrcode_UTF8.js','/webui/vendor/qrcode_UTF8.js'),('ui/vendor/qrcode-LICENSE','/webui/vendor/qrcode-LICENSE')]
  files += [('ui/at-app.js','/home/root/8080/dist/js/app.e4a615bb.js'),('ui/inner-pages/at-index.html','/home/root/8080/dist/index.html'),('ui/air-inner.css','/webui/air-inner.css'),('ui/air-inner.css','/home/root/8080/dist/air-inner.css'),('ui/air-embed.js','/webui/air-embed.js'),('ui/air-embed.js','/home/root/8080/dist/air-embed.js')]
  files += [(f'ui/{name}',f'/webui/{name}') for name in ['air-overview.js','air-trend.js','air-trend.css','air-signal.js']]
  files += [(f'ui/inner-pages/{name}',f'/webui/html/{name}') for name in ['sim.html','z50_air_wifi.html','liuliang.html','system.html','band.html']]
  files += [('ui/air-security.js','/webui/air-security.js'),('ui/inner-pages/speedtest.html','/home/root/8080/dist/speedtest.html'),('ui/air-wifi-radar.js','/webui/air-wifi-radar.js'),('ui/air-wifi-radar.css','/webui/air-wifi-radar.css')]
  files += [(f'ui/{name}',f'/home/root/8080/dist/{name}') for name in ['air-speedtest.js','air-speedtest.css','air-at.css']]
- files += [('admin-auth/proxy_iptables.sh','/home/root/admin-auth/proxy_iptables.sh'),('ui/inner-pages/proxy.html','/webui/html/proxy.html'),('ui/air-proxy.js','/webui/air-proxy.js'),('ui/air-proxy.css','/webui/air-proxy.css')]
- files += [('ui/air-charge.js','/home/root/8080/dist/air-charge.js'),('ui/air-charge.css','/home/root/8080/dist/air-charge.css'),('ui/air-charge.js','/webui/air-charge.js'),('ui/air-charge.css','/webui/air-charge.css'),('ui/inner-pages/charge.html','/webui/html/charge.html'),('admin-auth/start.sh','/home/root/admin-auth/start.sh')]
+ files += [('admin-auth/scripts/device/proxy_iptables.sh','/home/root/admin-auth/proxy_iptables.sh'),('ui/inner-pages/proxy.html','/webui/html/proxy.html'),('ui/air-proxy.js','/webui/air-proxy.js'),('ui/air-proxy.css','/webui/air-proxy.css')]
+ files += [('ui/air-charge.js','/home/root/8080/dist/air-charge.js'),('ui/air-charge.css','/home/root/8080/dist/air-charge.css'),('ui/air-charge.js','/webui/air-charge.js'),('ui/air-charge.css','/webui/air-charge.css'),('ui/inner-pages/charge.html','/webui/html/charge.html'),('admin-auth/scripts/device/start.sh','/home/root/admin-auth/start.sh')]
  assert shell('test -x /home/root/admin-auth/admin-gateway && echo READY').endswith('READY')
  # Ensure Xray binary is present on device without duplicating it in staging
  xray_local = ROOT/'.tools/xray_arm64'

@@ -1,6 +1,9 @@
 """Deploy UI 2.10 without restarting the gateway or resetting history."""
 from pathlib import Path
 import json,time,hashlib,base64,urllib.request,urllib.error
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from deploy_devices import ROOT,adb,shell
 
 FILES=[('ui/index.html','/webui/index.html'),('ui/air-ui.js','/webui/air-ui.js'),('ui/inner-pages/z50_air_wifi.html','/webui/html/z50_air_wifi.html'),('ui/air-inner.css','/webui/air-inner.css'),('ui/at-app.js','/home/root/8080/dist/js/app.e4a615bb.js'),('ui/inner-pages/at-index.html','/home/root/8080/dist/index.html')]

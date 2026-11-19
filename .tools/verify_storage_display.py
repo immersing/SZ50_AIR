@@ -1,6 +1,6 @@
 ﻿import sys,json,base64,urllib.request
 from pathlib import Path
-sys.path.insert(0,str(Path('admin-auth').resolve()))
+sys.path.insert(0,str(Path('admin-auth/scripts/deploy').resolve()))
 from deploy_devices import shell,adb
 print(shell('df -Pk /home/root'))
 adb('forward','tcp:18880','tcp:18080')

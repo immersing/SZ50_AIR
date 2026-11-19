@@ -1,8 +1,10 @@
 ﻿"""Install speed test and Wi-Fi security controls with rollback."""
-from pathlib import Path
+import sys
 import time,json,hashlib,base64,urllib.request,urllib.error
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from deploy_devices import ROOT,adb,shell
-FILES=[('admin-auth/admin-gateway','/home/root/admin-auth/admin-gateway'),('ui/index.html','/webui/index.html'),('ui/air-ui.js','/webui/air-ui.js'),('ui/inner-pages/z50_air_wifi.html','/webui/html/z50_air_wifi.html'),('ui/air-security.js','/webui/air-security.js'),('ui/at-app.js','/home/root/8080/dist/js/app.e4a615bb.js'),('ui/inner-pages/at-index.html','/home/root/8080/dist/index.html'),('ui/inner-pages/speedtest.html','/home/root/8080/dist/speedtest.html'),('ui/air-speedtest.js','/home/root/8080/dist/air-speedtest.js'),('ui/air-speedtest.css','/home/root/8080/dist/air-speedtest.css')]
+FILES=[('admin-auth/dist/admin-gateway','/home/root/admin-auth/admin-gateway'),('ui/index.html','/webui/index.html'),('ui/air-ui.js','/webui/air-ui.js'),('ui/inner-pages/z50_air_wifi.html','/webui/html/z50_air_wifi.html'),('ui/air-security.js','/webui/air-security.js'),('ui/at-app.js','/home/root/8080/dist/js/app.e4a615bb.js'),('ui/inner-pages/at-index.html','/home/root/8080/dist/index.html'),('ui/inner-pages/speedtest.html','/home/root/8080/dist/speedtest.html'),('ui/air-speedtest.js','/home/root/8080/dist/air-speedtest.js'),('ui/air-speedtest.css','/home/root/8080/dist/air-speedtest.css')]
 
 def verify_features():
  adb('forward','tcp:18880','tcp:18080');adb('forward','tcp:18881','tcp:18081')
