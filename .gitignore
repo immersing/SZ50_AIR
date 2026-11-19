@@ -8,7 +8,7 @@ __pycache__/
 
 # Logs
 *.log
-原始工具/SZ50_AIR一键破解/Log/
+tools/SZ50_AIR一键破解/Log/
 
 # OS specific files
 Thumbs.db
