@@ -115,7 +115,7 @@
                         </circle>
                     ` : ''}
                     <circle cx="${x}" cy="${y}" r="${nodeRadius}" fill="${color}" stroke="#ffffff" stroke-width="1.5" filter="url(#nodeGlow)" />
-                    <text x="${x + 8}" y="${y + 4}" font-size="10" font-weight="700" fill="${isServ ? '#10b981' : 'var(--text-primary, #334155)'}">
+                    <text class="radar-node-label ${isServ ? 'serving' : ''}" x="${x + 8}" y="${y + 4}" font-size="10" font-weight="700">
                         ${isServ ? '★主小区' : 'PCI ' + (c.pci || '--')}
                     </text>
                 </g>
@@ -278,14 +278,15 @@
         all.forEach(c => {
             const isServ = c.is_serving;
             const isStale = c.is_stale;
+            const isGoodSinr = parseFloat(c.sinr) >= 15;
             html += `
-                <tr class="${isStale ? 'cell-stale' : ''}" style="${isServ ? 'background:rgba(59,130,246,0.06);font-weight:600;' : ''}">
-                    <td>${c.band || '--'} ${isServ ? '<span style="color:#10b981;font-size:10px;">(主)</span>' : ''}</td>
+                <tr class="${isServ ? 'cell-serving ' : ''}${isStale ? 'cell-stale' : ''}">
+                    <td>${c.band || '--'} ${isServ ? '<span style="color:#10b981;font-size:10px;font-weight:700;">(主)</span>' : ''}</td>
                     <td>${c.arfcn || '--'}</td>
                     <td><b>${c.pci || '--'}</b></td>
-                    <td style="color:${getSignalColor(c.rsrp)}">${c.rsrp != null ? c.rsrp : '--'} dBm</td>
+                    <td style="color:${getSignalColor(c.rsrp)};font-weight:600;">${c.rsrp != null ? c.rsrp : '--'} dBm</td>
                     <td>${c.rsrq != null ? c.rsrq : '--'} dB</td>
-                    <td style="color:${parseFloat(c.sinr) >= 15 ? '#10b981' : '#64748b'}">${c.sinr != null ? c.sinr : '--'} dB</td>
+                    <td class="cell-sinr-val" data-good="${isGoodSinr}">${c.sinr != null ? c.sinr : '--'} dB</td>
                 </tr>
             `;
         });

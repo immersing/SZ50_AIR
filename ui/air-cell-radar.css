@@ -55,10 +55,15 @@
     margin: 0;
     font-size: 16px;
     font-weight: 700;
-    color: var(--text-primary, #0f172a);
+    color: var(--ink, #0f172a);
     display: flex;
     align-items: center;
     gap: 8px;
+}
+
+[data-theme="dark"] .cell-radar-title-box h3,
+html[data-theme="dark"] .cell-radar-title-box h3 {
+    color: #f1f5f9 !important;
 }
 
 .cell-radar-tech-pill {
@@ -89,8 +94,15 @@
     cursor: pointer;
     border: 1px solid var(--border-color, #cbd5e1);
     background: var(--btn-bg, #ffffff);
-    color: var(--text-primary, #334155);
+    color: var(--ink, #334155);
     transition: all 0.2s ease;
+}
+
+[data-theme="dark"] .cell-radar-btn,
+html[data-theme="dark"] .cell-radar-btn {
+    background: rgba(30, 41, 59, 0.8) !important;
+    color: #e2e8f0 !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 .cell-radar-btn:hover {
@@ -99,14 +111,33 @@
     background: rgba(59, 130, 246, 0.05);
 }
 
+[data-theme="dark"] .cell-radar-btn:hover,
+html[data-theme="dark"] .cell-radar-btn:hover {
+    background: rgba(51, 65, 85, 0.9) !important;
+    color: #60a5fa !important;
+    border-color: #60a5fa !important;
+}
+
 .cell-radar-btn.primary {
     background: #3b82f6;
     color: #ffffff;
     border-color: #2563eb;
 }
 
+[data-theme="dark"] .cell-radar-btn.primary,
+html[data-theme="dark"] .cell-radar-btn.primary {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #3b82f6 !important;
+}
+
 .cell-radar-btn.primary:hover {
     background: #2563eb;
+}
+
+[data-theme="dark"] .cell-radar-btn.primary:hover,
+html[data-theme="dark"] .cell-radar-btn.primary:hover {
+    background: #1d4ed8 !important;
 }
 
 /* 核心雷达展示区 (双栏响应式：左侧雷达罗盘，右侧指标 HUD) */
@@ -179,6 +210,12 @@
     border: 1px solid rgba(59, 130, 246, 0.15);
 }
 
+[data-theme="dark"] .cell-radar-score-banner,
+html[data-theme="dark"] .cell-radar-score-banner {
+    background: linear-gradient(135deg, rgba(30, 58, 102, 0.45) 0%, rgba(16, 185, 129, 0.18) 100%) !important;
+    border-color: rgba(96, 165, 250, 0.25) !important;
+}
+
 .cell-radar-score-left {
     display: flex;
     align-items: baseline;
@@ -193,21 +230,32 @@
     line-height: 1;
 }
 
-[data-theme="dark"] .cell-radar-score-num {
-    color: #60a5fa;
+[data-theme="dark"] .cell-radar-score-num,
+html[data-theme="dark"] .cell-radar-score-num {
+    color: #60a5fa !important;
 }
 
 .cell-radar-score-label {
     font-size: 13px;
     font-weight: 700;
-    color: var(--text-primary, #1e293b);
+    color: var(--ink, #1e293b);
+}
+
+[data-theme="dark"] .cell-radar-score-label,
+html[data-theme="dark"] .cell-radar-score-label {
+    color: #f1f5f9 !important;
 }
 
 .cell-radar-score-desc {
     font-size: 12px;
-    color: var(--text-secondary, #64748b);
+    color: var(--muted, #64748b);
     line-height: 1.4;
     margin-top: 4px;
+}
+
+[data-theme="dark"] .cell-radar-score-desc,
+html[data-theme="dark"] .cell-radar-score-desc {
+    color: #94a3b8 !important;
 }
 
 .cell-radar-grid {
@@ -223,31 +271,47 @@
     border: 1px solid var(--border-color, #e2e8f0);
 }
 
-[data-theme="dark"] .cell-radar-stat-box {
-    background: rgba(15, 23, 42, 0.5);
-    border-color: rgba(51, 65, 85, 0.6);
+[data-theme="dark"] .cell-radar-stat-box,
+html[data-theme="dark"] .cell-radar-stat-box {
+    background: rgba(15, 23, 42, 0.6) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
 .cell-radar-stat-label {
     font-size: 11px;
     font-weight: 600;
-    color: var(--text-secondary, #64748b);
+    color: var(--muted, #64748b);
     text-transform: uppercase;
     letter-spacing: 0.5px;
     margin-bottom: 4px;
 }
 
+[data-theme="dark"] .cell-radar-stat-label,
+html[data-theme="dark"] .cell-radar-stat-label {
+    color: #94a3b8 !important;
+}
+
 .cell-radar-stat-val {
     font-size: 15px;
     font-weight: 700;
-    color: var(--text-primary, #0f172a);
+    color: var(--ink, #0f172a);
     font-feature-settings: "tnum";
+}
+
+[data-theme="dark"] .cell-radar-stat-val,
+html[data-theme="dark"] .cell-radar-stat-val {
+    color: #f8fafc !important;
 }
 
 .cell-radar-stat-sub {
     font-size: 11px;
-    color: var(--text-secondary, #94a3b8);
+    color: var(--muted, #94a3b8);
     margin-left: 2px;
+}
+
+[data-theme="dark"] .cell-radar-stat-sub,
+html[data-theme="dark"] .cell-radar-stat-sub {
+    color: #64748b !important;
 }
 
 /* 信号强度指示条 */
@@ -258,6 +322,11 @@
     background: rgba(148, 163, 184, 0.2);
     margin-top: 6px;
     overflow: hidden;
+}
+
+[data-theme="dark"] .cell-radar-bar-wrap,
+html[data-theme="dark"] .cell-radar-bar-wrap {
+    background: rgba(255, 255, 255, 0.1) !important;
 }
 
 .cell-radar-bar-fill {
@@ -276,13 +345,43 @@
     transition: min-height 0.3s ease;
 }
 
-[data-theme="dark"] .cell-radar-table-wrap {
-    border-color: rgba(51, 65, 85, 0.6);
+[data-theme="dark"] .cell-radar-table-wrap,
+html[data-theme="dark"] .cell-radar-table-wrap {
+    border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 .cell-radar-table-wrap table {
     width: 100%;
     border-collapse: collapse;
+}
+
+[data-theme="dark"] .cell-radar-table-wrap .network-table th,
+html[data-theme="dark"] .cell-radar-table-wrap .network-table th {
+    background: rgba(15, 23, 42, 0.7) !important;
+    color: #94a3b8 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .cell-radar-table-wrap .network-table th small,
+html[data-theme="dark"] .cell-radar-table-wrap .network-table th small {
+    color: #64748b !important;
+}
+
+[data-theme="dark"] .cell-radar-table-wrap .network-table td,
+html[data-theme="dark"] .cell-radar-table-wrap .network-table td {
+    color: #cbd5e1 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+[data-theme="dark"] .cell-radar-table-wrap .network-table tbody tr:hover td,
+html[data-theme="dark"] .cell-radar-table-wrap .network-table tbody tr:hover td {
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+[data-theme="dark"] .cell-radar-table-wrap .network-table tbody tr.cell-serving td,
+html[data-theme="dark"] .cell-radar-table-wrap .network-table tbody tr.cell-serving td {
+    background: rgba(59, 130, 246, 0.16) !important;
+    color: #93c5fd !important;
 }
 
 .cell-radar-table-wrap tbody tr {
@@ -313,4 +412,36 @@
 .cell-radar-tooltip.show {
     opacity: 1;
     transform: translate(-50%, -100%) translateY(-8px);
+}
+
+/* 罗盘与小区表格深色文本精准增强 */
+.radar-node-label {
+    fill: var(--ink, #334155);
+    transition: fill 0.2s ease;
+}
+.radar-node-label.serving {
+    fill: #10b981 !important;
+}
+[data-theme="dark"] .radar-node-label,
+html[data-theme="dark"] .radar-node-label {
+    fill: #f1f5f9 !important;
+}
+
+.cell-sinr-val {
+    font-variant-numeric: tabular-nums;
+}
+.cell-sinr-val[data-good="true"] {
+    color: #10b981 !important;
+}
+.cell-sinr-val[data-good="false"] {
+    color: var(--muted, #64748b);
+}
+[data-theme="dark"] .cell-sinr-val[data-good="false"],
+html[data-theme="dark"] .cell-sinr-val[data-good="false"] {
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .cell-radar-table-wrap .network-table b,
+html[data-theme="dark"] .cell-radar-table-wrap .network-table b {
+    color: #f8fafc !important;
 }
