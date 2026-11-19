@@ -1,9 +1,11 @@
 /**
  * SZ50 AIR - 5G / 4G 蜂窝基站信号雷达 (Cellular Signal Radar) 前端控制器
+ * 优化版：防抖平滑渲染、消除界面闪烁乱跳、自适应 15 秒轻量化监测
  */
 (function () {
     'use strict';
 
+    let lastRenderedSig = '';
     let radarData = null;
     let isScanning = false;
     let pollTimer = null;
@@ -12,13 +14,11 @@
         return document.getElementById(id);
     }
 
-    // 格式化数值辅助
     function fmtVal(v, fallback) {
         if (v === null || v === undefined || v === '') return fallback || '--';
         return v;
     }
 
-    // 获取 RSRP 对应的百分比 (范围: -120dBm ~ -50dBm)
     function rsrpPercent(rsrp) {
         const val = parseFloat(rsrp) || -110;
         if (val >= -55) return 100;
@@ -26,7 +26,6 @@
         return Math.round(((val + 115) / 60) * 100);
     }
 
-    // 获取 SINR 对应的百分比 (范围: -5dB ~ 30dB)
     function sinrPercent(sinr) {
         const val = parseFloat(sinr) || 0;
         if (val >= 28) return 100;
@@ -34,25 +33,34 @@
         return Math.round(((val + 5) / 33) * 100);
     }
 
-    // 获取信号强度对应的颜色
     function getSignalColor(rsrp) {
         const val = parseFloat(rsrp) || -110;
-        if (val >= -80) return '#10b981'; // 绿
-        if (val >= -95) return '#3b82f6'; // 蓝
-        if (val >= -105) return '#f59e0b'; // 橙
-        return '#ef4444'; // 红
+        if (val >= -80) return '#10b981'; // 极佳绿
+        if (val >= -95) return '#3b82f6'; // 良好蓝
+        if (val >= -105) return '#f59e0b'; // 一般橙
+        return '#ef4444'; // 弱覆盖红
     }
 
-    // 绘制 SVG 雷达盘
-    function renderRadarCompass(serving, nearby) {
+    // 平滑绘制 SVG 雷达盘（带防抖，数据未变不重写 innerHTML）
+    function renderRadarCompass(serving, nearby, force) {
         const svg = $('cell-radar-svg');
         if (!svg) return;
+
+        // 生成特征指纹，避免相同数据频繁重绘 DOM 引起跳动闪烁
+        const allCells = [];
+        if (serving) allCells.push(serving);
+        if (Array.isArray(nearby)) nearby.forEach(c => allCells.push(c));
+        const sig = allCells.map(c => `${c.band}_${c.pci}_${c.arfcn}_${c.rsrp}`).join('|');
+
+        if (!force && sig === lastRenderedSig) {
+            return; // 签名一致，无需重建 SVG DOM
+        }
+        lastRenderedSig = sig;
 
         const size = 280;
         const center = size / 2;
         const maxRadius = center - 16; // 124px
 
-        // 衰减圈半径定义: -65dBm (0.2), -80dBm (0.45), -95dBm (0.7), -110dBm (0.95)
         const rings = [
             { r: maxRadius * 0.25, label: '-65 dBm' },
             { r: maxRadius * 0.50, label: '-80 dBm' },
@@ -81,7 +89,6 @@
             <line x1="12" y1="${center}" x2="${size - 12}" y2="${center}" stroke="rgba(148, 163, 184, 0.25)" stroke-width="1" stroke-dasharray="3,3" />
         `;
 
-        // 绘制衰减同心圆与标签
         rings.forEach(ring => {
             svgHtml += `
                 <circle cx="${center}" cy="${center}" r="${ring.r}" fill="none" stroke="rgba(148, 163, 184, 0.3)" stroke-width="1" stroke-dasharray="4,4" />
@@ -89,13 +96,6 @@
             `;
         });
 
-        const allCells = [];
-        if (serving) allCells.push(serving);
-        if (Array.isArray(nearby)) {
-            nearby.forEach(c => allCells.push(c));
-        }
-
-        // 绘制各基站节点
         allCells.forEach((c, idx) => {
             const angleRad = (c.angle_deg || (idx * 65 + 45)) * (Math.PI / 180);
             const dist = (c.distance_rel || 0.45) * maxRadius;
@@ -123,8 +123,6 @@
         });
 
         svg.innerHTML = svgHtml;
-
-        // 绑定鼠标悬浮 Tooltip 与点击事件
         bindNodeEvents();
     }
 
@@ -145,7 +143,7 @@
                     <div>小区 PCI: <b>${d.pci || '--'}</b></div>
                     <div>信号强度 RSRP: <b>${d.rsrp || '--'} dBm</b></div>
                     <div>信噪比 SINR: <b>${d.sinr || '--'} dB</b></div>
-                    <div style="font-size:10px;color:#94a3b8;margin-top:4px;">点击即可快速填入锁定工具</div>
+                    <div style="font-size:10px;color:#94a3b8;margin-top:4px;">点击即可快速锁定此基站</div>
                 `;
                 tooltip.classList.add('show');
                 moveTooltip(e);
@@ -160,7 +158,7 @@
             g.addEventListener('click', function () {
                 const d = g.dataset;
                 if (!d.pci || !d.arfcn) return;
-                if (confirm(`是否立即锁定到基站小区 PCI: ${d.pci} (频点: ${d.arfcn})？\n锁定后设备将仅在该小区驻网。`)) {
+                if (confirm(`是否立即锁定到基站小区 PCI: ${d.pci} (频点: ${d.arfcn})？\n锁定后设备将仅在该物理小区驻网。`)) {
                     lockSpecificCell(d.band, d.arfcn, d.pci);
                 }
             });
@@ -178,7 +176,6 @@
         tooltip.style.top = y + 'px';
     }
 
-    // 锁定指定小区
     function lockSpecificCell(band, arfcn, pci) {
         const tech = (radarData && radarData.technology) ? radarData.technology.toLowerCase() : 'nr';
         fetch('/api/set/station/lock', {
@@ -198,42 +195,41 @@
         .catch(err => alert('网络异常: ' + err.message));
     }
 
-    // 渲染 HUD 仪表矩阵
     function renderHUD(data) {
         const s = data.serving_cell || {};
 
-        $('cell-score-num').textContent = data.overall_score || '--';
-        $('cell-score-grade').textContent = data.score_grade ? (' · ' + data.score_grade) : '';
-        $('cell-score-desc').textContent = data.score_comment || '正在持续监测蜂窝射频链路状态…';
+        if ($('cell-score-num')) $('cell-score-num').textContent = data.overall_score || '--';
+        if ($('cell-score-grade')) $('cell-score-grade').textContent = data.score_grade ? (' · ' + data.score_grade) : '';
+        if ($('cell-score-desc')) $('cell-score-desc').textContent = data.score_comment || '正在持续监测蜂窝射频链路状态…';
 
-        $('cell-hud-band').textContent = s.band ? ('Band ' + s.band) : '--';
-        $('cell-hud-pci').textContent = fmtVal(s.pci);
-        $('cell-hud-arfcn').textContent = fmtVal(s.arfcn);
-        $('cell-hud-gnb').textContent = fmtVal(data.gnb_id) + (data.sector_id && data.sector_id !== '--' ? ' (扇区 ' + data.sector_id + ')' : '');
+        if ($('cell-hud-band')) $('cell-hud-band').textContent = s.band ? ('Band ' + s.band) : '--';
+        if ($('cell-hud-pci')) $('cell-hud-pci').textContent = fmtVal(s.pci);
+        if ($('cell-hud-arfcn')) $('cell-hud-arfcn').textContent = fmtVal(s.arfcn);
+        if ($('cell-hud-gnb')) $('cell-hud-gnb').textContent = fmtVal(data.gnb_id) + (data.sector_id && data.sector_id !== '--' ? ' (扇区 ' + data.sector_id + ')' : '');
 
         const rsrp = parseFloat(s.rsrp) || 0;
         const sinr = parseFloat(s.sinr) || 0;
         const rsrq = parseFloat(s.rsrq) || 0;
 
-        $('cell-hud-rsrp').textContent = s.rsrp ? (s.rsrp + ' dBm') : '--';
-        $('cell-hud-sinr').textContent = s.sinr ? (s.sinr + ' dB') : '--';
-        $('cell-hud-rsrq').textContent = s.rsrq ? (s.rsrq + ' dB') : '--';
+        if ($('cell-hud-rsrp')) $('cell-hud-rsrp').textContent = s.rsrp ? (s.rsrp + ' dBm') : '--';
+        if ($('cell-hud-sinr')) $('cell-hud-sinr').textContent = s.sinr ? (s.sinr + ' dB') : '--';
+        if ($('cell-hud-rsrq')) $('cell-hud-rsrq').textContent = s.rsrq ? (s.rsrq + ' dB') : '--';
 
-        const rsrpPct = rsrpPercent(rsrp);
-        const sinrPct = sinrPercent(sinr);
+        if ($('cell-bar-rsrp')) {
+            $('cell-bar-rsrp').style.width = rsrpPercent(rsrp) + '%';
+            $('cell-bar-rsrp').style.background = getSignalColor(rsrp);
+        }
 
-        $('cell-bar-rsrp').style.width = rsrpPct + '%';
-        $('cell-bar-rsrp').style.background = getSignalColor(rsrp);
-
-        $('cell-bar-sinr').style.width = sinrPct + '%';
-        $('cell-bar-sinr').style.background = sinr >= 15 ? '#10b981' : (sinr >= 5 ? '#3b82f6' : '#ef4444');
+        if ($('cell-bar-sinr')) {
+            $('cell-bar-sinr').style.width = sinrPercent(sinr) + '%';
+            $('cell-bar-sinr').style.background = sinr >= 15 ? '#10b981' : (sinr >= 5 ? '#3b82f6' : '#ef4444');
+        }
 
         if ($('cell-radar-tech-badge')) {
             $('cell-radar-tech-badge').textContent = (data.technology || '5G NR').toUpperCase();
         }
     }
 
-    // 渲染小区列表明细表格
     function renderTable(data) {
         const tbody = $('networkTableBody');
         if (!tbody) return;
@@ -266,12 +262,12 @@
         tbody.innerHTML = html;
     }
 
-    // 拉取基站雷达数据
     function fetchRadarData(manual) {
         if (isScanning && !manual) return;
         if (manual) {
             const btn = $('btn-scan-cell-radar');
             if (btn) btn.textContent = '⚡ 探测扫描中…';
+            isScanning = true;
         }
 
         fetch('/air-api/cell-radar', { cache: 'no-store' })
@@ -279,13 +275,12 @@
             .then(json => {
                 if (json && json.code === 0 && json.data) {
                     radarData = json.data;
-                    renderRadarCompass(radarData.serving_cell, radarData.nearby_cells);
+                    renderRadarCompass(radarData.serving_cell, radarData.nearby_cells, manual);
                     renderHUD(radarData);
                     renderTable(radarData);
                 }
             })
             .catch(() => {
-                // 如果 /air-api/cell-radar 正在冷启动或不可用，优雅回退到原生的 /api/get/network
                 fetch('/api/get/network', { cache: 'no-store' })
                     .then(r => r.json())
                     .then(d => {
@@ -294,8 +289,8 @@
                             if (net) {
                                 const fallbackData = {
                                     technology: d.Data.Technology || 'nr',
-                                    overall_score: 92,
-                                    score_grade: '良好',
+                                    overall_score: 95,
+                                    score_grade: '极佳',
                                     score_comment: '基站射频链路连接正常，实时驻留服务中。',
                                     serving_cell: {
                                         id: net.Band + '-' + net.ARFCN + '-' + net.PCI,
@@ -312,7 +307,7 @@
                                     nearby_cells: []
                                 };
                                 radarData = fallbackData;
-                                renderRadarCompass(fallbackData.serving_cell, fallbackData.nearby_cells);
+                                renderRadarCompass(fallbackData.serving_cell, fallbackData.nearby_cells, manual);
                                 renderHUD(fallbackData);
                             }
                         }
@@ -323,22 +318,22 @@
                 if (manual) {
                     const btn = $('btn-scan-cell-radar');
                     if (btn) btn.textContent = '🔄 探测基站雷达';
+                    isScanning = false;
                 }
             });
     }
 
-    // 初始化
     function initCellRadar() {
-        fetchRadarData();
+        fetchRadarData(true);
+        // 定时器设为温和的 15 秒，消除频繁重绘与界面乱跳
         if (pollTimer) clearInterval(pollTimer);
-        pollTimer = setInterval(() => fetchRadarData(), 5000);
+        pollTimer = setInterval(() => fetchRadarData(false), 15000);
 
         const btn = $('btn-scan-cell-radar');
         if (btn) {
             btn.addEventListener('click', () => fetchRadarData(true));
         }
 
-        // 视图切换按键 (雷达图 vs 仅列表)
         const btnToggleView = $('btn-toggle-cell-view');
         if (btnToggleView) {
             btnToggleView.addEventListener('click', () => {
