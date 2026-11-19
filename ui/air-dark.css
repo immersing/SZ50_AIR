@@ -2301,3 +2301,42 @@ html[data-theme="dark"] .cell-radar-table-wrap .network-table b,
 [data-theme="dark"] .cell-radar-table-wrap .network-table b {
   color: #f8fafc !important;
 }
+
+/* 展锐转发加速 (SFP) 状态徽标与开关深色模式适配 */
+html[data-theme="dark"] .status-badge.active,
+[data-theme="dark"] .status-badge.active {
+  background: rgba(16, 185, 129, 0.18) !important;
+  color: #34d399 !important;
+  border: 1px solid rgba(52, 211, 153, 0.35) !important;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.15) !important;
+}
+
+html[data-theme="dark"] .status-badge.inactive,
+[data-theme="dark"] .status-badge.inactive {
+  background: rgba(148, 163, 184, 0.12) !important;
+  color: #94a3b8 !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+}
+
+/* 网络概览：锁 5G 极速 / 锁定当前小区 / 恢复全网自动 三按钮深色模式对齐与质感适配 */
+html[data-theme="dark"] .quick-lock-toolbar,
+[data-theme="dark"] .quick-lock-toolbar {
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-theme="dark"] .quick-lock-btn,
+[data-theme="dark"] .quick-lock-btn {
+  background: rgba(30, 41, 59, 0.6) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #e2e8f0 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .quick-lock-btn:hover,
+[data-theme="dark"] .quick-lock-btn:hover {
+  background: rgba(51, 65, 85, 0.85) !important;
+  border-color: #60a5fa !important;
+  color: #93c5fd !important;
+  box-shadow: 0 0 8px rgba(96, 165, 250, 0.25) !important;
+}

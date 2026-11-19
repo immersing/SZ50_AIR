@@ -1,10 +1,15 @@
 #!/bin/sh
 
 # 嵌入式 209MB 内存路由器专用 Go 运行时优化：
-# 降低 GOGC 避免内存囤积，限制软上限 GOMEMLIMIT=25MiB，限制并发核数 GOMAXPROCS=1 防止 CPU 100% 触发硬件看门狗复位。
-export GOGC=10
-export GOMEMLIMIT=25MiB
+# 降低 GOGC 避免内存囤积，限制软上限 GOMEMLIMIT=18MiB，强制归还物理页 GODEBUG=madvdontneed=1，严控在 38MB 以下。
+export GOGC=5
+export GOMEMLIMIT=18MiB
 export GOMAXPROCS=1
+export GODEBUG=madvdontneed=1
+export xray.ray.buffer.size=1
+export XRAY_RAY_BUFFER_SIZE=1
+export xray.buf.pool.size=64
+export XRAY_BUF_POOL_SIZE=64
 
 check_wifi_and_connman() {
     # 1. 检查 Wi-Fi 驱动，避免系统 rmmod 后热点丢失
@@ -38,8 +43,22 @@ check_wifi_and_connman() {
     done
 }
 
+check_proxy_memory() {
+    # 内存严管哨兵：严控 Xray 常驻内存在 38MB 以下 (38 * 1024 = 38912 KB)
+    for xpid in $(pidof xray 2>/dev/null); do
+        if [ -f "/proc/$xpid/status" ]; then
+            xrss=$(awk '/VmRSS/{print $2}' "/proc/$xpid/status" 2>/dev/null)
+            if [ -n "$xrss" ] && [ "$xrss" -gt 38912 ]; then
+                echo "[MemGuard] Xray PID $xpid VmRSS ${xrss}kB exceeds 38MB, reclaiming memory..." >/dev/kmsg
+                kill -9 "$xpid" 2>/dev/null
+            fi
+        fi
+    done
+}
+
 while true; do
     check_wifi_and_connman
+    check_proxy_memory
 
     if ! pidof admin-gateway >/dev/null 2>&1; then
         chmod +x /home/root/admin-auth/admin-gateway 2>/dev/null

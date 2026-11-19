@@ -1229,13 +1229,13 @@ func buildXrayConfig(outbound *ParsedOutbound, routingMode string, bypassList []
 			"cacheTTL":      3600,
 			"servers":       dnsServers,
 		},
-		// 限制并发缓冲与空闲连接，防止 209MB 内存路由器发生 OOM 崩溃
+		// 限制并发缓冲与空闲连接，防止 209MB 内存路由器发生 OOM 崩溃，严控常驻内存在 38MB 以下
 		"policy": map[string]interface{}{
 			"levels": map[string]interface{}{
 				"0": map[string]interface{}{
 					"handshake": 4,
-					"connIdle":  120,
-					"buffer":    256,
+					"connIdle":  20,
+					"buffer":    16,
 				},
 			},
 			"system": map[string]interface{}{
@@ -1449,9 +1449,14 @@ func (m *proxyManager) applyLocked() error {
 		// Start proxy core in background with start-stop-daemon and memory/CPU limits
 		startCmd := exec.Command("/sbin/start-stop-daemon", "-S", "-b", "-m", "-p", m.xrayPID, "-x", binPath, "--", "run", "-c", m.configPath)
 		startCmd.Env = append(os.Environ(),
-			"GOGC=10",          // 极致垃圾回收，杜绝常驻内存堆积
-			"GOMEMLIMIT=25MiB", // 严控在 25MiB，为基带与网络协议栈留足物理内存
-			"GOMAXPROCS=1",     // 单核并发，杜绝双核 CPU 瞬时拉满引发看门狗或低压复位
+			"GOGC=5",                 // 激进垃圾回收，杜绝常驻内存堆积
+			"GOMEMLIMIT=18MiB",       // 软内存上限设为 18MiB，严控驻留内存在 38MB 以下
+			"GOMAXPROCS=1",           // 单核并发，杜绝双核 CPU 瞬时拉满引发看门狗或低压复位
+			"GODEBUG=madvdontneed=1", // 关键：释放堆内存时强制向 Linux 内核立即归还物理页，避免 RSS 虚高停留
+			"xray.ray.buffer.size=1", // 严控流控缓冲区为 1KB 极简块
+			"XRAY_RAY_BUFFER_SIZE=1",
+			"xray.buf.pool.size=64",
+			"XRAY_BUF_POOL_SIZE=64",
 		)
 		if err := startCmd.Run(); err != nil {
 			return fmt.Errorf("启动 Xray 进程失败: %v", err)
