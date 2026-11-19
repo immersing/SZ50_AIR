@@ -86,6 +86,14 @@ func sessionRole(r *http.Request) (string,bool) {
 func validSession(r *http.Request) bool { _,ok:=sessionRole(r);return ok }
 
 func authHandler(c credentials, upstream, api string) http.Handler {
+ return createAuthHandler(c, upstream, api, false)
+}
+
+func portalHandler(c credentials, upstream, api string) http.Handler {
+ return createAuthHandler(c, upstream, api, true)
+}
+
+func createAuthHandler(c credentials, upstream, api string, isWebPortal bool) http.Handler {
  applyCred(c) // 装入认证哈希（幂等；生产环境 main 也会调一次）
  target, err := url.Parse(upstream); if err != nil { panic(err) }
  proxy := httputil.NewSingleHostReverseProxy(target)
@@ -107,21 +115,23 @@ func authHandler(c credentials, upstream, api string) http.Handler {
  return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
   w.Header().Set("Cache-Control", "no-store")
   select { case slots <- struct{}{}: defer func(){<-slots}(); default: http.Error(w,"Busy",503); return }
-  // 自建登录页（含浏览器自动请求的 favicon 与全站背景脚本）在认证之前处理 —— 它本身不需要认证
-  if r.URL.Path==loginPath {loginHandler(w,r);return}
-  if r.URL.Path==logoutPath {logoutHandler(w,r);return}
-  // 免登录放行所有嵌入式公共静态资源（样式表、脚本、图标、字体、图片），确保登录页面完整呈现
-  if isStaticAsset(r.URL.Path) && hasEmbeddedFile(r.URL.Path) {
-    serveEmbeddedStatic(w, r)
-    return
-  }
-  if r.URL.Path=="/favicon.ico" {
-    if hasEmbeddedFile("/favicon.ico") {
+  // 仅主 Web 门户处理内嵌登录页与免登录公共静态资源；纯代理端口（如网页终端 ttyd）绝不拦截
+  if isWebPortal {
+    if r.URL.Path==loginPath {loginHandler(w,r);return}
+    if r.URL.Path==logoutPath {logoutHandler(w,r);return}
+    // 免登录放行所有嵌入式公共静态资源（样式表、脚本、图标、字体、图片），确保登录页面完整呈现
+    if isStaticAsset(r.URL.Path) && hasEmbeddedFile(r.URL.Path) {
       serveEmbeddedStatic(w, r)
-    } else {
-      w.WriteHeader(http.StatusNoContent)
+      return
     }
-    return
+    if r.URL.Path=="/favicon.ico" {
+      if hasEmbeddedFile("/favicon.ico") {
+        serveEmbeddedStatic(w, r)
+      } else {
+        w.WriteHeader(http.StatusNoContent)
+      }
+      return
+    }
   }
   u,p,ok := r.BasicAuth()
   // 主动退出过的浏览器：不再接受它缓存里的 Basic 凭据，否则会被静默重新登录
@@ -180,7 +190,7 @@ func authHandler(c credentials, upstream, api string) http.Handler {
     }
    }
   }
-  if r.URL.Path=="/air-api/whoami" {jsonReply(w,200,map[string]string{"role":role});return}
+  if strings.HasPrefix(r.URL.Path,"/air-api/whoami") {jsonReply(w,200,map[string]string{"role":role});return}
   if r.URL.Path=="/air-api/credentials" {credentialsHandler(w,r);return}
   if r.URL.Path=="/air-api/speedtest" {internetSpeed.ServeHTTP(w,r);return}
   if r.URL.Path=="/air-api/wifi-security" {wifiSecurity.ServeHTTP(w,r);return}
@@ -190,24 +200,28 @@ func authHandler(c credentials, upstream, api string) http.Handler {
   if r.URL.Path=="/air-api/traffic/stream" {trafficGateway.ServeStream(w,r);return}
   if r.URL.Path=="/air-api/monitor" {deviceMonitor.ServeHTTP(w,r);return}
   if r.URL.Path=="/air-api/traffic" || strings.HasPrefix(r.URL.Path,"/air-api/traffic/") {
-   if r.URL.Path=="/air-api/traffic/daily" {proxyService.ServeDailyVnstat(w,r);return}
-   if r.URL.Path=="/air-api/traffic/vnstatd" {trafficStats.ServeVnstatdHTTP(w,r);return}
-   trafficStats.ServeHTTP(w,r)
-   return
+    if r.URL.Path=="/air-api/traffic/daily" {proxyService.ServeDailyVnstat(w,r);return}
+    if r.URL.Path=="/air-api/traffic/vnstatd" {trafficStats.ServeVnstatdHTTP(w,r);return}
+    trafficStats.ServeHTTP(w,r)
+    return
   }
   if strings.HasPrefix(r.URL.Path,"/air-api/proxy") || strings.HasPrefix(r.URL.Path,"/air-api/network") {proxyService.ServeHTTP(w,r);return}
   if r.URL.Path=="/air-api/charge" || strings.HasPrefix(r.URL.Path,"/air-api/charge/") {chargeManager.ServeHTTP(w,r);return}
   if strings.HasPrefix(r.URL.Path,"/air-api/system/") || r.URL.Path=="/air-api/system" {systemManager.ServeHTTP(w,r);return}
   if strings.HasPrefix(r.URL.Path,"/air-api/") {wifiDevices.ServeHTTP(w,r);return}
-  // 底层原生 API（如 /api/get/network、/api/exec/atcmd 等）反向代理至原版后端
-  if r.URL.Path=="/api" || strings.HasPrefix(r.URL.Path,"/api/") {
-    proxy.ServeHTTP(w,r)
-    return
-  }
-  // 静态 Web 资源（HTML、CSS、JS、图片等）：直接从内嵌二进制内存中零 I/O 极速响应
-  if hasEmbeddedFile(r.URL.Path) {
-    serveEmbeddedStatic(w,r)
-    return
+
+  // 仅主 Web 门户在内存中响应内嵌静态文件与拦截底层 API；纯代理端口（如 17681 网页终端 ttyd）绝不拦截
+  if isWebPortal {
+    // 底层原生 API（如 /api/get/network、/api/exec/atcmd 等）反向代理至原版后端
+    if r.URL.Path=="/api" || strings.HasPrefix(r.URL.Path,"/api/") {
+      proxy.ServeHTTP(w,r)
+      return
+    }
+    // 静态 Web 资源（HTML、CSS、JS、图片等）：直接从内嵌二进制内存中零 I/O 极速响应
+    if hasEmbeddedFile(r.URL.Path) {
+      serveEmbeddedStatic(w,r)
+      return
+    }
   }
   proxy.ServeHTTP(w,r)
  })
@@ -232,13 +246,14 @@ func main() {
   listen int
   target int
   api    string
+  isWeb  bool
  }
  routes := []portRoute{
-  {listen: 80, target: 8080, api: "127.0.0.1:8080"},
-  {listen: 18080, target: 8080, api: "127.0.0.1:8080"},
-  {listen: 18081, target: 8080, api: ""},
-  {listen: 17681, target: 7681, api: ""},
-  {listen: 19998, target: 9998, api: ""},
+  {listen: 80, target: 8080, api: "127.0.0.1:8080", isWeb: true},
+  {listen: 18080, target: 8080, api: "127.0.0.1:8080", isWeb: true},
+  {listen: 18081, target: 8080, api: "", isWeb: false},
+  {listen: 17681, target: 7681, api: "", isWeb: false},
+  {listen: 19998, target: 9998, api: "", isWeb: false},
  }
  type service struct { listener net.Listener; handler http.Handler }
  var services []service
@@ -249,7 +264,13 @@ func main() {
    if rt.listen != 80 { log.Fatal(e) }
    continue
   }
-  services=append(services,service{listener,authHandler(c,fmt.Sprintf("http://127.0.0.1:%d",rt.target),rt.api)})
+  var h http.Handler
+  if rt.isWeb {
+   h = portalHandler(c, fmt.Sprintf("http://127.0.0.1:%d", rt.target), rt.api)
+  } else {
+   h = authHandler(c, fmt.Sprintf("http://127.0.0.1:%d", rt.target), rt.api)
+  }
+  services=append(services,service{listener,h})
  }
  for _,s:=range services {
   srv:= &http.Server{Handler:s.handler, ReadHeaderTimeout:10*time.Second,ReadTimeout:60*time.Second, IdleTimeout:30*time.Second,MaxHeaderBytes:32768}

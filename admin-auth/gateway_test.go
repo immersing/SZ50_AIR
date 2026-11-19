@@ -19,7 +19,7 @@ func TestAPIAndPost(t *testing.T){
 }
 
 func TestEmbeddedWebUI(t *testing.T){
- h:=authHandler(credentials{"admin","test-password"},"http://127.0.0.1:1","")
+ h:=portalHandler(credentials{"admin","test-password"},"http://127.0.0.1:1","")
  // 匿名访问公共静态文件：必须放行
  r1:=httptest.NewRequest("GET","/air-ui.css",nil)
  w1:=httptest.NewRecorder()
@@ -34,5 +34,21 @@ func TestEmbeddedWebUI(t *testing.T){
  if w2.Code!=200 { t.Fatalf("expected 200 for authenticated index, got %d", w2.Code) }
  if !strings.Contains(w2.Body.String(), "<!DOCTYPE html>") && !strings.Contains(w2.Body.String(), "<html") {
   t.Fatalf("expected html content, got: %s", w2.Body.String()[:min(len(w2.Body.String()), 100)])
+ }
+}
+
+func TestProxyPortPassThrough(t *testing.T){
+ // 纯代理端口（如 17681 终端端口，isWebPortal=false）：访问 / 必须透传给后端，绝不能被内嵌静态文件拦截
+ upstream:=httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
+  w.Write([]byte("ttyd-terminal-content"))
+ }))
+ defer upstream.Close()
+ h:=authHandler(credentials{"admin","test-password"},upstream.URL,"")
+ r:=httptest.NewRequest("GET","/",nil)
+ r.SetBasicAuth("admin","test-password")
+ w:=httptest.NewRecorder()
+ h.ServeHTTP(w,r)
+ if w.Code!=200 || w.Body.String()!="ttyd-terminal-content"{
+  t.Fatalf("expected ttyd-terminal-content from upstream, got %d %s", w.Code, w.Body.String())
  }
 }
