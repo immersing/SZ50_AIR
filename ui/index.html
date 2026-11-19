@@ -124,34 +124,7 @@
 
 
    </article>
-    <!-- 主页 USB 虚拟网卡模式卡片 -->
-    <article class="info-card" id="home-usb-mode-card">
-      <div class="card-header">
-        <div class="card-heading">
-          <svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg>
-          <div><div class="card-title">USB 网卡模式</div></div>
-        </div>
-        <span class="pill" id="home-usb-mode-badge" style="background:#2563eb;color:#fff;font-weight:700;">RNDIS</span>
-      </div>
-      <div style="font-size:12px;color:var(--text-secondary,#64748b);margin-bottom:10px;">USB 连接电脑时的虚拟以太网驱动协议：</div>
-      <div class="home-usb-group" style="display:flex;flex-direction:column;gap:8px;">
-        <button type="button" class="home-usb-btn" id="home-usb-rndis" onclick="switchHomeUsbMode('rndis')" style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:8px;border:1px solid #2563eb;background:#2563eb;color:#ffffff;cursor:pointer;font-weight:700;font-size:12px;transition:all 0.2s;">
-          <span>💻 RNDIS (Windows 推荐)</span>
-          <span class="home-usb-check" id="check-rndis" style="font-size:11px;">● 活跃</span>
-        </button>
-        <button type="button" class="home-usb-btn" id="home-usb-ncm" onclick="switchHomeUsbMode('ncm')" style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.3);background:transparent;color:var(--text-primary,#334155);cursor:pointer;font-weight:600;font-size:12px;transition:all 0.2s;">
-          <span>🚀 NCM (macOS / Linux / Win11)</span>
-          <span class="home-usb-check" id="check-ncm" style="display:none;font-size:11px;">● 活跃</span>
-        </button>
-        <button type="button" class="home-usb-btn" id="home-usb-ecm" onclick="switchHomeUsbMode('ecm')" style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.3);background:transparent;color:var(--text-primary,#334155);cursor:pointer;font-weight:600;font-size:12px;transition:all 0.2s;">
-          <span>🌐 ECM (标准通用免驱)</span>
-          <span class="home-usb-check" id="check-ecm" style="display:none;font-size:11px;">● 活跃</span>
-        </button>
-      </div>
-      <div style="font-size:11px;color:#94a3b8;margin-top:10px;line-height:1.4;">
-        提示：切换模式后后台会自动执行网桥自愈（约 2 秒），以太网将自动刷新重新获得 IP。
-      </div>
-    </article>
+    
 
 
 
@@ -4191,6 +4164,51 @@ apple.com
 
 
     </div>
+    <!-- USB 虚拟网卡模式设置卡片 -->
+    <div class="setting-card">
+        <div class="card-header">
+            <div class="card-title-group">
+                <span class="card-icon">🔌</span>
+                <div>
+                    <h2 class="card-title">USB 虚拟网卡模式</h2>
+                    <p class="card-desc">配置随身 WiFi 连接电脑时的虚拟以太网驱动协议</p>
+                </div>
+            </div>
+            <div class="card-control">
+                <span class="status-badge active" id="sys-usb-mode-badge" style="background:#2563eb;color:#ffffff;font-weight:700;">RNDIS</span>
+            </div>
+        </div>
+        <div class="usb-mode-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px;">
+            <button type="button" class="usb-mode-btn active" id="sys-usb-rndis" onclick="switchSysUsbMode('rndis')" style="display:flex;flex-direction:column;align-items:flex-start;padding:14px 16px;border-radius:10px;border:1px solid #2563eb;background:#2563eb;color:#ffffff;cursor:pointer;transition:all 0.2s;text-align:left;box-shadow:0 4px 12px rgba(37,99,235,0.25);">
+                <div class="usb-mode-name" style="font-size:14px;font-weight:700;color:#ffffff;margin-bottom:4px;display:flex;align-items:center;gap:6px;">
+                    💻 RNDIS 模式
+                </div>
+                <div class="usb-mode-desc" style="font-size:11px;color:rgba(255,255,255,0.85);line-height:1.4;">
+                    Windows PC 默认高速免驱，开箱即用稳定连接
+                </div>
+            </button>
+            <button type="button" class="usb-mode-btn" id="sys-usb-ncm" onclick="switchSysUsbMode('ncm')" style="display:flex;flex-direction:column;align-items:flex-start;padding:14px 16px;border-radius:10px;border:1px solid rgba(148,163,184,0.3);background:transparent;color:var(--text-primary,#334155);cursor:pointer;transition:all 0.2s;text-align:left;">
+                <div class="usb-mode-name" style="font-size:14px;font-weight:700;color:var(--text-primary,#0f172a);margin-bottom:4px;display:flex;align-items:center;gap:6px;">
+                    🚀 NCM 模式
+                </div>
+                <div class="usb-mode-desc" style="font-size:11px;color:var(--text-secondary,#64748b);line-height:1.4;">
+                    现代网络控制模型，macOS / Linux / Win11 高速
+                </div>
+            </button>
+            <button type="button" class="usb-mode-btn" id="sys-usb-ecm" onclick="switchSysUsbMode('ecm')" style="display:flex;flex-direction:column;align-items:flex-start;padding:14px 16px;border-radius:10px;border:1px solid rgba(148,163,184,0.3);background:transparent;color:var(--text-primary,#334155);cursor:pointer;transition:all 0.2s;text-align:left;">
+                <div class="usb-mode-name" style="font-size:14px;font-weight:700;color:var(--text-primary,#0f172a);margin-bottom:4px;display:flex;align-items:center;gap:6px;">
+                    🌐 ECM 模式
+                </div>
+                <div class="usb-mode-desc" style="font-size:11px;color:var(--text-secondary,#64748b);line-height:1.4;">
+                    标准以太网模型，通用免驱兼容协议
+                </div>
+            </button>
+        </div>
+        <div class="card-note" style="margin-top:14px;">
+            <p><strong>说明：</strong>切换模式后，系统后台会自动执行网卡重构与网桥自愈（耗时约 2 秒），以太网将自动刷新重新获得 IP，保持全网畅通。</p>
+        </div>
+    </div>
+
 
 
 
@@ -7741,9 +7759,9 @@ function getISP(iccid) {
         });
     }
 
-    window.switchHomeUsbMode = function(targetMode) {
+    window.switchSysUsbMode = function(targetMode) {
         if (!confirm('确定切换 USB 虚拟网卡为 ' + targetMode.toUpperCase() + ' 模式吗？\n切换过程中设备将重新枚举并在 2 秒内自动接入网桥自愈。')) return;
-        var badge = document.getElementById('home-usb-mode-badge');
+        var badge = document.getElementById('sys-usb-mode-badge');
         if (badge) badge.textContent = '切换中…';
         fetch('/air-api/system/usb-mode', {
             method: 'POST',
@@ -7751,7 +7769,7 @@ function getISP(iccid) {
             body: JSON.stringify({mode: targetMode})
         }).then(function(r){ return r.json(); }).then(function(d){
             if (d && d.ok) {
-                applyHomeUsbUI(targetMode);
+                applySysUsbUI(targetMode);
                 alert('已切换至 ' + targetMode.toUpperCase() + ' 模式！后台已自动完成网桥自愈。');
             } else {
                 alert('切换失败: ' + ((d && d.error) || '未知错误'));
@@ -7761,12 +7779,12 @@ function getISP(iccid) {
         });
     };
 
-    function applyHomeUsbUI(curMode) {
-        var badge = document.getElementById('home-usb-mode-badge');
+    function applySysUsbUI(curMode) {
+        var badge = document.getElementById('sys-usb-mode-badge');
         if (badge) badge.textContent = curMode.toUpperCase();
         ['rndis', 'ncm', 'ecm'].forEach(function(m){
-            var btn = document.getElementById('home-usb-' + m);
-            var chk = document.getElementById('check-' + m);
+            var btn = document.getElementById('sys-usb-' + m);
+            var chk = document.getElementById('sys-check-' + m);
             if (btn) {
                 if (m === curMode) {
                     btn.style.background = '#2563eb';
@@ -7785,12 +7803,12 @@ function getISP(iccid) {
         });
     }
 
-    function fetchHomeUsbMode() {
+    function fetchSysUsbMode() {
         fetch('/air-api/system/usb-mode', {cache: 'no-store'}).then(function(r){ return r.json(); }).then(function(d){
-            if (d && d.ok && d.mode) applyHomeUsbUI(d.mode);
+            if (d && d.ok && d.mode) applySysUsbUI(d.mode);
         }).catch(function(){});
     }
-    fetchHomeUsbMode();
+    fetchSysUsbMode();
 })();
 
 /* 首页蜂窝网络与基站快捷锁频/锁基站控制 */
@@ -7891,9 +7909,9 @@ function getISP(iccid) {
         });
     }
 
-    window.switchHomeUsbMode = function(targetMode) {
+    window.switchSysUsbMode = function(targetMode) {
         if (!confirm('确定切换 USB 虚拟网卡为 ' + targetMode.toUpperCase() + ' 模式吗？\n切换过程中设备将重新枚举并在 2 秒内自动接入网桥自愈。')) return;
-        var badge = document.getElementById('home-usb-mode-badge');
+        var badge = document.getElementById('sys-usb-mode-badge');
         if (badge) badge.textContent = '切换中…';
         fetch('/air-api/system/usb-mode', {
             method: 'POST',
@@ -7901,7 +7919,7 @@ function getISP(iccid) {
             body: JSON.stringify({mode: targetMode})
         }).then(function(r){ return r.json(); }).then(function(d){
             if (d && d.ok) {
-                applyHomeUsbUI(targetMode);
+                applySysUsbUI(targetMode);
                 alert('已切换至 ' + targetMode.toUpperCase() + ' 模式！后台已自动完成网桥自愈。');
             } else {
                 alert('切换失败: ' + ((d && d.error) || '未知错误'));
@@ -7911,12 +7929,12 @@ function getISP(iccid) {
         });
     };
 
-    function applyHomeUsbUI(curMode) {
-        var badge = document.getElementById('home-usb-mode-badge');
+    function applySysUsbUI(curMode) {
+        var badge = document.getElementById('sys-usb-mode-badge');
         if (badge) badge.textContent = curMode.toUpperCase();
         ['rndis', 'ncm', 'ecm'].forEach(function(m){
-            var btn = document.getElementById('home-usb-' + m);
-            var chk = document.getElementById('check-' + m);
+            var btn = document.getElementById('sys-usb-' + m);
+            var chk = document.getElementById('sys-check-' + m);
             if (btn) {
                 if (m === curMode) {
                     btn.style.background = '#2563eb';
@@ -7935,11 +7953,11 @@ function getISP(iccid) {
         });
     }
 
-    function fetchHomeUsbMode() {
+    function fetchSysUsbMode() {
         fetch('/air-api/system/usb-mode', {cache: 'no-store'}).then(function(r){ return r.json(); }).then(function(d){
-            if (d && d.ok && d.mode) applyHomeUsbUI(d.mode);
+            if (d && d.ok && d.mode) applySysUsbUI(d.mode);
         }).catch(function(){});
     }
-    fetchHomeUsbMode();
+    fetchSysUsbMode();
 })();
 </script><script src="/air-security.js?v=2.14"></script><script src="/air-wifi-radar.js?v=2.19"></script><script src="/air-cell-radar.js?v=1.0"></script><script src="/air-role.js?v=1.3"></script></body></html>
