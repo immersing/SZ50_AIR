@@ -529,8 +529,12 @@
             });
         });
         
-        // 显示提示消息
+        // 显示提示消息（统一走全局 Liquid Glass Toast）
         function showToast(text, type = '') {
+            if (typeof window.airToast === 'function') {
+                window.airToast(text, type);
+                return;
+            }
             const toast = document.getElementById('wifi-toast');
             const toastText = document.getElementById('wifi-toast-text');
             

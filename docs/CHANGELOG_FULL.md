@@ -1182,4 +1182,23 @@ POST /air-api/proxy/udp  {"ipv6_reject": null}
     - 仓库建立 `v2.0.0-xray-stable`（Xray 稳定版）与 `v2.1.0-singbox-ready`（Sing-box 实验版）双标签留档；
     - 系统默认维持 Xray 稳定版运行，若需回退或发现不稳定，直接移除 sing-box 即可秒级平滑回退，保障生产环境坚若磐石。
 
+#### 29. VPS 运维集成、链式代理支持、代理稳定性加固与全站 UI 收敛优化（2026-11-26）
+- **VPS 运维模块上线**：
+  - 后端新增 `vps.go`（`/air-api/vps/status`、`/air-api/vps/exec` 等接口），集成服务器快捷维护指令（刷新状态、获取节点链接、本月流量、系统资源、服务日志、连通测试、系统更新、重启 sing-box 红色警示按钮及底部右对齐的 SNI 伪装域名切换控制）。
+  - 侧边栏与主界面新增「VPS 运维」页面，样式保持 Liquid Glass 统一设计。
+- **链式代理（Proxy Chaining）**：
+  - 后端 `proxy.go` 新增 `ChainEnabled` / `ChainNodeID` 状态持久化与 `POST /air-api/proxy/chain` 接口，新增 `buildXrayConfigWithChain` 为落地节点出站注入 `streamSettings.sockopt.dialerProxy: "proxy-hop"` 并追加前置中转节点 `proxy-hop`。
+  - `applyLocked` 与 `ensureIptablesLinked` 同步校验前置节点不可自环/缺失，并通过 `mergeServerIPStrings` 将前置节点 IP 一并纳入 `proxy_iptables.sh` bypass 白名单。
+  - 前端「代理设置」新增「链式代理」卡片，支持开关切换、自动过滤落地节点的前置节点选择与状态实时回显；补充 `TestProxyChainConfig` 单元测试。
+- **代理可靠性与订阅管理加固**：
+  - 支持 VLESS/Trojan TLS 及 Reality `fingerprint` 解析、DNS 缓存 `cacheTTL: 120`、域名 IP 漂移白名单刷新及与 `netlink_bridge.go` 网卡重连规则自愈联动。
+  - 修复连续导入订阅时因毫秒级时间戳碰撞导致 `sub_id` 冲突的问题（新增 `nextSubIDLocked`）。
+- **全站 UI 巡检收敛与二进制瘦身**：
+  - 修复 `index.html` `<head>` 末尾孤立 `</style>` 标签，为「快捷调试」「AT 控制台」「网页终端」补齐一致的 `<p>` 副标题。
+  - 扩展 `air-confirm.js`（新增 `airAlert`、`airPrompt`、`airToast`），全面替换 `air-vps.js`、`air-cell-radar.js`、`air-devices.js`、`air-proxy.js` 中残留的浏览器原生 `alert`/`confirm`/`prompt` 弹窗。
+  - 规范 5 个样式文件中的深色选择器为 `html[data-theme="dark"]`，清理未使用的静态目录与冗余脚本（`webui/inner-pages/`、`webui/templates/`、`webui/__pycache__/`、`probe_capabilities.py`、`test-btn-center.png`），内嵌后 `admin-gateway` ARM64 二进制体积从 `12.38 MB` 精简至 `11.93 MB`。
+  - 统一全站 Toast（`air-proxy.js` 移除实心背景覆盖，`air-system.js`、`air-page-wifi.js`、`air-page-liuliang.js` 收口接入全局 Liquid Glass `airToast`）；`air-vps.css`、`.chain-node-select`、`.sniffer-select`、`.chart-device-dropdown` 按钮与下拉框接入 `--btn-*` 与 `--ui-btn-radius` 设计令牌；将 `index.html` 3 处 `.toggle-slider` 统一收口为 `.slider`；并修复 `proxy.go` 单节点连续导入时的 `proxyNodeSeq` 原子 ID 碰撞问题。
+  - **原版 UI 系统性精修**：在 `index.html` `<svg class="symbol-library">` 补全线性矢量图标库，将代理设置、快捷锁频、基站雷达、电池设置、低电量横幅、访客认证、Wi-Fi 与系统设置（含 `&#128273;` / `&#128682;` 实体）中的全部静态与动态彩色 Emoji 清零替换为统一描边单色 `.ui-ico` SVG 图标并统一 `.card-badge-icon` / `.card-icon` / `.air-charge-icon-wrap` 磨砂徽章容器；为「代理设置」进阶卡片（UDP 与 IPv6 策略、链式代理、代理排除名单）增加基于 `grid-template-rows` 的丝滑手风琴折叠动画与状态记忆，并紧凑化首屏指标/模式网格；统一全站物理阻尼过渡动画体系（`--ease-spring` / `--ease-snap`、切页淡入、按钮按压回弹、开关轻弹、实时数值 `tabular-nums` 等宽防抖动、运行状态胶囊呼吸灯与选中节点左侧指示竖条）。
+  - 全套 Go 单元测试（`.\admin-auth\build.ps1`）通过并推送至设备验证在线运行。
+
 

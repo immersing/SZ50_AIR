@@ -64,25 +64,86 @@ let currentAction = '';
             });
         }
         
-        // 显示顶部下拉提示框
+        // 显示顶部下拉提示框（统一走全局 Liquid Glass Toast）
         function showToast(text, type = 'success') {
+            if (typeof window.airToast === 'function') {
+                window.airToast(text, type);
+                return;
+            }
             const toast = document.getElementById('sys-toast');
             if (!toast) { return; }
-            // 祖先上只要有 transform（切页动画会留下），fixed 就会相对它定位而不是视口，
-            // 所以先把它挪到 body 直接子级，保证「从窗口顶部滑入」。
             if (toast.parentElement !== document.body) { document.body.appendChild(toast); }
             const toastText = document.getElementById('sys-toast-text');
             if (toastText) { toastText.textContent = text; }
-            toast.style.background = (type === 'error') ? '#e05252' : '#4caf50';
-            toast.classList.add('show');
-            toast.style.transform = 'translate(-50%, 0)';          // 从上方滑入
+            toast.style.background = '';
+            toast.className = 'proxy-toast show ' + ((type === 'error') ? 'error' : 'success');
             if (toast.timeoutId) { clearTimeout(toast.timeoutId); }
             toast.timeoutId = setTimeout(function () {
                 toast.classList.remove('show');
-                toast.style.transform = 'translate(-50%, -200%)';  // 自动收起
-            }, 2600);
+            }, 2800);
         }
         
+        // 系统运行模式读取与切换 (normal / download / game / eco)
+        const sysModeLabels = {
+            normal: '平衡模式',
+            download: '下载模式',
+            game: '游戏模式',
+            eco: '省电模式'
+        };
+
+        function applySystemModeUI(mode, gov, desc) {
+            const badge = document.getElementById('sys-mode-badge');
+            const note = document.getElementById('sys-mode-note');
+            ['normal', 'download', 'game', 'eco'].forEach(m => {
+                const btn = document.getElementById('sys-mode-' + m);
+                if (btn) btn.classList.toggle('active', m === mode);
+            });
+            if (badge) {
+                const label = sysModeLabels[mode] || '平衡模式';
+                badge.textContent = gov ? `${label} · ${gov}` : label;
+                badge.className = 'status-badge active';
+            }
+            if (note && desc) {
+                note.innerHTML = '<strong>当前生效：</strong>' + desc;
+            }
+        }
+
+        async function fetchSystemMode() {
+            const badge = document.getElementById('sys-mode-badge');
+            try {
+                const resp = await fetch('/air-api/system/mode', { cache: 'no-store' });
+                if (!resp.ok) throw new Error('读取系统模式失败');
+                const data = await resp.json();
+                applySystemModeUI(data.mode || 'normal', data.cpu_governor || '', data.description || '');
+            } catch (e) {
+                if (badge) {
+                    badge.textContent = '读取失败';
+                    badge.className = 'status-badge inactive';
+                }
+            }
+        }
+
+        async function switchSystemMode(mode) {
+            const btns = ['normal', 'download', 'game', 'eco'].map(m => document.getElementById('sys-mode-' + m)).filter(Boolean);
+            btns.forEach(b => b.disabled = true);
+            try {
+                const resp = await fetch('/air-api/system/mode', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mode })
+                });
+                const data = await resp.json();
+                if (!resp.ok || !data.ok) throw new Error(data.error || '切换模式失败');
+                await fetchSystemMode();
+                await fetchSFPStatus();
+                showToast('已切换至' + (sysModeLabels[mode] || mode), 'success');
+            } catch (e) {
+                showToast('切换系统模式失败: ' + e.message, 'error');
+            } finally {
+                btns.forEach(b => b.disabled = false);
+            }
+        }
+
         // 展锐转发加速 (SFP) 读取与切换
         async function fetchSFPStatus() {
             const toggle = document.getElementById('sfp-toggle');
@@ -131,7 +192,8 @@ let currentAction = '';
                 console.error('SFP toggle error:', e);
                 showToast('设置失败: ' + e.message, 'error');
                 if (toggle) toggle.checked = !checked;
-                fetchSFPStatus();
+                fetchSystemMode();
+            fetchSFPStatus();
             } finally {
                 if (toggle) toggle.disabled = false;
             }
@@ -217,6 +279,7 @@ let currentAction = '';
             // 「顶部居中」就不准了（实测 left:50% 被算成 section 宽度的一半 = 598px 而非视口的一半）。
             const c = document.getElementById('confirmation');
             if (c && c.parentElement !== document.body) { document.body.appendChild(c); }
+            fetchSystemMode();
             fetchSFPStatus();
             document.getElementById('pwd-save').addEventListener('click', saveCredentials);
             document.getElementById('logout-btn').addEventListener('click', showLogoutConfirm);
@@ -238,5 +301,5 @@ let currentAction = '';
         // 动态加载时 DOMContentLoaded 已经过去，所以这里立刻执行一次
         if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', airInitSystemPage); }
         else { airInitSystemPage(); }
-window.toggleSFP=toggleSFP;window.showConfirmation=showConfirmation;window.hideConfirmation=hideConfirmation;
+window.switchSystemMode=switchSystemMode;window.toggleSFP=toggleSFP;window.showConfirmation=showConfirmation;window.hideConfirmation=hideConfirmation;
 })();

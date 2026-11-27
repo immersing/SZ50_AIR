@@ -134,9 +134,10 @@ func newDeviceService(path string) *deviceService {
 					continue
 				}
 				d.MAC = cMAC
-				// 冷启动时物理链路尚未探测，统一初始化为离线状态
+				// 冷启动时物理链路尚未探测，统一初始化为离线状态并清空过期 IP，防止误占在线设备 IP
 				d.Online = false
 				d.Connected = nil
+				d.Addresses = []string{}
 
 				// Note 属性严格从权威备注表绑定，保证单一数据源
 				if n, ok := s.notes[cMAC]; ok {
@@ -563,6 +564,9 @@ func (s *deviceService) start() {
 		ticker := time.NewTicker(15 * time.Second)
 		defer ticker.Stop()
 		for range ticker.C {
+			if systemManager != nil && systemManager.shouldPauseAllPolling() {
+				continue
+			}
 			s.refresh()
 		}
 	}()

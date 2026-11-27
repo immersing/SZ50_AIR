@@ -1416,10 +1416,12 @@ html[data-theme="dark"] .device-proxy-slider {
    DOM 顺序固定为「2.4G 在前、/5G 在后」（air-page-wifi.js:170/172/266/270），
    故用 :first-child / :last-child 判断是哪一半在用。
    ⚠️ 浅色模式同一套配色写在 `air-page-wifi.css` 末尾，改一侧记得同步另一侧。 */
+html[data-theme="dark"] #switch-mode .slider,
 html[data-theme="dark"] #switch-mode .toggle-slider {
   background: #f97316 !important;
   box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.35) !important;
 }
+html[data-theme="dark"] #switch-mode input:checked + .slider,
 html[data-theme="dark"] #switch-mode input:checked + .toggle-slider {
   background: #3b82f6 !important;
   box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.38) !important;
@@ -1670,7 +1672,9 @@ html.air-theme-fading :is(
   #radar-scan-status,
   #sendAtCommandBtn,
   #speed-stop,
+  #switch-mode .slider,
   #switch-mode .toggle-slider,
+  #switch-mode input:checked + .slider,
   #switch-mode input:checked + .toggle-slider,
   #tfcweb-section [id^="apply-"],
   #toast,
@@ -2240,71 +2244,71 @@ html[data-theme="dark"] .device-limits input:focus {
 
 /* 蜂窝基站设置 (air-cell-radar) 深色模式高对比度增强 */
 html[data-theme="dark"] .cell-radar-card,
-[data-theme="dark"] .cell-radar-card {
+html[data-theme="dark"] .cell-radar-card {
   background: rgba(30, 41, 59, 0.72) !important;
   border-color: rgba(255, 255, 255, 0.09) !important;
   color: #e2e8f0 !important;
 }
 
 html[data-theme="dark"] .cell-radar-title-box h3,
-[data-theme="dark"] .cell-radar-title-box h3 {
+html[data-theme="dark"] .cell-radar-title-box h3 {
   color: #f8fafc !important;
 }
 
 html[data-theme="dark"] .cell-radar-score-label,
-[data-theme="dark"] .cell-radar-score-label {
+html[data-theme="dark"] .cell-radar-score-label {
   color: #f1f5f9 !important;
 }
 
 html[data-theme="dark"] .cell-radar-score-desc,
-[data-theme="dark"] .cell-radar-score-desc {
+html[data-theme="dark"] .cell-radar-score-desc {
   color: #94a3b8 !important;
 }
 
 html[data-theme="dark"] .cell-radar-stat-box,
-[data-theme="dark"] .cell-radar-stat-box {
+html[data-theme="dark"] .cell-radar-stat-box {
   background: rgba(15, 23, 42, 0.6) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 html[data-theme="dark"] .cell-radar-stat-label,
-[data-theme="dark"] .cell-radar-stat-label {
+html[data-theme="dark"] .cell-radar-stat-label {
   color: #94a3b8 !important;
 }
 
 html[data-theme="dark"] .cell-radar-stat-val,
-[data-theme="dark"] .cell-radar-stat-val {
+html[data-theme="dark"] .cell-radar-stat-val {
   color: #f8fafc !important;
 }
 
 html[data-theme="dark"] .cell-radar-btn,
-[data-theme="dark"] .cell-radar-btn {
+html[data-theme="dark"] .cell-radar-btn {
   background: rgba(30, 41, 59, 0.85) !important;
   color: #e2e8f0 !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 html[data-theme="dark"] .cell-radar-table-wrap .network-table th,
-[data-theme="dark"] .cell-radar-table-wrap .network-table th {
+html[data-theme="dark"] .cell-radar-table-wrap .network-table th {
   background: rgba(15, 23, 42, 0.75) !important;
   color: #94a3b8 !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 html[data-theme="dark"] .cell-radar-table-wrap .network-table td,
-[data-theme="dark"] .cell-radar-table-wrap .network-table td {
+html[data-theme="dark"] .cell-radar-table-wrap .network-table td {
   color: #cbd5e1 !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
 }
 
 html[data-theme="dark"] .cell-radar-table-wrap .network-table b,
-[data-theme="dark"] .cell-radar-table-wrap .network-table b {
+html[data-theme="dark"] .cell-radar-table-wrap .network-table b {
   color: #f8fafc !important;
 }
 
 /* 展锐转发加速 (SFP) 状态徽标与开关深色模式适配 */
 html[data-theme="dark"] .status-badge.active,
-[data-theme="dark"] .status-badge.active {
+html[data-theme="dark"] .status-badge.active {
   background: rgba(16, 185, 129, 0.18) !important;
   color: #34d399 !important;
   border: 1px solid rgba(52, 211, 153, 0.35) !important;
@@ -2312,7 +2316,7 @@ html[data-theme="dark"] .status-badge.active,
 }
 
 html[data-theme="dark"] .status-badge.inactive,
-[data-theme="dark"] .status-badge.inactive {
+html[data-theme="dark"] .status-badge.inactive {
   background: rgba(148, 163, 184, 0.12) !important;
   color: #94a3b8 !important;
   border: 1px solid rgba(148, 163, 184, 0.2) !important;
@@ -2320,13 +2324,13 @@ html[data-theme="dark"] .status-badge.inactive,
 
 /* 网络概览：锁 5G 极速 / 锁定当前小区 / 恢复全网自动 三按钮深色模式对齐与质感适配 */
 html[data-theme="dark"] .quick-lock-toolbar,
-[data-theme="dark"] .quick-lock-toolbar {
+html[data-theme="dark"] .quick-lock-toolbar {
   border-top-color: rgba(255, 255, 255, 0.08) !important;
   border-bottom-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 html[data-theme="dark"] .quick-lock-btn,
-[data-theme="dark"] .quick-lock-btn {
+html[data-theme="dark"] .quick-lock-btn {
   background: rgba(30, 41, 59, 0.6) !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
   color: #e2e8f0 !important;
@@ -2334,7 +2338,7 @@ html[data-theme="dark"] .quick-lock-btn,
 }
 
 html[data-theme="dark"] .quick-lock-btn:hover,
-[data-theme="dark"] .quick-lock-btn:hover {
+html[data-theme="dark"] .quick-lock-btn:hover {
   background: rgba(51, 65, 85, 0.85) !important;
   border-color: #60a5fa !important;
   color: #93c5fd !important;

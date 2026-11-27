@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f5f7fb"><title>网络概览 · SZ50 AIR</title><script>(function(){var t=localStorage.getItem('air-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.setAttribute('data-theme','dark');}})();</script><link rel="stylesheet" href="/layui/css/layui.css"><link rel="stylesheet" href="/air-ui.css?v=2.71"><link rel="stylesheet" href="/air-overview.css?v=2.26"><link rel="stylesheet" href="/air-monitor.css?v=2.28"><link rel="stylesheet" href="/air-trend.css?v=2.27"><script src="/layui/layui.js"></script><link rel="stylesheet" href="/air-devices.css?v=2.28"><link rel="stylesheet" href="/air-proxy.css?v=3.9"><link rel="stylesheet" href="/air-charge.css?v=2.6"><link rel="stylesheet" href="/air-inner.css?v=2.31"><link rel="stylesheet" href="/air-system.css?v=1.17"><link rel="stylesheet" href="/air-page-sim.css?v=2.0"><link rel="stylesheet" href="/air-page-wifi.css?v=2.1"><link rel="stylesheet" href="/air-page-liuliang.css?v=2.10"><link rel="stylesheet" href="/air-wifi-radar.css?v=2.30"><link rel="stylesheet" href="/air-cell-radar.css?v=1.1"><link rel="stylesheet" href="/air-consistency.css?v=3.7"><link rel="stylesheet" href="/air-atconsole.css?v=1.1"><link rel="stylesheet" href="/air-dark.css?v=1.35"><link rel="stylesheet" href="/air-role.css?v=1.2"></style></head><body><canvas id="air-bg"></canvas><svg class="symbol-library" aria-hidden="true"><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 8.5a15 15 0 0 1 18 0M6 12a10 10 0 0 1 12 0M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r=".7"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></symbol><symbol id="i-brand-logo" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 7.5 7.5 12 2 12C7.5 12 12 16.5 12 22C12 16.5 16.5 12 22 12C16.5 12 12 7.5 12 2Z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol><symbol id="i-sim" viewBox="0 0 24 24"><path d="M8 3h9a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6z"/><rect x="8" y="10" width="8" height="7" rx="1"/><path d="M12 10v7M8 13.5h8"/></symbol><symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="3"/><path d="M23 10v4M6 10v4M9 10v4M12 10v4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-5 4 2 4-7"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m7 0h4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="currentColor" stroke="none"/><circle cx="16" cy="17" r="3" fill="currentColor" stroke="none"/></symbol><symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 19v-3m5 3v-7m5 7V8m5 11V4"/></symbol><symbol id="i-temp" viewBox="0 0 24 24"><path d="M9 14.5V5a3 3 0 0 1 6 0v9.5a5 5 0 1 1-6 0Z"/><path d="M12 7v10"/><circle cx="12" cy="18" r="1.5"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6m-5 5a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5c0 6 9 11 9 11s9-5 9-11V6Z"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.5 5.6h3"/><circle cx="12" cy="18.2" r=".75"/></symbol><symbol id="i-tower" viewBox="0 0 24 24"><circle cx="12" cy="7" r="2"/><path d="m12 9-4 12m4-12 4 12M9 17h6M6 3a8 8 0 0 0 0 8m12-8a8 8 0 0 1 0 8"/></symbol><symbol id="i-chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></symbol><symbol id="i-compress" viewBox="0 0 24 24"><path d="M20 10h-6V4M20 10l-7-7M4 14h6v6M4 14l7 7"/></symbol></svg>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f5f7fb"><title>网络概览 · SZ50 AIR</title><script>(function(){var t=localStorage.getItem('air-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.setAttribute('data-theme','dark');}})();</script><link rel="stylesheet" href="/layui/css/layui.css"><link rel="stylesheet" href="/air-ui.css?v=2.71"><link rel="stylesheet" href="/air-overview.css?v=2.26"><link rel="stylesheet" href="/air-monitor.css?v=2.28"><link rel="stylesheet" href="/air-trend.css?v=2.27"><script src="/layui/layui.js"></script><link rel="stylesheet" href="/air-devices.css?v=2.28"><link rel="stylesheet" href="/air-proxy.css?v=3.9"><link rel="stylesheet" href="/air-charge.css?v=2.6"><link rel="stylesheet" href="/air-inner.css?v=2.31"><link rel="stylesheet" href="/air-system.css?v=1.17"><link rel="stylesheet" href="/air-page-sim.css?v=2.0"><link rel="stylesheet" href="/air-page-wifi.css?v=2.1"><link rel="stylesheet" href="/air-page-liuliang.css?v=2.10"><link rel="stylesheet" href="/air-wifi-radar.css?v=2.30"><link rel="stylesheet" href="/air-cell-radar.css?v=1.1"><link rel="stylesheet" href="/air-consistency.css?v=3.7"><link rel="stylesheet" href="/air-atconsole.css?v=3.0"><link rel="stylesheet" href="/air-vps.css?v=1.0"><link rel="stylesheet" href="/air-dark.css?v=1.35"><link rel="stylesheet" href="/air-role.css?v=1.2"></head><body><canvas id="air-bg"></canvas><svg class="symbol-library" aria-hidden="true"><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 8.5a15 15 0 0 1 18 0M6 12a10 10 0 0 1 12 0M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r=".7"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></symbol><symbol id="i-brand-logo" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 7.5 7.5 12 2 12C7.5 12 12 16.5 12 22C12 16.5 16.5 12 22 12C16.5 12 12 7.5 12 2Z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol><symbol id="i-sim" viewBox="0 0 24 24"><path d="M8 3h9a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6z"/><rect x="8" y="10" width="8" height="7" rx="1"/><path d="M12 10v7M8 13.5h8"/></symbol><symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="3"/><path d="M23 10v4M6 10v4M9 10v4M12 10v4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-5 4 2 4-7"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m7 0h4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="currentColor" stroke="none"/><circle cx="16" cy="17" r="3" fill="currentColor" stroke="none"/></symbol><symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 19v-3m5 3v-7m5 7V8m5 11V4"/></symbol><symbol id="i-temp" viewBox="0 0 24 24"><path d="M9 14.5V5a3 3 0 0 1 6 0v9.5a5 5 0 1 1-6 0Z"/><path d="M12 7v10"/><circle cx="12" cy="18" r="1.5"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6m-5 5a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5c0 6 9 11 9 11s9-5 9-11V6Z"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r=".8" fill="currentColor" stroke="none"/><circle cx="7" cy="16.5" r=".8" fill="currentColor" stroke="none"/><path d="M11 7.5h6M11 16.5h6"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.5 5.6h3"/><circle cx="12" cy="18.2" r=".75"/></symbol><symbol id="i-tower" viewBox="0 0 24 24"><circle cx="12" cy="7" r="2"/><path d="m12 9-4 12m4-12 4 12M9 17h6M6 3a8 8 0 0 0 0 8m12-8a8 8 0 0 1 0 8"/></symbol><symbol id="i-chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></symbol><symbol id="i-compress" viewBox="0 0 24 24"><path d="M20 10h-6V4M20 10l-7-7M4 14h6v6M4 14l7 7"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7m2.3 5.9a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m-1 0v14a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V6"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 7V2m6 5V2M6 7h12v4a6 6 0 0 1-12 0V7Z"/></symbol><symbol id="i-laptop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></symbol><symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M12 19h4.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H12"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5m5 5H9"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M15.1 14c.2-.8.9-1.7 1.5-2.5A5.5 5.5 0 1 0 7.4 11.5c.6.8 1.3 1.7 1.5 2.5"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol></svg>
 
 
 
@@ -22,7 +22,7 @@
 
 
 
- <ul class="nav-menu"><li class="nav-caption">工作台</li><li><a href="#dashboard" data-section="dashboard"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>网络概览</span></a></li><li><a href="#monitor" data-section="monitor"><svg class="icon" aria-hidden="true"><use href="#i-temp"/></svg><span>状态监测</span></a></li><li><a href="#clashweb" data-section="clashweb"><svg class="icon" aria-hidden="true"><use href="#i-sim"/></svg><span>网络与 SIM</span></a></li><li><a href="#usbmodeweb" data-section="usbmodeweb"><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg><span>Wi-Fi 设置</span></a></li><li><a href="#devices" data-section="devices"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span>连接设备</span></a></li><li><a href="#tfcweb" data-section="tfcweb"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span>流量管理</span></a></li><li class="nav-caption">设备工具</li><li><a href="#proxyweb" data-section="proxyweb"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>代理设置</span></a></li><li><a href="#chargeweb" data-section="chargeweb"><svg class="icon" aria-hidden="true"><use href="#i-battery"/></svg><span>电池设置</span></a></li><li><a href="#atweb" data-section="atweb"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>AT 控制台</span></a></li><li><a href="#terminalweb" data-section="terminalweb"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><span>网页终端</span></a></li><li><a href="#atcommand" data-section="atcommand"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span>快捷调试</span></a></li><li><a href="#clashui" data-section="clashui"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg><span>系统设置</span></a></li></ul>
+ <ul class="nav-menu"><li class="nav-caption">工作台</li><li><a href="#dashboard" data-section="dashboard"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>网络概览</span></a></li><li><a href="#monitor" data-section="monitor"><svg class="icon" aria-hidden="true"><use href="#i-temp"/></svg><span>状态监测</span></a></li><li><a href="#clashweb" data-section="clashweb"><svg class="icon" aria-hidden="true"><use href="#i-sim"/></svg><span>网络与 SIM</span></a></li><li><a href="#usbmodeweb" data-section="usbmodeweb"><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg><span>Wi-Fi 设置</span></a></li><li><a href="#devices" data-section="devices"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span>连接设备</span></a></li><li><a href="#tfcweb" data-section="tfcweb"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span>流量管理</span></a></li><li class="nav-caption">设备工具</li><li><a href="#proxyweb" data-section="proxyweb"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>代理设置</span></a></li><li><a href="#vpsweb" data-section="vpsweb"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg><span>VPS 运维</span></a></li><li><a href="#chargeweb" data-section="chargeweb"><svg class="icon" aria-hidden="true"><use href="#i-battery"/></svg><span>电池设置</span></a></li><li><a href="#atweb" data-section="atweb"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>AT 控制台</span></a></li><li><a href="#terminalweb" data-section="terminalweb"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><span>网页终端</span></a></li><li><a href="#atcommand" data-section="atcommand"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span>快捷调试</span></a></li><li><a href="#clashui" data-section="clashui"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg><span>系统设置</span></a></li></ul>
 
 
 
@@ -104,9 +104,9 @@
 
    <article class="info-card"><div class="card-header"><div class="card-heading"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg><div><div class="card-title">蜂窝网络与基站</div></div></div><button class="text-link" data-section="clashweb">网络设置<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div><div class="signal-metrics"><div><small>频段 BAND</small><b id="Band">--</b></div><div><small>小区 PCI</small><b id="PCI">--</b></div><div><small>频道 ARFCN</small><b id="ARFCN">--</b></div></div>
    <div class="quick-lock-toolbar">
-       <button type="button" class="quick-lock-btn" id="btn-quick-lock-5g" title="仅锁定 5G NR 高速频段 (N78/N41)，杜绝回退 4G 拥堵频段">⚡ 锁 5G 极速</button>
-       <button type="button" class="quick-lock-btn" id="btn-quick-lock-cell" title="锁定当前连接的物理小区 PCI 与频点，防止跳基站">🔒 锁定当前小区</button>
-       <button type="button" class="quick-lock-btn" id="btn-quick-unlock-all" title="恢复全频段自动驻网与基站自选">🌐 恢复全网自动</button>
+       <button type="button" class="quick-lock-btn" id="btn-quick-lock-5g" title="仅锁定 5G NR 高速频段 (N78/N41)，杜绝回退 4G 拥堵频段"><svg class="ui-ico"><use href="#i-bolt"/></svg> 锁 5G 极速</button>
+       <button type="button" class="quick-lock-btn" id="btn-quick-lock-cell" title="锁定当前连接的物理小区 PCI 与频点，防止跳基站"><svg class="ui-ico"><use href="#i-lock"/></svg> 锁定当前小区</button>
+       <button type="button" class="quick-lock-btn" id="btn-quick-unlock-all" title="恢复全频段自动驻网与基站自选"><svg class="ui-ico"><use href="#i-globe"/></svg> 恢复全网自动</button>
    </div>
 
 
@@ -329,8 +329,8 @@
         <span id="technology2" style="display:none"></span>
       </div>
       <div class="cell-radar-actions">
-        <button type="button" class="cell-radar-btn" id="btn-toggle-cell-view">📋 折叠收起雷达</button>
-        <button type="button" class="cell-radar-btn primary" id="btn-scan-cell-radar">🔄 刷新基站信息</button>
+        <button type="button" class="cell-radar-btn" id="btn-toggle-cell-view"><svg class="ui-ico"><use href="#i-list"/></svg> 折叠收起雷达</button>
+        <button type="button" class="cell-radar-btn primary" id="btn-scan-cell-radar"><svg class="ui-ico"><use href="#i-refresh"/></svg> 刷新基站信息</button>
       </div>
     </div>
 
@@ -435,7 +435,7 @@
 
 
 
-    <div class="panel-heading"><h2>快捷调试</h2></div><div class="info-card">
+    <div class="panel-heading"><h2>快捷调试</h2><p>常用调试与网络工具</p></div><div class="info-card">
 
 
 
@@ -926,7 +926,7 @@
               <input type="checkbox" id="sniffer-require-domain-chk" style="cursor:pointer;accent-color:#2563eb;">
               <span>仅看已知 Host</span>
             </label>
-            <span id="sniffer-filter-hint" class="sniffer-filter-hint" style="font-size:11px;color:#0284c7;background:#f0f9ff;border:1px solid #bae6fd;padding:2px 8px;border-radius:12px;margin-left:6px;display:none;">🎯 源头抓取过滤中</span>
+            <span id="sniffer-filter-hint" class="sniffer-filter-hint" style="font-size:11px;color:#0284c7;background:#f0f9ff;border:1px solid #bae6fd;padding:2px 8px;border-radius:12px;margin-left:6px;display:none;"><svg class="ui-ico"><use href="#i-target"/></svg> 源头抓取过滤中</span>
           </div>
           <div class="sniffer-filter-item sniffer-search-item">
             <div class="sniffer-search-wrap">
@@ -995,27 +995,13 @@
 
 
                 <a href="https://ip.net.coffee/link" target="_blank" rel="noopener noreferrer" class="action-button ext-tool-btn" style="text-decoration:none;" title="在新标签页打开 ip.net.coffee 检测 IP 连通性与分流">
-          <span class="btn-icon">☕</span> IP Connectivity ↗
+          <span class="btn-icon"><svg class="ui-ico"><use href="#i-globe"/></svg></span> IP Connectivity ↗
         </a>
         <a href="https://ipi6.com/" target="_blank" rel="noopener noreferrer" class="action-button ext-tool-btn" style="text-decoration:none;" title="在新标签页打开 ipi6.com 检测 IP 质量与网络指标">
-          <span class="btn-icon">🚀</span> IP Quality ↗
+          <span class="btn-icon"><svg class="ui-ico"><use href="#i-shield"/></svg></span> IP Quality ↗
         </a>
         <button id="btn-test-latency" class="action-button" type="button">
-
-
-
-
-
-
-
-          <span class="btn-icon">⚡</span> 测试当前节点
-
-
-
-
-
-
-
+          <span class="btn-icon"><svg class="ui-ico"><use href="#i-bolt"/></svg></span> 测试当前节点
         </button>
 
 
@@ -1030,7 +1016,7 @@
     <section class="proxy-card status-card">
       <div class="card-title-row">
         <div class="title-with-icon">
-          <span class="card-badge-icon">🌐</span>
+          <span class="card-badge-icon"><svg class="ui-ico"><use href="#i-globe"/></svg></span>
           <div>
             <h2>透明代理总控</h2>
             <p class="card-subtitle">控制全机流量转发状态</p>
@@ -1079,7 +1065,7 @@
     <section class="proxy-card">
       <div class="card-title-row">
         <div class="title-with-icon">
-          <span class="card-badge-icon">🔀</span>
+          <span class="card-badge-icon"><svg class="ui-ico"><use href="#i-route"/></svg></span>
           <div>
             <h2>路由分流模式</h2>
             <p class="card-subtitle">灵活选择内外网分流规则，兼顾国内访问速度与国外加速</p>
@@ -1103,7 +1089,7 @@
         <label class="mode-card" id="mode-card-global">
           <input type="radio" name="routing-mode" value="global" id="radio-mode-global">
           <div class="mode-header">
-            <span class="mode-icon">🌍</span>
+            <span class="mode-icon"><svg class="ui-ico"><use href="#i-globe"/></svg></span>
             <div class="mode-title-wrap">
               <strong>全局代理</strong>
               <span class="mode-tag">全部外网</span>
@@ -1118,7 +1104,7 @@
     <section class="proxy-card" id="proxy-nodes-card">
       <div class="card-title-row">
         <div class="title-with-icon">
-          <span class="card-badge-icon">📋</span>
+          <span class="card-badge-icon"><svg class="ui-ico"><use href="#i-list"/></svg></span>
           <div>
             <h2>节点管理与导入</h2>
             <p class="card-subtitle">支持多订阅源并列、二级目录折叠、测速与快速切换</p>
@@ -1161,13 +1147,13 @@ ss://base64@host:port#名称"></textarea>
                         <!-- 类别筛选控制栏 -->
         <div class="node-category-bar">
           <div class="category-tabs">
-            <button type="button" class="cat-tab-btn active" id="cat-tab-sub">📡 订阅节点 (<span id="sub-node-count">0</span>)</button>
-            <button type="button" class="cat-tab-btn" id="cat-tab-custom">📝 自定义节点 (<span id="custom-node-count">0</span>)</button>
+            <button type="button" class="cat-tab-btn active" id="cat-tab-sub"><svg class="ui-ico"><use href="#i-signal"/></svg> 订阅节点 (<span id="sub-node-count">0</span>)</button>
+            <button type="button" class="cat-tab-btn" id="cat-tab-custom"><svg class="ui-ico"><use href="#i-edit"/></svg> 自定义节点 (<span id="custom-node-count">0</span>)</button>
             <button type="button" class="cat-tab-btn" id="cat-tab-all">全部 (<span id="node-count">0</span>)</button>
           </div>
           <div class="category-bar-actions">
-            <button id="btn-sub-ping-all" class="action-btn small-btn" type="button" title="对所有订阅节点并发测速（只测速，不切换活动节点）">⚡ 全部测速</button>
-            <button id="btn-sub-update" class="action-btn small-btn" type="button" title="依次全量更新所有订阅的最新节点">🔄 全部更新</button>
+            <button id="btn-sub-ping-all" class="action-btn small-btn" type="button" title="对所有订阅节点并发测速（只测速，不切换活动节点）"><svg class="ui-ico"><use href="#i-bolt"/></svg> 全部测速</button>
+            <button id="btn-sub-update" class="action-btn small-btn" type="button" title="依次全量更新所有订阅的最新节点"><svg class="ui-ico"><use href="#i-refresh"/></svg> 全部更新</button>
           </div>
         </div>
 
@@ -1206,17 +1192,22 @@ ss://base64@host:port#名称"></textarea>
     </section>
 
     <!-- UDP 策略（独立开关） -->
-    <section class="proxy-card">
+    <section class="proxy-card is-collapsible" id="proxy-udp-card">
       <div class="card-title-row">
         <div class="title-with-icon">
-          <span class="card-badge-icon">📡</span>
+          <span class="card-badge-icon"><svg class="ui-ico"><use href="#i-signal"/></svg></span>
           <div>
             <h2>UDP 与 IPv6 策略</h2>
             <p class="card-subtitle">控制 UDP 与 IPv6 走向，减少真实 IP 暴露</p>
           </div>
         </div>
-        <span id="udp-policy-status" class="status-pill status-off">已停用</span>
+        <div class="proxy-fold-right">
+          <span id="udp-policy-status" class="status-pill status-off">已停用</span>
+          <span class="proxy-fold-chevron" aria-hidden="true"><svg class="ui-ico"><use href="#i-chevron"/></svg></span>
+        </div>
       </div>
+      <div class="proxy-card-body">
+      <div class="proxy-card-body-inner">
       <div class="udp-policy-list">
         <div class="udp-policy-row" id="udp-row-dns-tunnel">
           <div class="udp-policy-info">
@@ -1270,22 +1261,67 @@ ss://base64@host:port#名称"></textarea>
         </div>
 
       </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- 链式代理（前置中转 -> 当前落地） -->
+    <section class="proxy-card is-collapsible" id="proxy-chain-card">
+      <div class="card-title-row">
+        <div class="title-with-icon">
+          <span class="card-badge-icon"><svg class="ui-ico"><use href="#i-link"/></svg></span>
+          <div>
+            <h2>链式代理</h2>
+            <p class="card-subtitle">流量先经前置中转节点，再转发至当前选中的落地节点出口</p>
+          </div>
+        </div>
+        <div class="proxy-fold-right">
+          <span id="proxy-chain-status" class="status-pill status-off">未启用</span>
+          <span class="proxy-fold-chevron" aria-hidden="true"><svg class="ui-ico"><use href="#i-chevron"/></svg></span>
+        </div>
+      </div>
+      <div class="proxy-card-body">
+      <div class="proxy-card-body-inner">
+
+      <div class="udp-policy-row" id="chain-row-enabled">
+        <div class="udp-policy-info">
+          <span class="udp-policy-name">启用链式代理</span>
+          <span class="udp-policy-desc">链路：本机 → 前置中转 → 当前落地（<span id="chain-exit-name">未选择</span>）</span>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="proxy-chain-toggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="chain-select-row">
+        <label for="proxy-chain-node" class="input-label">前置中转节点</label>
+        <div class="chain-select-controls">
+          <select id="proxy-chain-node" class="chain-node-select"></select>
+          <button id="btn-save-chain" class="primary-button small-btn" type="button">应用配置</button>
+        </div>
+      </div>
+      </div>
+      </div>
     </section>
 
     <!-- 代理排除名单（强制直连） -->
-    <section class="proxy-card">
+    <section class="proxy-card is-collapsible" id="proxy-bypass-card">
       <div class="card-title-row">
         <div class="title-with-icon">
-          <span class="card-badge-icon">🚫</span>
+          <span class="card-badge-icon"><svg class="ui-ico"><use href="#i-ban"/></svg></span>
           <div>
             <h2>代理排除名单</h2>
             <p class="card-subtitle">名单内的域名或 IP 无论是全局代理还是智能分流，均强制走蜂窝原生直连，绝不走代理</p>
           </div>
         </div>
-        <div class="node-manage-actions">
-          <button id="btn-save-bypass" class="primary-button small-btn" type="button">💾 保存排除名单</button>
+        <div class="proxy-fold-right">
+          <button id="btn-save-bypass" class="primary-button small-btn" type="button"><svg class="ui-ico"><use href="#i-save"/></svg> 保存排除名单</button>
+          <span class="proxy-fold-chevron" aria-hidden="true"><svg class="ui-ico"><use href="#i-chevron"/></svg></span>
         </div>
       </div>
+      <div class="proxy-card-body">
+      <div class="proxy-card-body-inner">
 
       <div class="udp-policy-row" id="bypass-row-enabled">
         <div class="udp-policy-info">
@@ -1320,6 +1356,8 @@ apple.com
           <span class="empty-hint">暂未配置排除项，所有非大陆流量（智能分流）或全部流量（全局）将走代理</span>
         </div>
       </div>
+      </div>
+      </div>
     </section>
     </main></section>
 
@@ -1337,7 +1375,7 @@ apple.com
 
 
 
-<section id="atweb-section" hidden><div class="panel-heading"><h2>AT 控制台</h2></div><main class="atconsole-shell air-inner"><div id="air-atconsole-mount"></div></main></section><section id="terminalweb-section" hidden><div class="panel-heading"><h2>网页终端</h2></div><div class="info-card frame-card"><iframe id="terminalweb" data-target="7681" title="网页终端" height="800"></iframe></div></section><section id="clashweb-section" hidden><div class="panel-heading"><h2>网络与 SIM</h2><p>网络模式与 SIM 卡槽</p></div><main class="sim-shell air-inner"><div class="container">
+<section id="atweb-section" hidden><div class="panel-heading"><h2>AT 控制台</h2><p>基带指令交互与诊断</p></div><main class="atconsole-shell air-inner"><div id="air-atconsole-mount"></div></main></section><section id="terminalweb-section" hidden><div class="panel-heading"><h2>网页终端</h2><p>嵌入式命令行终端</p></div><div class="info-card frame-card"><iframe id="terminalweb" data-target="7681" title="网页终端" height="800"></iframe></div></section><section id="clashweb-section" hidden><div class="panel-heading"><h2>网络与 SIM</h2><p>网络模式与 SIM 卡槽</p></div><main class="sim-shell air-inner"><div class="container">
 
 
 
@@ -2345,7 +2383,7 @@ apple.com
 
 
 
-                    <span class="toggle-slider"></span>
+                    <span class="slider"></span>
 
 
 
@@ -2433,7 +2471,7 @@ apple.com
 
 
 
-                    <span class="toggle-slider"></span>
+                    <span class="slider"></span>
 
 
 
@@ -2977,7 +3015,7 @@ apple.com
 
 
 
-                    <button type="button" class="btn-auto-switch" id="btn-auto-switch-channel">⚡ 一键应用</button>
+                    <button type="button" class="btn-auto-switch" id="btn-auto-switch-channel"><svg class="ui-ico"><use href="#i-bolt"/></svg> 一键应用</button>
 
 
 
@@ -3993,7 +4031,156 @@ apple.com
 
 
 
+<section id="vpsweb-section" hidden>
+  <div class="panel-heading"><h2>VPS 运维</h2><p>自建节点与服务器维护</p></div>
+  <div class="vps-shell">
+    <div class="quick-actions">
+      <div class="stat-card">
+        <div class="stat-top"><span>服务器</span><span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span></div>
+        <div class="stat-value" id="vps-stat-host" style="font-size:18px;">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><span>端口延迟</span><span class="stat-icon mint"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg></span></div>
+        <div class="stat-value" id="vps-stat-latency">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><span>sing-box</span><span class="stat-icon amber"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span></div>
+        <div class="stat-value" id="vps-stat-sb" style="font-size:20px;">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><span>本月流量</span><span class="stat-icon violet"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg></span></div>
+        <div class="stat-value" id="vps-stat-traffic" style="font-size:20px;">--</div>
+      </div>
+    </div>
+
+    <article class="info-card vps-card">
+      <div class="card-header">
+        <div class="card-heading"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><div><div class="card-title">快捷操作</div></div></div>
+        <span class="pill neutral" id="vps-status-pill">未检测</span>
+      </div>
+      <div class="vps-actions-bar">
+        <button type="button" class="vps-btn primary" id="vps-btn-refresh">刷新状态</button>
+        <button type="button" class="vps-btn" data-vps-action="get_url">获取链接</button>
+        <button type="button" class="vps-btn" data-vps-action="vnstat">本月流量</button>
+        <button type="button" class="vps-btn" data-vps-action="sys_resources">系统资源</button>
+        <button type="button" class="vps-btn" data-vps-action="singbox_log">服务日志</button>
+        <button type="button" class="vps-btn" data-vps-action="check_unlock">连通测试</button>
+        <button type="button" class="vps-btn" data-vps-action="sys_update">系统更新</button>
+        <button type="button" class="vps-btn danger" data-vps-action="restart_singbox">重启 sing-box</button>
+      </div>
+      <div class="vps-console-wrap">
+        <div class="vps-console-head">
+          <span>执行输出</span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="vps-btn sm" id="vps-btn-copy-out">复制</button>
+            <button type="button" class="vps-btn sm" id="vps-btn-clear">清空</button>
+          </div>
+        </div>
+        <pre class="vps-console-body" id="vps-output">点击上方按钮执行操作。</pre>
+      </div>
+      <div class="vps-link-bar" id="vps-link-bar" hidden>
+        <span class="vps-link-text" id="vps-link-text"></span>
+        <button type="button" class="vps-btn sm primary" id="vps-btn-copy-link">复制链接</button>
+      </div>
+      <div class="vps-sni-row">
+        <select id="vps-sni-select" class="vps-input vps-sni-select">
+          <option value="www.microsoft.com">SNI: www.microsoft.com</option>
+          <option value="cloudflare.com">SNI: cloudflare.com</option>
+          <option value="gateway.icloud.com">SNI: gateway.icloud.com</option>
+          <option value="learn.microsoft.com">SNI: learn.microsoft.com</option>
+          <option value="itunes.apple.com">SNI: itunes.apple.com</option>
+        </select>
+        <button type="button" class="vps-btn" id="vps-btn-switch-sni">切换 SNI</button>
+      </div>
+    </article>
+
+    <div class="cards-grid">
+      <article class="info-card">
+        <div class="card-header">
+          <div class="card-heading"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><div><div class="card-title">连接配置</div></div></div>
+        </div>
+        <div class="vps-form-grid">
+          <div class="vps-field"><label for="vps-cfg-name">备注名称</label><input id="vps-cfg-name" class="vps-input" type="text" placeholder="Azure-KR"></div>
+          <div class="vps-field"><label for="vps-cfg-host">服务器 IP</label><input id="vps-cfg-host" class="vps-input" type="text" placeholder="20.214.136.146"></div>
+          <div class="vps-field"><label for="vps-cfg-ssh-port">SSH 端口</label><input id="vps-cfg-ssh-port" class="vps-input" type="number" value="22"></div>
+          <div class="vps-field"><label for="vps-cfg-proxy-port">代理端口</label><input id="vps-cfg-proxy-port" class="vps-input" type="number" value="443"></div>
+          <div class="vps-field"><label for="vps-cfg-user">用户名</label><input id="vps-cfg-user" class="vps-input" type="text" value="azureuser"></div>
+          <div class="vps-field"><label for="vps-cfg-pass">SSH 密码</label><input id="vps-cfg-pass" class="vps-input" type="password" placeholder="输入密码"></div>
+        </div>
+        <div class="vps-form-foot">
+          <span class="vps-hint">仅保存在设备本地，不上传云端</span>
+          <button type="button" class="vps-btn primary" id="vps-btn-save">保存并测试</button>
+        </div>
+      </article>
+
+      <article class="info-card">
+        <div class="card-header">
+          <div class="card-heading"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><div><div class="card-title">常用命令</div></div></div>
+        </div>
+        <table class="info-table">
+          <tr><td>SSH 登录</td><td><span class="vps-cmd-code" id="vps-cmd-ssh">ssh azureuser@20.214.136.146</span> <button type="button" class="vps-btn sm" data-copy-target="vps-cmd-ssh">复制</button></td></tr>
+          <tr><td>面板菜单</td><td><span class="vps-cmd-code" id="vps-cmd-menu">sudo sing-box</span> <button type="button" class="vps-btn sm" data-copy-target="vps-cmd-menu">复制</button></td></tr>
+          <tr><td>流量统计</td><td><span class="vps-cmd-code" id="vps-cmd-vnstat">vnstat -m</span> <button type="button" class="vps-btn sm" data-copy-target="vps-cmd-vnstat">复制</button></td></tr>
+          <tr><td>额度查询</td><td><a href="https://www.microsoftazuresponsorships.com/Balance" target="_blank" rel="noopener noreferrer" class="text-link">Azure 余额页 ↗</a></td></tr>
+        </table>
+      </article>
+    </div>
+  </div>
+</section>
+
 <section id="clashui-section" hidden><div class="panel-heading"><h2>系统设置</h2><p>设备运行与系统管理</p></div><div class="air-system-shell air-inner">
+    <!-- 系统运行模式设置卡片 -->
+    <div class="setting-card">
+        <div class="card-header">
+            <div class="card-title-group">
+                <span class="card-icon"><svg class="ui-ico"><use href="#i-chip"/></svg></span>
+                <div>
+                    <h2 class="card-title">系统运行模式</h2>
+                    <p class="card-desc">一键协同调节双核 CPU 频率、内核网络协议栈与硬件旁路策略</p>
+                </div>
+            </div>
+            <div class="card-control">
+                <span class="status-badge active" id="sys-mode-badge">读取中…</span>
+            </div>
+        </div>
+        <div class="usb-mode-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px;">
+            <button type="button" class="usb-mode-btn active" id="sys-mode-normal" onclick="switchSystemMode('normal')">
+                <div class="usb-mode-name">
+                    <svg class="ui-ico"><use href="#i-settings"/></svg> 平衡模式
+                </div>
+                <div class="usb-mode-desc">
+                    日常默认，支持设备限速与完整流量统计
+                </div>
+            </button>
+            <button type="button" class="usb-mode-btn" id="sys-mode-download" onclick="switchSystemMode('download')">
+                <div class="usb-mode-name">
+                    <svg class="ui-ico"><use href="#i-bolt"/></svg> 下载模式
+                </div>
+                <div class="usb-mode-desc">
+                    跑满带宽，仅保留总网速与单设备速度显示
+                </div>
+            </button>
+            <button type="button" class="usb-mode-btn" id="sys-mode-game" onclick="switchSystemMode('game')">
+                <div class="usb-mode-name">
+                    <svg class="ui-ico"><use href="#i-target"/></svg> 游戏模式
+                </div>
+                <div class="usb-mode-desc">
+                    低延迟防卡顿，暂停后台统计与抓包
+                </div>
+            </button>
+            <button type="button" class="usb-mode-btn" id="sys-mode-eco" onclick="switchSystemMode('eco')">
+                <div class="usb-mode-name">
+                    <svg class="ui-ico"><use href="#i-battery"/></svg> 省电模式
+                </div>
+                <div class="usb-mode-desc">
+                    降频降温省电，暂停后台轮询以延长续航
+                </div>
+            </button>
+        </div>
+        <div class="card-note" style="margin-top:14px;">
+            <p id="sys-mode-note"><strong>说明：</strong>切换后立即生效；游戏、下载与省电模式会自动开启 SFP 硬件旁路以降低 CPU 负担，如需单设备限速请使用「平衡模式」。</p>
+        </div>
+    </div>
     <!-- 展锐转发加速 (SFP) 设置卡片 -->
 
 
@@ -4026,7 +4213,7 @@ apple.com
 
 
 
-                <span class="card-icon">⚡</span>
+                <span class="card-icon"><svg class="ui-ico"><use href="#i-bolt"/></svg></span>
 
 
 
@@ -4106,7 +4293,7 @@ apple.com
 
 
 
-                    <span class="toggle-slider"></span>
+                    <span class="slider"></span>
 
 
 
@@ -4167,7 +4354,7 @@ apple.com
     <div class="setting-card">
         <div class="card-header">
             <div class="card-title-group">
-                <span class="card-icon">🔌</span>
+                <span class="card-icon"><svg class="ui-ico"><use href="#i-plug"/></svg></span>
                 <div>
                     <h2 class="card-title">USB 虚拟网卡模式</h2>
                     <p class="card-desc">配置随身 WiFi 连接电脑时的虚拟以太网驱动协议</p>
@@ -4178,27 +4365,27 @@ apple.com
             </div>
         </div>
         <div class="usb-mode-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px;">
-            <button type="button" class="usb-mode-btn active" id="sys-usb-rndis" onclick="switchSysUsbMode('rndis')" style="display:flex;flex-direction:column;align-items:flex-start;padding:14px 16px;border-radius:10px;border:1px solid #2563eb;background:#2563eb;color:#ffffff;cursor:pointer;transition:all 0.2s;text-align:left;box-shadow:0 4px 12px rgba(37,99,235,0.25);">
-                <div class="usb-mode-name" style="font-size:14px;font-weight:700;color:#ffffff;margin-bottom:4px;display:flex;align-items:center;gap:6px;">
-                    💻 RNDIS 模式
+            <button type="button" class="usb-mode-btn active" id="sys-usb-rndis" onclick="switchSysUsbMode('rndis')">
+                <div class="usb-mode-name">
+                    <svg class="ui-ico"><use href="#i-laptop"/></svg> RNDIS 模式
                 </div>
-                <div class="usb-mode-desc" style="font-size:11px;color:rgba(255,255,255,0.85);line-height:1.4;">
+                <div class="usb-mode-desc">
                     Windows PC 默认高速免驱，开箱即用稳定连接
                 </div>
             </button>
-            <button type="button" class="usb-mode-btn" id="sys-usb-ncm" onclick="switchSysUsbMode('ncm')" style="display:flex;flex-direction:column;align-items:flex-start;padding:14px 16px;border-radius:10px;border:1px solid rgba(148,163,184,0.3);background:transparent;color:var(--text-primary,#334155);cursor:pointer;transition:all 0.2s;text-align:left;">
-                <div class="usb-mode-name" style="font-size:14px;font-weight:700;color:var(--text-primary,#0f172a);margin-bottom:4px;display:flex;align-items:center;gap:6px;">
-                    🚀 NCM 模式
+            <button type="button" class="usb-mode-btn" id="sys-usb-ncm" onclick="switchSysUsbMode('ncm')">
+                <div class="usb-mode-name">
+                    <svg class="ui-ico"><use href="#i-bolt"/></svg> NCM 模式
                 </div>
-                <div class="usb-mode-desc" style="font-size:11px;color:var(--text-secondary,#64748b);line-height:1.4;">
+                <div class="usb-mode-desc">
                     现代网络控制模型，macOS / Linux / Win11 高速
                 </div>
             </button>
-            <button type="button" class="usb-mode-btn" id="sys-usb-ecm" onclick="switchSysUsbMode('ecm')" style="display:flex;flex-direction:column;align-items:flex-start;padding:14px 16px;border-radius:10px;border:1px solid rgba(148,163,184,0.3);background:transparent;color:var(--text-primary,#334155);cursor:pointer;transition:all 0.2s;text-align:left;">
-                <div class="usb-mode-name" style="font-size:14px;font-weight:700;color:var(--text-primary,#0f172a);margin-bottom:4px;display:flex;align-items:center;gap:6px;">
-                    🌐 ECM 模式
+            <button type="button" class="usb-mode-btn" id="sys-usb-ecm" onclick="switchSysUsbMode('ecm')">
+                <div class="usb-mode-name">
+                    <svg class="ui-ico"><use href="#i-globe"/></svg> ECM 模式
                 </div>
-                <div class="usb-mode-desc" style="font-size:11px;color:var(--text-secondary,#64748b);line-height:1.4;">
+                <div class="usb-mode-desc">
                     标准以太网模型，通用免驱兼容协议
                 </div>
             </button>
@@ -4256,7 +4443,7 @@ apple.com
 
 
 
-                <span class="card-icon">&#128273;</span>
+                <span class="card-icon"><svg class="ui-ico"><use href="#i-key"/></svg></span>
 
 
 
@@ -4432,7 +4619,7 @@ apple.com
 
 
 
-                <span class="card-icon">&#128682;</span>
+                <span class="card-icon"><svg class="ui-ico"><use href="#i-logout"/></svg></span>
 
 
 
@@ -4680,7 +4867,7 @@ apple.com
 
 
 
-        <span id="sys-toast-text"></span></div></section></div></main><script>document.querySelectorAll('iframe[data-target]').forEach(frame=>{const target=frame.dataset.target;if(target.startsWith('/')){frame.dataset.src=target}else{const url=new URL(window.location.origin);url.port=target;frame.dataset.src=url.origin+'/';}});</script><script src="/air-bg.js?v=17.0"></script><script src="/air-ui.js?v=2.70"></script><script src="/air-fullscreen.js?v=1.0"></script><script src="/air-confirm.js?v=1.0"></script><script src="/air-overview.js?v=2.17"></script><script src="/air-trend.js?v=2.16"></script><script src="/air-monitor.js?v=2.25"></script><script src="/air-signal.js?v=2.15"></script><script src="/vendor/qrcode.js"></script><script src="/vendor/qrcode_UTF8.js"></script><script src="/air-share.js?v=2.15"></script><script>function setImei(type) {
+        <span id="sys-toast-text"></span></div></section></div></main><script>document.querySelectorAll('iframe[data-target]').forEach(frame=>{const target=frame.dataset.target;if(target.startsWith('/')){frame.dataset.src=target}else{const url=new URL(window.location.origin);url.port=target;frame.dataset.src=url.origin+'/';}});</script><script src="/air-bg.js?v=17.0"></script><script src="/air-ui.js?v=3.1"></script><script src="/air-fullscreen.js?v=1.0"></script><script src="/air-confirm.js?v=1.0"></script><script src="/air-overview.js?v=2.17"></script><script src="/air-trend.js?v=2.16"></script><script src="/air-monitor.js?v=2.25"></script><script src="/air-signal.js?v=2.15"></script><script src="/vendor/qrcode.js"></script><script src="/vendor/qrcode_UTF8.js"></script><script src="/air-share.js?v=2.15"></script><script>function setImei(type) {
 
 
 
@@ -7787,7 +7974,7 @@ function getISP(iccid) {
                 alert('请求异常: ' + err.message);
             }).finally(function() {
                 btn5g.disabled = false;
-                btn5g.textContent = '⚡ 锁 5G 极速';
+                btn5g.innerHTML = '<svg class="ui-ico"><use href="#i-bolt"/></svg> 锁 5G 极速';
             });
         });
     }
@@ -7826,7 +8013,7 @@ function getISP(iccid) {
                 alert('请求异常: ' + err.message);
             }).finally(function() {
                 btnCell.disabled = false;
-                btnCell.textContent = '🔒 锁定当前小区';
+                btnCell.innerHTML = '<svg class="ui-ico"><use href="#i-lock"/></svg> 锁定当前小区';
             });
         });
     }
@@ -7844,7 +8031,7 @@ function getISP(iccid) {
                 alert('已恢复全频段自动驻网与基站自选！');
             }).finally(function() {
                 btnUnlock.disabled = false;
-                btnUnlock.textContent = '🌐 恢复全网自动';
+                btnUnlock.innerHTML = '<svg class="ui-ico"><use href="#i-globe"/></svg> 恢复全网自动';
             });
         });
     }

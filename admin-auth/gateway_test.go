@@ -35,6 +35,16 @@ func TestEmbeddedWebUI(t *testing.T){
  if !strings.Contains(w2.Body.String(), "<!DOCTYPE html>") && !strings.Contains(w2.Body.String(), "<html") {
   t.Fatalf("expected html content, got: %s", w2.Body.String()[:min(len(w2.Body.String()), 100)])
  }
+
+ // 访问 /api/get/band/info：必须由自研 ATEngine 本地直出
+ r3:=httptest.NewRequest("GET","/api/get/band/info",nil)
+ r3.SetBasicAuth("admin","test-password")
+ w3:=httptest.NewRecorder()
+ h.ServeHTTP(w3,r3)
+ if w3.Code!=200 { t.Fatalf("expected 200 for /api/get/band/info, got %d", w3.Code) }
+ if !strings.Contains(w3.Body.String(), "TDD_41") {
+  t.Fatalf("expected band info in json, got: %s", w3.Body.String())
+ }
 }
 
 func TestProxyPortPassThrough(t *testing.T){

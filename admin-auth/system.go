@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -25,6 +26,7 @@ type systemService struct {
 	configFile string
 	modeFile   string
 	mode       SystemMode
+	modeAtomic atomic.Int32 // 0=normal, 1=download, 2=game, 3=eco
 	runCmd     func(string, ...string) (string, error)
 }
 
@@ -65,6 +67,43 @@ func (s *systemService) start() {
 	} else {
 		s.applyModeLocked(ModeNormal)
 	}
+}
+
+func modeToCode(m SystemMode) int32 {
+	switch m {
+	case ModeDownload:
+		return 1
+	case ModeGame:
+		return 2
+	case ModeEco:
+		return 3
+	default:
+		return 0
+	}
+}
+
+// shouldPauseAllPolling 在游戏模式与省电模式下中断全部非必要后台轮询
+func (s *systemService) shouldPauseAllPolling() bool {
+	c := s.modeAtomic.Load()
+	return c == 2 || c == 3
+}
+
+// shouldPauseNonSpeedPolling 在下载/游戏/省电模式下中断基带监控、traffic.cgi 等非测速轮询
+func (s *systemService) shouldPauseNonSpeedPolling() bool {
+	c := s.modeAtomic.Load()
+	return c == 1 || c == 2 || c == 3
+}
+
+func pauseSnifferIfRunning() {
+	if globalSniffer == nil {
+		return
+	}
+	globalSniffer.mu.Lock()
+	if globalSniffer.running {
+		globalSniffer.running = false
+		saveSnifferRunning(false)
+	}
+	globalSniffer.mu.Unlock()
 }
 
 func (s *systemService) getMode() SystemMode {
@@ -142,9 +181,64 @@ func (s *systemService) setSFPEnabled(enabled bool) error {
 	return nil
 }
 
+func (s *systemService) setSFPStateLocked(enabled bool) {
+	val := "0\n"
+	if enabled {
+		val = "1\n"
+	}
+	_ = os.WriteFile("/proc/net/sfp/enable", []byte(val), 0644)
+	if d, err := json.Marshal(sfpConfig{Enabled: enabled}); err == nil {
+		_ = os.WriteFile(s.configFile, d, 0644)
+	}
+}
+
+func (s *systemService) setCPUGovernor(governor string) {
+	for _, path := range []string{
+		"/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor",
+		"/sys/devices/system/cpu/cpu1/cpufreq/scaling_governor",
+	} {
+		_ = os.WriteFile(path, []byte(governor+"\n"), 0644)
+	}
+}
+
+func readCurrentCPUGovernor() string {
+	b, err := os.ReadFile("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor")
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(b))
+}
+
+func applySysctlParams(params map[string]string) {
+	for path, val := range params {
+		_ = os.WriteFile(path, []byte(val+"\n"), 0644)
+	}
+}
+
+func setIRQAfinity(affinities map[string]string) {
+	for irq, mask := range affinities {
+		_ = os.WriteFile("/proc/irq/"+irq+"/smp_affinity", []byte(mask+"\n"), 0644)
+	}
+}
+
+func (s *systemService) setNetRPSAndQueue(rpsMap map[string]string, txqLen string, useSFQ bool) {
+	for iface, mask := range rpsMap {
+		_ = os.WriteFile("/sys/class/net/"+iface+"/queues/rx-0/rps_cpus", []byte(mask+"\n"), 0644)
+		if txqLen != "" {
+			_ = os.WriteFile("/sys/class/net/"+iface+"/tx_queue_len", []byte(txqLen+"\n"), 0644)
+		}
+		if useSFQ {
+			_, _ = s.runCmd("tc", "qdisc", "replace", "dev", iface, "root", "sfq", "perturb", "10")
+		} else {
+			_, _ = s.runCmd("tc", "qdisc", "del", "dev", iface, "root")
+		}
+	}
+}
+
 // applyModeLocked 实际下发系统模式调优指令与硬件策略
 func (s *systemService) applyModeLocked(targetMode SystemMode) {
 	s.mode = targetMode
+	s.modeAtomic.Store(modeToCode(targetMode))
 
 	// 持久化当前模式
 	mcfg := modeConfig{Mode: targetMode}
@@ -154,88 +248,144 @@ func (s *systemService) applyModeLocked(targetMode SystemMode) {
 
 	switch targetMode {
 	case ModeDownload:
-		// 1. 开展锐 SFP 硬件旁路转发加速 (/proc/net/sfp/enable = 1)，并同步配置
-		_ = os.WriteFile("/proc/net/sfp/enable", []byte("1\n"), 0644)
-		sfpD, _ := json.Marshal(sfpConfig{Enabled: true})
-		_ = os.WriteFile(s.configFile, sfpD, 0644)
+		// 1. 开启展锐 SFP 硬件旁路直推，保留单设备速度采集但暂停抓包与非测速轮询
+		s.setSFPStateLocked(true)
+		pauseSnifferIfRunning()
 
-		// 2. 彻底卸载 tc 队列与 ifb0 中间重定向设备，消除数据包二次拷贝
-		trafficStats.teardown()
+		// 2. 双核 CPU 设为 performance，保障大吞吐转发
+		s.setCPUGovernor("performance")
 
-		// 3. Wi-Fi 发射功率保持全开 (20dBm = 2000 mBm)
-		_, _ = s.runCmd("/usr/sbin/iw", "dev", "wlan0", "set", "txpower", "fixed", "2000")
+		// 3. 内核 TCP 大吞吐参数与双核 RPS 软中断分流
+		applySysctlParams(map[string]string{
+			"/proc/sys/net/ipv4/tcp_low_latency":          "0",
+			"/proc/sys/net/core/netdev_max_backlog":       "4096",
+			"/proc/sys/net/ipv4/tcp_slow_start_after_idle": "0",
+			"/proc/sys/net/ipv4/tcp_autocorking":          "1",
+			"/proc/sys/net/ipv4/tcp_notsent_lowat":        "4294967295",
+			"/proc/sys/net/core/busy_poll":                "0",
+			"/proc/sys/net/core/busy_read":                "0",
+			"/proc/sys/net/netfilter/nf_conntrack_max":    "32768",
+		})
+		s.setNetRPSAndQueue(map[string]string{
+			"sipa_eth0": "3",
+			"wlan0":     "3",
+			"usb0":      "3",
+			"sipa_usb0": "3",
+		}, "1000", false)
+		setIRQAfinity(map[string]string{"24": "1", "30": "2", "32": "2", "40": "2"})
 
-		// 4. 内核 TCP 大吞吐强化：开启 BBR 拥塞控制 / fq 队列调度，扩大网卡接收队列积压缓冲
-		_ = os.WriteFile("/proc/sys/net/ipv4/tcp_congestion_control", []byte("bbr\n"), 0644)
-		_ = os.WriteFile("/proc/sys/net/core/netdev_max_backlog", []byte("5000\n"), 0644)
-		_ = os.WriteFile("/proc/sys/net/ipv4/tcp_slow_start_after_idle", []byte("0\n"), 0644)
-
-		// 5. 提高网关守护进程调度优先级
+		// 4. 提高网关调度优先级并刷新单设备测速队列
 		_, _ = s.runCmd("/usr/bin/renice", "-n", "-5", "-p", fmt.Sprintf("%d", os.Getpid()))
+		go trafficStats.refresh()
 
 	case ModeGame:
-		// 1. 开启展锐硬件转发，保障基础吞吐，并同步配置
-		_ = os.WriteFile("/proc/net/sfp/enable", []byte("1\n"), 0644)
-		sfpD, _ := json.Marshal(sfpConfig{Enabled: true})
-		_ = os.WriteFile(s.configFile, sfpD, 0644)
-
-		// 2. 清除限速与 ifb0 队列
+		// 1. 开启展锐 SFP 硬件旁路，卸载 HTB 限速队列并切换轻量级 SFQ 公平队列+小队列深度防止缓冲膨胀
+		s.setSFPStateLocked(true)
 		trafficStats.teardown()
 
-		// 3. 将 Wi-Fi 锁死固定在干净信道 56 (5GHz 80MHz 无干扰)
-		if wifiRadar != nil {
-			_ = wifiRadar.switchChannel(56, "5G")
-		}
+		// 2. 双核 CPU 锁定 performance 最高主频，彻底消除变频唤醒延迟
+		s.setCPUGovernor("performance")
 
-		// 4. 确保 Wi-Fi 功率充足并关闭 Wi-Fi 省电休眠 (powersave off)
-		_, _ = s.runCmd("/usr/sbin/iw", "dev", "wlan0", "set", "power_save", "off")
-		_, _ = s.runCmd("/usr/sbin/iw", "dev", "wlan0", "set", "txpower", "fixed", "2000")
+		// 3. 电竞低延迟网络栈调优：关闭 tcp_autocorking、限制未发送积压、开启微秒级 busy_poll、扩大 conntrack 与 UDP 缓冲
+		applySysctlParams(map[string]string{
+			"/proc/sys/net/ipv4/tcp_low_latency":          "1",
+			"/proc/sys/net/ipv4/tcp_slow_start_after_idle": "0",
+			"/proc/sys/net/ipv4/tcp_autocorking":          "0",
+			"/proc/sys/net/ipv4/tcp_notsent_lowat":        "16384",
+			"/proc/sys/net/core/busy_poll":                "50",
+			"/proc/sys/net/core/busy_read":                "50",
+			"/proc/sys/net/netfilter/nf_conntrack_max":    "32768",
+			"/proc/sys/net/core/netdev_max_backlog":       "4096",
+			"/proc/sys/net/ipv4/udp_rmem_min":             "16384",
+			"/proc/sys/net/ipv4/udp_wmem_min":             "16384",
+		})
 
-		// 5. 电竞 UDP 快速路径与极低抖动优化：增大 UDP 接收缓存，开启 TCP 低延迟标志
-		_ = os.WriteFile("/proc/sys/net/ipv4/tcp_low_latency", []byte("1\n"), 0644)
-		_ = os.WriteFile("/proc/sys/net/ipv4/udp_rmem_min", []byte("16384\n"), 0644)
-		_ = os.WriteFile("/proc/sys/net/ipv4/udp_wmem_min", []byte("16384\n"), 0644)
+		// 4. 双核硬/软中断隔离分流（5G 基带与 Wi-Fi 分核处理）+ 缩小 txqueuelen 为 128 + SFQ 公平防插队
+		s.setNetRPSAndQueue(map[string]string{
+			"sipa_eth0": "2",
+			"wlan0":     "3",
+			"usb0":      "3",
+			"sipa_usb0": "3",
+		}, "128", true)
+		setIRQAfinity(map[string]string{"24": "1", "30": "2", "32": "2", "40": "2"})
 
-		// 6. 提至最高电竞进程调度优先级 (nice -10)
+		// 5. 提升网关与 Xray 代理核心进程调度优先级，并暂停抓包与非必要后台轮询
 		_, _ = s.runCmd("/usr/bin/renice", "-n", "-10", "-p", fmt.Sprintf("%d", os.Getpid()))
+		if pidBytes, err := os.ReadFile("/var/run/xray.pid"); err == nil {
+			if xpid := strings.TrimSpace(string(pidBytes)); xpid != "" {
+				_, _ = s.runCmd("/usr/bin/renice", "-n", "-5", "-p", xpid)
+			}
+		}
+		pauseSnifferIfRunning()
 
 	case ModeEco:
-		// 1. 开展锐硬件旁路快速处理，降低 CPU 唤醒时间，并同步配置
-		_ = os.WriteFile("/proc/net/sfp/enable", []byte("1\n"), 0644)
-		sfpD, _ := json.Marshal(sfpConfig{Enabled: true})
-		_ = os.WriteFile(s.configFile, sfpD, 0644)
+		// 1. 开启展锐 SFP 硬件旁路降低 CPU 转发参与度，卸载 tc/ifb0 队列并恢复默认无 SFQ 队列
+		s.setSFPStateLocked(true)
+		trafficStats.teardown()
 
-		// 2. 调低 Wi-Fi 发射功率至 13dBm (1300 mBm)，大幅削减射频 PA 功耗，并开启 Wi-Fi 芯片省电睡眠
-		_, _ = s.runCmd("/usr/sbin/iw", "dev", "wlan0", "set", "txpower", "fixed", "1300")
-		_, _ = s.runCmd("/usr/sbin/iw", "dev", "wlan0", "set", "power_save", "on")
+		// 2. 双核 CPU 锁定 powersave 低功耗频率，显著降温省电
+		s.setCPUGovernor("powersave")
 
-		// 3. 恢复默认内核缓存与 TCP 空闲慢启动（允许连接彻底休眠）
-		_ = os.WriteFile("/proc/sys/net/ipv4/tcp_slow_start_after_idle", []byte("1\n"), 0644)
+		// 3. 恢复省电友好的内核网络参数，允许连接休眠并减小积压缓冲
+		applySysctlParams(map[string]string{
+			"/proc/sys/net/ipv4/tcp_low_latency":          "0",
+			"/proc/sys/net/ipv4/tcp_slow_start_after_idle": "1",
+			"/proc/sys/net/ipv4/tcp_autocorking":          "1",
+			"/proc/sys/net/ipv4/tcp_notsent_lowat":        "4294967295",
+			"/proc/sys/net/core/busy_poll":                "0",
+			"/proc/sys/net/core/busy_read":                "0",
+			"/proc/sys/net/core/netdev_max_backlog":       "500",
+		})
+		s.setNetRPSAndQueue(map[string]string{
+			"sipa_eth0": "0",
+			"wlan0":     "0",
+			"usb0":      "0",
+			"sipa_usb0": "0",
+		}, "1000", false)
+		setIRQAfinity(map[string]string{"24": "3", "30": "3", "32": "3", "40": "3"})
 
-		// 4. 降低网关进程优先级 (nice 10)，释放能耗
+		// 4. 降低网关进程优先级，并自动关闭高耗电的 raw socket 抓包监听
 		_, _ = s.runCmd("/usr/bin/renice", "-n", "10", "-p", fmt.Sprintf("%d", os.Getpid()))
+		pauseSnifferIfRunning()
 
 	case ModeNormal:
 		fallthrough
 	default:
 		s.mode = ModeNormal
-		// 恢复常规平衡模式：常规模式下强制关闭 SFP 硬件加速，以确保精准流量采集与设备限速正常工作
-		_ = os.WriteFile("/proc/net/sfp/enable", []byte("0\n"), 0644)
-		sfpD, _ := json.Marshal(sfpConfig{Enabled: false})
-		_ = os.WriteFile(s.configFile, sfpD, 0644)
+		// 1. 常规平衡模式：关闭 SFP 硬件旁路，保障精准流量采集与单设备限速
+		s.setSFPStateLocked(false)
 
-		// 恢复标准发射功率 (20dBm) 与常规 powersave 状态
-		_, _ = s.runCmd("/usr/sbin/iw", "dev", "wlan0", "set", "power_save", "off")
-		_, _ = s.runCmd("/usr/sbin/iw", "dev", "wlan0", "set", "txpower", "fixed", "2000")
+		// 2. CPU 恢复动态按需调频 interactive
+		s.setCPUGovernor("interactive")
 
-		// 恢复默认拥塞控制 cubic 与常规队列
-		_ = os.WriteFile("/proc/sys/net/ipv4/tcp_congestion_control", []byte("cubic\n"), 0644)
-		_ = os.WriteFile("/proc/sys/net/core/netdev_max_backlog", []byte("1000\n"), 0644)
+		// 3. 恢复常规内核网络参数与双核均衡默认值
+		applySysctlParams(map[string]string{
+			"/proc/sys/net/ipv4/tcp_low_latency":          "0",
+			"/proc/sys/net/ipv4/tcp_congestion_control":   "cubic",
+			"/proc/sys/net/core/netdev_max_backlog":       "1000",
+			"/proc/sys/net/ipv4/tcp_autocorking":          "1",
+			"/proc/sys/net/ipv4/tcp_notsent_lowat":        "4294967295",
+			"/proc/sys/net/core/busy_poll":                "0",
+			"/proc/sys/net/core/busy_read":                "0",
+			"/proc/sys/net/netfilter/nf_conntrack_max":    "16384",
+		})
+		s.setNetRPSAndQueue(map[string]string{
+			"sipa_eth0": "0",
+			"wlan0":     "0",
+			"usb0":      "0",
+			"sipa_usb0": "0",
+		}, "1000", false)
+		setIRQAfinity(map[string]string{"24": "3", "30": "3", "32": "3", "40": "3"})
 
-		// 恢复进程常规优先级 (nice 0)
+		// 4. 恢复常规调度优先级
 		_, _ = s.runCmd("/usr/bin/renice", "-n", "0", "-p", fmt.Sprintf("%d", os.Getpid()))
+		if pidBytes, err := os.ReadFile("/var/run/xray.pid"); err == nil {
+			if xpid := strings.TrimSpace(string(pidBytes)); xpid != "" {
+				_, _ = s.runCmd("/usr/bin/renice", "-n", "0", "-p", xpid)
+			}
+		}
 
-		// 重新拉起常规限速与流量统计队列
+		// 5. 重新拉起常规限速与流量统计队列
 		go trafficStats.refresh()
 	}
 }
@@ -274,19 +424,21 @@ func (s *systemService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			var desc string
 			switch curMode {
 			case ModeDownload:
-				desc = "极速暴风下载模式：保持代理自选，激活展锐硬件直推与满载射频，直冲极限网速"
+				desc = "下载模式：跑满带宽，仅保留总网速与单设备速度显示"
 			case ModeGame:
-				desc = "电竞低延迟模式：保持代理自选，锁死信道56防跳Ping，小包极速直通"
+				desc = "游戏模式：低延迟防卡顿，暂停后台统计与抓包"
 			case ModeEco:
-				desc = "极寒长续航模式：保持代理自选，降低发射功率至13dBm，深度节能长续航"
+				desc = "省电模式：降频降温省电，暂停后台轮询以延长续航"
 			default:
-				desc = "常规平衡模式：全部功能正常运行，支持精准流量采集与限速"
+				desc = "平衡模式：日常默认，支持设备限速与完整流量统计"
 			}
 			_ = json.NewEncoder(w).Encode(map[string]interface{}{
-				"ok":          true,
-				"mode":        curMode,
-				"description": desc,
-				"timestamp":   time.Now().Unix(),
+				"ok":           true,
+				"mode":         curMode,
+				"cpu_governor": readCurrentCPUGovernor(),
+				"sfp_enabled":  s.isSFPEnabled(),
+				"description":  desc,
+				"timestamp":    time.Now().Unix(),
 			})
 			return
 		}
@@ -304,8 +456,10 @@ func (s *systemService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			_ = json.NewEncoder(w).Encode(map[string]interface{}{
-				"ok":   true,
-				"mode": s.getMode(),
+				"ok":           true,
+				"mode":         s.getMode(),
+				"cpu_governor": readCurrentCPUGovernor(),
+				"sfp_enabled":  s.isSFPEnabled(),
 			})
 			return
 		}
@@ -414,11 +568,22 @@ func (s *systemService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	http.NotFound(w, r)
 }
 
-const usbModeCfgFile = "/mnt/data/usb_mode.cfg"
+const modeCfgFile = "/mnt/data/mode.cfg"
 
 func (s *systemService) getUSBMode() string {
-	b, err := os.ReadFile(usbModeCfgFile)
+	b, err := os.ReadFile(modeCfgFile)
 	if err == nil {
+		switch strings.TrimSpace(string(b)) {
+		case "1":
+			return "ncm"
+		case "2":
+			return "ecm"
+		case "3":
+			return "rndis"
+		}
+	}
+	// 备用兼容判断
+	if b, err := os.ReadFile("/mnt/data/usb_mode.cfg"); err == nil {
 		m := strings.TrimSpace(string(b))
 		if m != "" {
 			return m
@@ -429,29 +594,42 @@ func (s *systemService) getUSBMode() string {
 
 func (s *systemService) setUSBMode(mode string) error {
 	mode = strings.ToLower(strings.TrimSpace(mode))
-	var shMode string
+	var modeNum string
 	switch mode {
-	case "rndis":
-		shMode = "mode0"
 	case "ncm":
-		shMode = "mode1"
+		modeNum = "1"
 	case "ecm":
-		shMode = "mode2"
+		modeNum = "2"
+	case "rndis":
+		modeNum = "3"
 	default:
 		return fmt.Errorf("不支持的 USB 网卡模式: %s", mode)
 	}
 
-	_ = os.WriteFile(usbModeCfgFile, []byte(mode+"\n"), 0644)
+	// 1. 写入美格/展锐春藤 V510 原厂持久化模式文件
+	_ = os.WriteFile(modeCfgFile, []byte(modeNum+"\n"), 0644)
+	_ = os.WriteFile("/mnt/data/usb_mode.cfg", []byte(mode+"\n"), 0644)
 
-	// 异步执行切换与网桥自愈
+	// 2. 异步在独立子进程中触发 USB Gadget 重枚举并自愈网桥与 adbd
 	go func() {
-		_, _ = s.runCmd("/bin/sh", "/home/root/usbenum.sh", shMode)
-		time.Sleep(1500 * time.Millisecond)
-		for _, dev := range []string{"sipa_usb0", "usb0"} {
-			_, _ = s.runCmd("/sbin/ifconfig", dev, "up")
-			_, _ = s.runCmd("/sbin/brctl", "addif", "tether", dev)
-		}
-		_, _ = s.runCmd("/usr/bin/connmanctl", "enable", "gadget")
+		script := fmt.Sprintf(`#!/bin/sh
+echo %s > /mnt/data/mode.cfg
+/bin/sh /usr/bin/PRJ_udx710_modules.sh
+sleep 1
+if [ -d /sys/kernel/config/usb_gadget/g1 ]; then
+    echo 29100000.dwc3 > /sys/kernel/config/usb_gadget/g1/UDC 2>/dev/null
+fi
+sleep 2
+for iface in sipa_usb0 usb0; do
+    ifconfig $iface up 2>/dev/null
+    brctl addif tether $iface 2>/dev/null
+done
+connmanctl enable gadget 2>/dev/null
+/etc/init.d/adbd-init start 2>/dev/null
+`, modeNum)
+
+		_ = os.WriteFile("/tmp/apply_usb_mode.sh", []byte(script), 0755)
+		_ = exec.Command("sh", "/tmp/apply_usb_mode.sh").Run()
 	}()
 
 	return nil

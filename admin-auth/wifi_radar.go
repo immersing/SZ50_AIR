@@ -715,7 +715,14 @@ func (s *wifiRadarService) startSoftapWatchdog() {
 			time.Sleep(30 * time.Second)
 
 			// (a) 热点健康检查：Wi-Fi 开着但 AP 实际不在（connman 假状态）时尝试恢复。
-			//     连续两次（约 60 秒）异常才动手，避免打断正常的信道重载过程。
+			//     连续两次（约 60 秒）异常才动手；若当前正在执行 restartTethering（如 DFS CAC 等待中），
+			//     直接跳过并重置计数，绝不能排队二次触发导致刚起好的热点又被关掉重启。
+			if !tetherReloadMu.TryLock() {
+				unhealthy = 0
+				continue
+			}
+			tetherReloadMu.Unlock()
+
 			if s.wifiPowered() && !tetheringUp(s.runCmd) {
 				unhealthy++
 				if unhealthy >= 2 {

@@ -54,7 +54,23 @@ func init() {
 }
 
 // Bridge ports that carry downstream clients.
-var trafficIfaces = []string{"wlan0", "sipa_usb0"}
+var trafficIfaces = []string{"wlan0", "sipa_usb0", "usb0"}
+
+// getActiveUSBIface 探测系统当前活跃且处于 UP 状态的 USB 虚拟以太网接口 (优先 sipa_usb0, 备用 usb0)
+func getActiveUSBIface() string {
+	for _, dev := range []string{"sipa_usb0", "usb0"} {
+		if c, err := os.ReadFile("/sys/class/net/" + dev + "/carrier"); err == nil && strings.TrimSpace(string(c)) == "1" {
+			return dev
+		}
+		if b, err := os.ReadFile("/sys/class/net/" + dev + "/operstate"); err == nil {
+			state := strings.TrimSpace(string(b))
+			if state == "up" || state == "unknown" {
+				return dev
+			}
+		}
+	}
+	return "sipa_usb0"
+}
 
 type trafficSample struct {
 	At            time.Time `json:"at"`
@@ -611,41 +627,95 @@ func (s *trafficService) teardown() {
 	}
 }
 
-func (s *trafficService) syncProxyBypass(online []*clientTraffic) {
+// parseIptablesRuleIPs 从 `iptables -L <CHAIN> -n` 输出中精确提取源/目的 IPv4 集合，避免 strings.Contains 子串误判（如 .10 命中 .100）
+func parseIptablesRuleIPs(out string) map[string]bool {
+	ips := make(map[string]bool)
+	for _, line := range strings.Split(out, "\n") {
+		fields := strings.Fields(strings.TrimSpace(line))
+		// iptables -L -n 格式: target prot opt source destination ...
+		if len(fields) < 5 {
+			continue
+		}
+		if fields[0] == "target" || fields[0] == "Chain" {
+			continue
+		}
+		for _, cand := range []string{fields[3], fields[4]} {
+			ip := strings.Split(cand, "/")[0]
+			if parsed := net.ParseIP(ip); parsed != nil && parsed.To4() != nil && !parsed.IsUnspecified() {
+				ips[parsed.String()] = true
+			}
+		}
+	}
+	return ips
+}
+
+func (s *trafficService) syncProxyBypass(online []*clientTraffic, pruneStale bool) {
 	outBypass, errBypass := s.run(iptablesBin, "-t", "nat", "-L", "AIR_PROXY_BYPASS", "-n")
 	hasBypassChain := errBypass == nil && strings.Contains(outBypass, "Chain AIR_PROXY_BYPASS")
 
 	outStats, errStats := s.run(iptablesBin, "-t", "filter", "-L", "AIR_CLIENT_PROXY_STATS", "-n")
 	hasStatsChain := errStats == nil && strings.Contains(outStats, "Chain AIR_CLIENT_PROXY_STATS")
 
+	bypassIPs := map[string]bool{}
+	if hasBypassChain {
+		bypassIPs = parseIptablesRuleIPs(outBypass)
+	}
+	statsIPs := map[string]bool{}
+	if hasStatsChain {
+		statsIPs = parseIptablesRuleIPs(outStats)
+	}
+
+	activeDisabled := make(map[string]bool)
+	activeEnabled := make(map[string]bool)
+
 	for _, c := range online {
 		if c.IP == "" {
 			continue
 		}
 		if c.ProxyDisabled {
-			// Ensure device IP is bypassed in AIR_PROXY_BYPASS with -j ACCEPT
-			if hasBypassChain && !strings.Contains(outBypass, c.IP) {
+			activeDisabled[c.IP] = true
+			if hasBypassChain && !bypassIPs[c.IP] {
 				_, _ = s.run(iptablesBin, "-t", "nat", "-I", "AIR_PROXY_BYPASS", "1", "-s", c.IP, "-j", "ACCEPT")
 			}
-			// Remove from AIR_CLIENT_PROXY_STATS
-			if hasStatsChain && strings.Contains(outStats, c.IP) {
+			if hasStatsChain && statsIPs[c.IP] {
 				_, _ = s.run(iptablesBin, "-t", "filter", "-D", "AIR_CLIENT_PROXY_STATS", "-d", c.IP, "-p", "tcp", "--sport", "12345", "-j", "RETURN")
 				_, _ = s.run(iptablesBin, "-t", "filter", "-D", "AIR_CLIENT_PROXY_STATS", "-s", c.IP, "-p", "tcp", "--dport", "12345", "-j", "RETURN")
 			}
 		} else {
-			// Normal proxy routing: remove from bypass
-			if hasBypassChain && strings.Contains(outBypass, c.IP) {
+			activeEnabled[c.IP] = true
+			if hasBypassChain && bypassIPs[c.IP] {
 				for {
-					_, err := s.run(iptablesBin, "-t", "nat", "-D", "AIR_PROXY_BYPASS", "-s", c.IP, "-j", "ACCEPT")
-					if err != nil {
+					if _, err := s.run(iptablesBin, "-t", "nat", "-D", "AIR_PROXY_BYPASS", "-s", c.IP, "-j", "ACCEPT"); err != nil {
 						break
 					}
 				}
 			}
-			// Add to AIR_CLIENT_PROXY_STATS
-			if hasStatsChain && !strings.Contains(outStats, c.IP) {
+			if hasStatsChain && !statsIPs[c.IP] {
 				_, _ = s.run(iptablesBin, "-t", "filter", "-A", "AIR_CLIENT_PROXY_STATS", "-d", c.IP, "-p", "tcp", "--sport", "12345", "-j", "RETURN")
 				_, _ = s.run(iptablesBin, "-t", "filter", "-A", "AIR_CLIENT_PROXY_STATS", "-s", c.IP, "-p", "tcp", "--dport", "12345", "-j", "RETURN")
+			}
+		}
+	}
+
+	// 全量刷新时清理已离线或更换 IP 的过期孤儿规则，防止新设备拿到旧 IP 后被误绕过代理
+	if pruneStale {
+		if hasBypassChain {
+			for ip := range bypassIPs {
+				if !activeDisabled[ip] {
+					for {
+						if _, err := s.run(iptablesBin, "-t", "nat", "-D", "AIR_PROXY_BYPASS", "-s", ip, "-j", "ACCEPT"); err != nil {
+							break
+						}
+					}
+				}
+			}
+		}
+		if hasStatsChain {
+			for ip := range statsIPs {
+				if !activeEnabled[ip] {
+					_, _ = s.run(iptablesBin, "-t", "filter", "-D", "AIR_CLIENT_PROXY_STATS", "-d", ip, "-p", "tcp", "--sport", "12345", "-j", "RETURN")
+					_, _ = s.run(iptablesBin, "-t", "filter", "-D", "AIR_CLIENT_PROXY_STATS", "-s", ip, "-p", "tcp", "--dport", "12345", "-j", "RETURN")
+				}
 			}
 		}
 	}
@@ -707,9 +777,14 @@ func (s *trafficService) refresh() {
 		if ip == "" {
 			continue
 		}
-		iface := s.ifaceForPort(ports[d.MAC])
-		if iface == "" {
-			iface = "wlan0"
+		var iface string
+		if d.Source == "usb" {
+			iface = getActiveUSBIface()
+		} else {
+			iface = s.ifaceForPort(ports[d.MAC])
+			if iface == "" {
+				iface = "wlan0"
+			}
 		}
 		c := s.clients[d.MAC]
 		if c == nil {
@@ -734,6 +809,16 @@ func (s *trafficService) refresh() {
 	}
 	sig := strings.Join(parts, ";")
 
+	// 仅游戏/省电模式开启硬件直推并停用 tc 时跳过重建；平衡与下载模式（需单设备速度）保留 tc
+	if systemManager != nil && systemManager.shouldPauseAllPolling() {
+		s.syncProxyBypass(online, true)
+		s.sampled = now
+		if time.Since(s.lastSave) >= 30*time.Minute {
+			s.persistLocked()
+		}
+		return
+	}
+
 	if !s.ready {
 		if err := s.ensureIfb(); err != nil {
 			s.problem = "限速组件初始化失败"
@@ -742,7 +827,7 @@ func (s *trafficService) refresh() {
 		s.ready = true
 	}
 	if sig != s.sig {
-		s.syncProxyBypass(online)
+		s.syncProxyBypass(online, true)
 		s.accumulate()
 		if err := s.rebuild(online); err != nil {
 			s.problem = "限速规则应用失败"
@@ -752,7 +837,7 @@ func (s *trafficService) refresh() {
 		}
 		s.sig = sig
 	}
-	s.syncProxyBypass(online)
+	s.syncProxyBypass(online, true)
 	s.accumulate()
 	s.sampled = now
 	if time.Since(s.lastSave) >= 30*time.Minute {
@@ -788,6 +873,9 @@ func (s *trafficService) start() {
 		ticker := time.NewTicker(2 * time.Second)
 		defer ticker.Stop()
 		for range ticker.C {
+			if systemManager != nil && systemManager.shouldPauseAllPolling() {
+				continue
+			}
 			s.refresh()
 		}
 	}()
@@ -902,7 +990,7 @@ func (s *trafficService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				}
 				wifiDevices.mu.Unlock()
 			}
-			s.syncProxyBypass([]*clientTraffic{c})
+			s.syncProxyBypass([]*clientTraffic{c}, false)
 		}
 		if input.Reset {
 			c.DownBytes, c.UpBytes = 0, 0
@@ -1006,8 +1094,8 @@ func (s *trafficService) ServeVnstatdHTTP(w http.ResponseWriter, r *http.Request
 		if *input.Enabled {
 			if !isVnstatdRunning() {
 				cmd := exec.Command("/webui/vnstatd", "-d")
-				if err := cmd.Start(); err != nil {
-					_ = exec.Command("vnstatd", "-d").Start()
+				if err := cmd.Run(); err != nil {
+					_ = exec.Command("vnstatd", "-d").Run()
 				}
 				time.Sleep(300 * time.Millisecond)
 			}

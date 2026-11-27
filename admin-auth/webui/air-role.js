@@ -10,7 +10,7 @@
     'use strict';
 
     // 访客一律隐藏的功能分页（底层运维工具 + 流量管理与连接设备）
-    var VISITOR_BLOCKED_SECTIONS = ['proxyweb', 'atweb', 'terminalweb', 'atcommand', 'clashui', 'tfcweb', 'devices'];
+    var VISITOR_BLOCKED_SECTIONS = ['proxyweb', 'vpsweb', 'atweb', 'terminalweb', 'atcommand', 'clashui', 'tfcweb', 'devices'];
 
     // 明确属于写操作 / 配置变更的控件选择器列表
     var WRITE_CONTROL_SELECTORS = [
@@ -87,7 +87,7 @@
         var box = document.createElement('div');
         box.className = 'visitor-toast-box';
         var msg = customMsg || '访客模式为只读状态，无法修改配置。';
-        box.innerHTML = '<span class="toast-icon">🔒</span>'
+        box.innerHTML = '<span class="toast-icon"><svg class="ui-ico"><use href="#i-lock"/></svg></span>'
             + '<span>' + msg + '</span>'
             + '<button class="toast-btn" type="button">登录管理员</button>';
 
@@ -337,7 +337,7 @@
             var loginBtn = document.createElement('button');
             loginBtn.type = 'button';
             loginBtn.className = 'is-primary';
-            loginBtn.innerHTML = '<span>🔑</span><span>登录管理员账号</span>';
+            loginBtn.innerHTML = '<span><svg class="ui-ico"><use href="#i-key"/></svg></span><span>登录管理员账号</span>';
             loginBtn.addEventListener('click', function (e) {
                 e.stopPropagation();
                 enterAdmin();
@@ -352,7 +352,7 @@
 
             var previewVisitorBtn = document.createElement('button');
             previewVisitorBtn.type = 'button';
-            previewVisitorBtn.innerHTML = '<span>👁️</span><span>以访客身份浏览（只读预览）</span>';
+            previewVisitorBtn.innerHTML = '<span><svg class="ui-ico"><use href="#i-eye"/></svg></span><span>以访客身份浏览（只读预览）</span>';
             previewVisitorBtn.addEventListener('click', function (e) {
                 e.stopPropagation();
                 enterVisitor();
@@ -363,7 +363,7 @@
         var logoutBtn = document.createElement('button');
         logoutBtn.type = 'button';
         logoutBtn.className = 'is-danger';
-        logoutBtn.innerHTML = '<span>🚪</span><span>退出登录</span>';
+        logoutBtn.innerHTML = '<span><svg class="ui-ico"><use href="#i-logout"/></svg></span><span>退出登录</span>';
         logoutBtn.addEventListener('click', function (e) {
             e.stopPropagation();
             logout();

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/immersing/SZ50_AIR/releases/tag/v2.1.0-release"><img src="https://img.shields.io/badge/Release-v2.1.0-blue.svg?style=flat-square" alt="Latest Release"/></a>
+  <a href="https://github.com/immersing/SZ50_AIR/releases/tag/v2.3.0"><img src="https://img.shields.io/badge/Release-v2.3.0-blue.svg?style=flat-square" alt="Latest Release"/></a>
   <img src="https://img.shields.io/badge/Platform-Unisoc%20UDX710-orange.svg?style=flat-square" alt="Platform"/>
   <img src="https://img.shields.io/badge/Arch-ARM64%20(A55%20Dual--Core)-green.svg?style=flat-square" alt="Architecture"/>
   <img src="https://img.shields.io/badge/Engine-Xray%20Core%20(Stable)-brightgreen.svg?style=flat-square" alt="Xray Core Stable"/>
@@ -34,12 +34,13 @@
 | 模块 | 特性亮点 | 技术说明 |
 | :--- | :--- | :--- |
 | 🚀 **透明代理与分流** | **免配置入网翻墙**<br>国内直连 / 境外代理智能分流 | 基于 iptables PREROUTING 劫持 TCP 12345 端口；内置纯内存中国域名与 CIDR 路由裁决，0 磁盘开销，境外出国与国内流量 100% 精准分离。 |
-| 🛡️ **成熟稳定的 Xray 基石** | **高可靠生产级核心**<br>深度内存守护与进程看门狗 | 全面运行成熟的 **Xray Core**；配合网关看门狗与 `GOMEMLIMIT=25MiB` 深度内存 GC 治理，杜绝 209MB 设备 OOM 风险。 |
+| 🛡️ **成熟稳定的 Xray 基石** | **高可靠生产级核心**<br>深度内存守护与进程看门狗 | 全面运行成熟的 **Xray Core**；配合网关看门狗与 `GOMEMLIMIT=20MiB` 深度内存 GC 治理，杜绝 209MB 设备 OOM 风险。 |
 | 🌐 **智能 IPv6 优化** | **终结双栈超时卡顿**<br>保留完整 IPv6 协议栈 | FORWARD 链对失效蜂窝 IPv6 DNS 秒级回退（0.01ms ICMPv6 快速拒止），彻底消灭移动终端 7.2 秒超时死锁，B站/淘宝 0.4s 秒开。 |
 | 🔌 **USB 三模式热切换** | **多平台即插即用**<br>免重启快速切换 | 适配 **RNDIS**（Windows 极速免驱直连）、**ECM**（macOS / Linux 标准直连）、**NCM**（高吞吐低延迟加速），支持一键无感切换。 |
 | 📡 **蜂窝基站设置** | **45s 邻区驻留防抖**<br>信号全景精细看板 | 实时采集 LTE/NR 主小区与邻区频段（RSRP/RSRQ/SINR/PCI/EARFCN），引入 45s 防抖驻留缓存，彻底消除 299/301/302 邻区刷新抖动。 |
 | 📊 **平滑流动数据看板** | **硬件加速流动画**<br>告别生硬瞬移跳变 | 状态监测实时折线图采用 CSS `translateX` 硬件加速流动推移，端点微光呼吸动效柔和，支持 11 路硬件温度监控与单设备流量限速。 |
 | 🔋 **智能电池养护** | **回滞温控断充保护**<br>延长电池使用寿命 | 自建守护服务循环监听电池电量与芯片温度，到达阈值自动启闭充电管脚，防止长时间插电电池鼓包。 |
+| 🎮 **四大系统运行模式** | **平衡 / 下载 / 游戏 / 省电**<br>一键切换底层策略 | 游戏模式支持双核 IRQ/RPS 分流、SFQ 防缓冲膨胀、低延迟内核栈并暂停后台轮询与抓包；下载模式保留单设备/总网速统计；省电模式降频节能。 |
 
 ---
 
@@ -51,7 +52,7 @@
  │     ├── 检查底层网络设备 (sprdwl_ng + connman)
  │     ├── 下发全机 iptables/ip6tables 安全防护与收归规则
  │     └── 后台启动看门狗守护: supervise.sh
- │            └── 每 3 秒巡检 → 守护核心进程: admin-gateway
+ │            └── 每 30 秒低频巡检 (配合 NetlinkBridge 事件驱动) → 守护: admin-gateway
  │                   │
  │                   ├── 🔐 统一认证鉴权 (Cookie 签名验证 / Basic 挑战)
  │                   ├── 🔀 端口收敛代理:
@@ -82,8 +83,12 @@
 SZ50_AIR/
 ├── admin-auth/                 # 后端核心源码 (Go 静态交叉编译)
 │   ├── gateway.go              # 网关主入口与统一端口反代
-│   ├── proxy.go                # 透明代理控制器与状态机 (驱动 Xray)
+│   ├── proxy.go                # 透明代理控制器与状态机 (驱动 Xray + DNS 漂移同步)
 │   ├── proxy_rules.go          # 内嵌轻量中国域名与 CIDR 路由规则
+│   ├── at_engine.go            # 自研轻量 AT 调度中枢 (接管底层 /api/ 请求)
+│   ├── netlink_bridge*.go      # Linux Netlink 网卡事件监听与网桥/规则自愈
+│   ├── net_hub.go              # 内核 IP 转发与 NAT MASQUERADE 守护
+│   ├── unisoc_diag.go          # 紫光展锐底层诊断引擎 (/dev/sdiag_lte)
 │   ├── cell_radar.go           # 蜂窝基站数据采集与解析
 │   ├── system.go               # USB 模式、SFP 旁路与系统控制
 │   ├── traffic.go              # 流量采样、tc 树限速与防抖
@@ -177,7 +182,7 @@ adb shell "killall -9 admin-gateway 2>/dev/null; /home/root/admin-auth/supervise
 
 ## 📚 详细文档导航
 
-- 📋 [**更新报告 (CHANGELOG.md)**](更新报告.md) —— v2.1.0 与 v2.0.0 核心改动、性能指标实测对比与避坑总结。
+- 📋 [**更新报告 (更新报告.md)**](更新报告.md) —— v2.3.0、v2.2.0、v2.1.0 与 v2.0.0 核心改动、性能指标实测对比与避坑总结。
 - 🛠️ [**排错与自愈手册 (TROUBLESHOOTING.md)**](docs/TROUBLESHOOTING.md) —— 深入剖析 209MB 内存路由器 OOM、DNS 劫持超时、进程看门狗等异常排障方案。
 - 📜 [**完整历史演进记录 (CHANGELOG_FULL.md)**](docs/CHANGELOG_FULL.md) —— 包含 1180 余行从项目初创至今的所有底层击穿技术细节全量记录。
 

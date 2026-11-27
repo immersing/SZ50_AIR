@@ -28,19 +28,68 @@ func canonicalIP(raw string) string {
 	return ip.String()
 }
 
+var (
+	routerNetMu       sync.Mutex
+	routerNetCachedAt time.Time
+	routerSelfIPs     map[string]bool
+	routerLANv6Prefix string
+)
+
+func refreshRouterNetCache() {
+	routerNetMu.Lock()
+	defer routerNetMu.Unlock()
+	if time.Since(routerNetCachedAt) < 30*time.Second && routerSelfIPs != nil {
+		return
+	}
+	selfIPs := map[string]bool{
+		"192.168.0.1": true,
+		"127.0.0.1":   true,
+		"::1":         true,
+		"fe80::1":     true,
+	}
+	var lanV6Prefix string
+	if ifaces, err := net.Interfaces(); err == nil {
+		for _, iface := range ifaces {
+			addrs, err := iface.Addrs()
+			if err != nil {
+				continue
+			}
+			for _, a := range addrs {
+				ipNet, ok := a.(*net.IPNet)
+				if !ok || ipNet.IP == nil {
+					continue
+				}
+				ipStr := canonicalIP(ipNet.IP.String())
+				if ipStr != "" {
+					selfIPs[ipStr] = true
+				}
+				// 取 tether 网桥上的全局单播 IPv6 /64 前缀作为内网终端 IPv6 识别基准
+				if iface.Name == "tether" && ipNet.IP.To4() == nil && ipNet.IP.IsGlobalUnicast() {
+					ip16 := ipNet.IP.To16()
+					if ip16 != nil && lanV6Prefix == "" {
+						prefixNet := &net.IPNet{IP: ip16.Mask(net.CIDRMask(64, 128)), Mask: net.CIDRMask(64, 128)}
+						lanV6Prefix = strings.TrimSuffix(prefixNet.IP.String(), "::")
+					}
+				}
+			}
+		}
+	}
+	routerSelfIPs = selfIPs
+	routerLANv6Prefix = lanV6Prefix
+	routerNetCachedAt = time.Now()
+}
+
 // isRouterSelfIP 判断是否为路由器本机系统 IP
 func isRouterSelfIP(raw string) bool {
 	clean := canonicalIP(raw)
 	if clean == "" {
 		return true
 	}
-	if clean == "192.168.0.1" || clean == "127.0.0.1" || clean == "::1" || clean == "fe80::1" {
-		return true
-	}
-	if clean == "240e:864:c:1165::1" || clean == "240e:864:c:1165:24e3:76ff:fea8:96a8" || clean == "fe80::24e3:76ff:fea8:96a8" {
-		return true
-	}
-	return false
+	refreshRouterNetCache()
+	routerNetMu.Lock()
+	matched := routerSelfIPs[clean]
+	routerNetMu.Unlock()
+	return matched
 }
 
 // isLANClientIP 判断源 IP 是否属于合法的内网终端
@@ -49,10 +98,14 @@ func isLANClientIP(raw string) bool {
 	if isRouterSelfIP(clean) {
 		return false
 	}
-	if strings.HasPrefix(clean, "192.168.0.") {
+	if strings.HasPrefix(clean, "192.168.0.") || strings.HasPrefix(clean, "fe80:") {
 		return true
 	}
-	if strings.HasPrefix(clean, "240e:864:c:1165:") || strings.HasPrefix(clean, "fe80:") {
+	refreshRouterNetCache()
+	routerNetMu.Lock()
+	prefix := routerLANv6Prefix
+	routerNetMu.Unlock()
+	if prefix != "" && strings.HasPrefix(clean, prefix) {
 		return true
 	}
 	return false
@@ -500,22 +553,30 @@ func (s *snifferService) addRecordWithDetails(clientMAC, clientIP, dstIP string,
 				}
 			}
 		}
-		// 若未能通过 MAC 命中，通过设备地址池规范比对反查设备
+		// 若未能通过 MAC 命中，通过设备地址池规范比对反查设备（优先匹配在线且有备注的设备，避免撞上过期离线随机 MAC）
 		if clientName == clientIP {
+			var bestMAC string
+			var bestDev *wifiDevice
 			for mac, dev := range s.devService.devices {
 				for _, addr := range dev.Addresses {
 					if canonicalIP(addr) == clientIP {
-						clientMAC = mac
-						if dev.Note != "" {
-							clientName = dev.Note
-						} else if dev.Source == "usb" {
-							clientName = "USB 设备"
+						dCopy := dev
+						if bestDev == nil || (dCopy.Online && !bestDev.Online) || (dCopy.Online == bestDev.Online && dCopy.Note != "" && bestDev.Note == "") {
+							bestMAC = mac
+							bestDev = &dCopy
 						}
 						break
 					}
 				}
-				if clientMAC != "" {
-					break
+			}
+			if bestDev != nil {
+				clientMAC = bestMAC
+				if bestDev.Note != "" {
+					clientName = bestDev.Note
+				} else if bestDev.Source == "usb" {
+					clientName = "USB 设备"
+				} else if bestDev.Name != "" {
+					clientName = bestDev.Name
 				}
 			}
 		}
@@ -584,7 +645,16 @@ func (s *snifferService) pollConntrack() int {
 		line := scanner.Text()
 		// 仅关注内网终端发出的出站连接
 		hasV4LAN := strings.Contains(line, "src=192.168.0.")
-		hasV6LAN := strings.Contains(line, "src=240e:0864:000c:1165:") || strings.Contains(line, "src=fe80:")
+		hasV6LAN := strings.Contains(line, "src=fe80:")
+		if !hasV4LAN && !hasV6LAN {
+			refreshRouterNetCache()
+			routerNetMu.Lock()
+			v6prefix := routerLANv6Prefix
+			routerNetMu.Unlock()
+			if v6prefix != "" && strings.Contains(line, "src=") {
+				hasV6LAN = true // 交由下方 isLANClientIP(canonicalIP(raw)) 精确校验
+			}
+		}
 		if !hasV4LAN && !hasV6LAN {
 			continue
 		}
@@ -772,20 +842,21 @@ func (s *snifferService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				Count:  topList[i].count,
 			})
 		}
+		totalCaptured := len(s.records)
 		s.mu.RUnlock()
 
 		var devItems []SniffDeviceItem
 		if s.devService != nil {
 			s.devService.mu.Lock()
-			for mac, d := range s.devService.devices {
-				name := d.Note
-				if name == "" {
-					if d.Source == "usb" {
-						name = "USB 设备"
-					} else {
-						name = "未命名设备"
+			onlineIPs := make(map[string]bool)
+			for _, d := range s.devService.devices {
+				if d.Online {
+					for _, ip := range d.Addresses {
+						onlineIPs[canonicalIP(ip)] = true
 					}
 				}
+			}
+			for mac, d := range s.devService.devices {
 				primaryIP := ""
 				for _, ip := range d.Addresses {
 					if strings.HasPrefix(ip, "192.168.0.") {
@@ -795,6 +866,20 @@ func (s *snifferService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				}
 				if primaryIP == "" && len(d.Addresses) > 0 {
 					primaryIP = d.Addresses[0]
+				}
+				// 离线且无备注、或者其 IP 已被当前在线设备接管的旧记录，不再混入抓包筛选下拉框
+				if !d.Online && (d.Note == "" || (primaryIP != "" && onlineIPs[canonicalIP(primaryIP)])) {
+					continue
+				}
+				name := d.Note
+				if name == "" {
+					if d.Source == "usb" {
+						name = "USB 设备"
+					} else if d.Name != "" {
+						name = d.Name
+					} else {
+						name = "未命名设备"
+					}
 				}
 
 				displayName := name
@@ -815,7 +900,7 @@ func (s *snifferService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		resp := SniffStatusResponse{
 			Running:       running,
 			Filter:        s.filter,
-			TotalCaptured: len(s.records),
+			TotalCaptured: totalCaptured,
 			ActiveConns:   len(filtered),
 			Records:       filtered,
 			TopDomains:    topDomains,

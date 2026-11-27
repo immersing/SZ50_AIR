@@ -54,15 +54,10 @@ func hasEmbeddedFile(p string) bool {
 // serveEmbeddedStatic 从内嵌内存中高性能返回静态文件
 func serveEmbeddedStatic(w http.ResponseWriter, r *http.Request) {
 	p := r.URL.Path
-	if p == "/" || p == "/index.html" {
+	if p == "/" || p == "/index.html" || strings.Contains(p, "air-atconsole") || strings.Contains(p, "air-ui") {
 		w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
 	} else if strings.HasSuffix(p, ".css") || strings.HasSuffix(p, ".js") {
-		// 带版本号参数的静态资源允许强缓存
-		if r.URL.RawQuery != "" {
-			w.Header().Set("Cache-Control", "public, max-age=604800, immutable")
-		} else {
-			w.Header().Set("Cache-Control", "public, max-age=86400")
-		}
+		w.Header().Set("Cache-Control", "no-cache, must-revalidate")
 	}
 	embeddedFileServer.ServeHTTP(w, r)
 }

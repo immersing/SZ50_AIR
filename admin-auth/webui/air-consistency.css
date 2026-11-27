@@ -909,3 +909,226 @@ html[data-theme="dark"] .proxy-toast.processing {
   }
 }
 
+/* ============================================================================
+   全站线性 SVG 图标、卡片徽章容器、分割线与窄屏对齐精修
+   ============================================================================ */
+.ui-ico {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -2.5px;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.card-badge-icon,
+.setting-card .card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(55, 108, 244, 0.10);
+  color: var(--ui-blue, #376cf4);
+  flex-shrink: 0;
+}
+
+.card-badge-icon .ui-ico,
+.setting-card .card-icon .ui-ico {
+  width: 18px;
+  height: 18px;
+  vertical-align: 0;
+}
+
+.mode-icon .ui-ico {
+  width: 18px;
+  height: 18px;
+  color: var(--ui-blue, #376cf4);
+}
+
+html[data-theme="dark"] .card-badge-icon,
+html[data-theme="dark"] .setting-card .card-icon {
+  background: rgba(59, 130, 246, 0.18);
+  color: #60a5fa;
+}
+
+/* 统一卡片内部行分割线透明度 */
+.air-inner .control-group,
+.udp-policy-row + .udp-policy-row {
+  border-color: var(--ui-line, rgba(148, 163, 184, 0.22));
+}
+
+/* 移动端窄屏细节对齐优化 */
+@media (max-width: 600px) {
+  .node-category-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .category-bar-actions {
+    justify-content: flex-end;
+  }
+  .device-card .traffic-limit-row,
+  .device-card .limit-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+/* ============================================================================
+   激进视觉统一化精修：侧边栏指示条、代理首屏紧凑化、全站小按钮与微网格统一
+   ============================================================================ */
+.sidebar .nav-menu a {
+  position: relative;
+  border-radius: 11px;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.sidebar .nav-menu a.active::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--ui-blue, #376cf4);
+}
+
+/* 代理设置首屏紧凑化 & 指标卡精工玻璃网格 */
+#proxyweb-section .proxy-card {
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  border-radius: var(--ui-radius, 16px);
+}
+
+#proxyweb-section .metrics-grid {
+  gap: 10px;
+}
+
+#proxyweb-section .metric-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(248, 250, 252, 0.58);
+  border: 1px solid var(--ui-line, rgba(148, 163, 184, 0.22));
+}
+
+html[data-theme="dark"] #proxyweb-section .metric-box {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+#proxyweb-section .mode-card {
+  padding: 14px 16px;
+  border-radius: 13px;
+}
+
+/* 全站小按钮与切换胶囊统一直觉质感 */
+.action-button,
+.quick-lock-btn,
+.cell-radar-btn,
+.cat-tab-btn,
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 10px;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.action-button:hover:not(:disabled),
+.quick-lock-btn:hover:not(:disabled),
+.cell-radar-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+}
+
+/* 电池设置图标容器与全站徽章对齐 */
+.air-charge-icon-wrap {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 10px !important;
+  background: rgba(55, 108, 244, 0.10) !important;
+  color: var(--ui-blue, #376cf4) !important;
+  font-size: 0 !important;
+}
+
+.air-charge-icon-wrap .ui-ico {
+  width: 18px;
+  height: 18px;
+  vertical-align: 0;
+}
+
+html[data-theme="dark"] .air-charge-icon-wrap {
+  background: rgba(59, 130, 246, 0.18) !important;
+  color: #60a5fa !important;
+}
+
+/* ============================================================================
+   全站统一轻量 60fps 合成层过渡（纯 opacity 淡入，避免布局重排与毛玻璃重绘卡顿）
+   ============================================================================ */
+@keyframes airQuickFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.main-content > section[id$="-section"]:not([hidden]) {
+  animation: airQuickFadeIn 0.16s ease-out;
+}
+
+/* 全站实时数值等宽数字对齐（防止网速/延迟/信号刷新时左右抖动） */
+.stat-value,
+.metric-value,
+.speed-stat-badge,
+.latency-tag,
+#cpu-value,
+#ram-value,
+#disk-value,
+#uptime-value,
+.signal-metrics b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 选中代理节点左侧指示竖条 */
+.node-item {
+  position: relative;
+}
+
+.node-item.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--ui-blue, #376cf4);
+}
+
+.btn:active:not(:disabled),
+.vps-btn:active:not(:disabled),
+.primary-button:active:not(:disabled),
+.secondary-button:active:not(:disabled),
+.action-button:active:not(:disabled),
+.quick-lock-btn:active:not(:disabled),
+.cell-radar-btn:active:not(:disabled),
+.node-btn:active:not(:disabled),
+.btn-sub-inline-action:active:not(:disabled) {
+  transform: scale(0.97) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-content > section[id$="-section"]:not([hidden]) {
+    animation: none !important;
+  }
+}
+

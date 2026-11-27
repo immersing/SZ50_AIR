@@ -95,6 +95,13 @@
   const dnsTunnelRow = document.getElementById('udp-row-dns-tunnel');
   const udpPolicyStatusEl = document.getElementById('udp-policy-status');
 
+  // 链式代理控件
+  const chainToggleEl = document.getElementById('proxy-chain-toggle');
+  const chainNodeSelect = document.getElementById('proxy-chain-node');
+  const chainSaveBtn = document.getElementById('btn-save-chain');
+  const chainStatusEl = document.getElementById('proxy-chain-status');
+  const chainExitNameEl = document.getElementById('chain-exit-name');
+
   let isUpdating = false;
   let currentNodes = [];
   let activeNodeId = '';
@@ -128,26 +135,25 @@
     }
 
     if (!msg) {
-      toast.classList.remove('show');
-      toast.style.transform = 'translateX(-50%) translateY(-120%)';
+      toast.className = 'proxy-toast';
+      toast.style.backgroundColor = '';
+      toast.style.transform = '';
       return;
     }
 
     const toastText = document.getElementById('proxy-toast-text') || toast;
     toastText.textContent = msg;
 
-    const isError = (forcedType === 'error') || /失败|错误|异常|超时|缺少|拒绝/.test(msg);
-    toast.style.backgroundColor = isError ? '#e05252' : '#4caf50';
-
-    toast.classList.add('show');
-    toast.style.transform = 'translateX(-50%) translateY(0)';
+    const isError = (forcedType === 'error') || /失败|错误|异常|超时|缺少|拒绝|请先|不能|无效/.test(msg);
+    toast.style.backgroundColor = '';
+    toast.style.transform = '';
+    toast.className = 'proxy-toast show ' + (isError ? 'error' : 'success');
 
     if (toast.timeoutId) {
       clearTimeout(toast.timeoutId);
     }
     toast.timeoutId = setTimeout(function() {
       toast.classList.remove('show');
-      toast.style.transform = 'translateX(-50%) translateY(-120%)';
     }, 2800);
   }
 
@@ -287,6 +293,56 @@
     if (bypassTextarea && !bypassInputDirty && document.activeElement !== bypassTextarea) {
       bypassTextarea.value = currentBypassList.join('\n');
     }
+
+    // 链式代理状态与前置节点下拉同步
+    renderChainState(data);
+  }
+
+  function renderChainState(data) {
+    if (chainExitNameEl) {
+      chainExitNameEl.textContent = data.node_name || '未选择';
+    }
+    if (chainToggleEl) {
+      chainToggleEl.checked = !!data.chain_enabled;
+    }
+    if (chainStatusEl) {
+      if (data.chain_enabled && data.chain_node_name) {
+        chainStatusEl.textContent = '已启用 · ' + data.chain_node_name;
+        chainStatusEl.className = 'status-pill status-on';
+      } else if (data.chain_enabled) {
+        chainStatusEl.textContent = '已启用';
+        chainStatusEl.className = 'status-pill status-on';
+      } else {
+        chainStatusEl.textContent = '未启用';
+        chainStatusEl.className = 'status-pill status-off';
+      }
+    }
+    if (chainNodeSelect && document.activeElement !== chainNodeSelect) {
+      const nodes = (data.nodes || []).filter(n => n.id !== data.active_node_id);
+      const prevVal = data.chain_node_id || chainNodeSelect.value;
+      chainNodeSelect.innerHTML = '';
+      if (nodes.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = '暂无可用前置节点（需至少 2 个节点）';
+        chainNodeSelect.appendChild(opt);
+      } else {
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '请选择前置中转节点…';
+        chainNodeSelect.appendChild(placeholder);
+        nodes.forEach(n => {
+          const opt = document.createElement('option');
+          opt.value = n.id;
+          const proto = (n.protocol || '').toUpperCase();
+          opt.textContent = `[${proto}] ${n.name || n.server} (${n.server}:${n.port})`;
+          chainNodeSelect.appendChild(opt);
+        });
+        if (prevVal && nodes.some(n => n.id === prevVal)) {
+          chainNodeSelect.value = prevVal;
+        }
+      }
+    }
   }
 
   function renderBypassTags(list) {
@@ -332,7 +388,7 @@
     } finally {
       if (saveBypassBtn) {
         saveBypassBtn.disabled = false;
-        saveBypassBtn.textContent = '💾 保存排除名单';
+        saveBypassBtn.innerHTML = '<svg class="ui-ico"><use href="#i-save"/></svg> 保存排除名单';
       }
     }
   }
@@ -397,9 +453,9 @@
       <div class="node-right">
         ${latencyHtml}
         ${isActive ? '<span class="in-use-tag">使用中</span>' : `<button type="button" class="node-btn btn-select" data-id="${nodeId}">使用</button>`}
-        <button type="button" class="node-btn btn-rename" data-id="${nodeId}" data-name="${escapeHtml(nodeName)}" title="重命名">✏️</button>
-        <button type="button" class="node-btn btn-ping" data-id="${nodeId}" title="测速">⚡</button>
-        <button type="button" class="node-btn node-del-btn btn-del" data-id="${nodeId}" title="删除">🗑️</button>
+        <button type="button" class="node-btn btn-rename" data-id="${nodeId}" data-name="${escapeHtml(nodeName)}" title="重命名"><svg class="ui-ico"><use href="#i-edit"/></svg></button>
+        <button type="button" class="node-btn btn-ping" data-id="${nodeId}" title="测速"><svg class="ui-ico"><use href="#i-bolt"/></svg></button>
+        <button type="button" class="node-btn node-del-btn btn-del" data-id="${nodeId}" title="删除"><svg class="ui-ico"><use href="#i-trash"/></svg></button>
       </div>
     `;
 
@@ -573,9 +629,9 @@
           <span class="sub-folder-time">${escapeHtml(timeStr)}</span>
         </div>
         <div class="sub-folder-actions">
-          <button type="button" class="btn-sub-inline-action btn-sub-ping" title="为此订阅测速（只测速，不切换活动节点）">⚡ 测速</button>
-          <button type="button" class="btn-sub-inline-action btn-sub-refresh" title="更新此订阅链接下的节点">🔄 更新</button>
-          <button type="button" class="btn-sub-inline-action btn-sub-del" title="删除此订阅及其所有节点">🗑️ 删除</button>
+          <button type="button" class="btn-sub-inline-action btn-sub-ping" title="为此订阅测速（只测速，不切换活动节点）"><svg class="ui-ico"><use href="#i-bolt"/></svg> 测速</button>
+          <button type="button" class="btn-sub-inline-action btn-sub-refresh" title="更新此订阅链接下的节点"><svg class="ui-ico"><use href="#i-refresh"/></svg> 更新</button>
+          <button type="button" class="btn-sub-inline-action btn-sub-del" title="删除此订阅及其所有节点"><svg class="ui-ico"><use href="#i-trash"/></svg> 删除</button>
         </div>
       </div>
     `;
@@ -781,8 +837,12 @@
       });
     }
 
+    const collapseWrap = document.createElement('div');
+    collapseWrap.className = 'sub-folder-collapse';
+    collapseWrap.appendChild(body);
+
     card.appendChild(header);
-    card.appendChild(body);
+    card.appendChild(collapseWrap);
     return card;
   }
 
@@ -940,7 +1000,7 @@
 
   async function renameNode(id, currentName) {
     if (!id) return;
-    const newName = prompt('请输入新的节点名称：', currentName || '');
+    const newName = await airPrompt({ title: '请输入新的节点名称：', defaultValue: currentName || '', confirmText: '保存' });
     if (!newName || newName.trim() === '' || newName.trim() === currentName) return;
     showAlert('正在重命名节点…');
     try {
@@ -1225,7 +1285,7 @@
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.textContent = '⚡ 测速';
+        btn.innerHTML = '<svg class="ui-ico"><use href="#i-bolt"/></svg> 测速';
       }
     }
   }
@@ -1255,14 +1315,14 @@
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.textContent = '🔄 更新';
+        btn.innerHTML = '<svg class="ui-ico"><use href="#i-refresh"/></svg> 更新';
       }
     }
   }
 
   // 单订阅独立操作：重命名
   async function renameSubscription(subId, currentName) {
-    const newName = prompt('请输入该订阅的新名称：', currentName || '');
+    const newName = await airPrompt({ title: '请输入该订阅的新名称：', defaultValue: currentName || '', confirmText: '保存' });
     if (!newName || newName.trim() === '' || newName.trim() === currentName) return;
     showAlert('正在重命名订阅…');
     try {
@@ -1330,7 +1390,7 @@
         showAlert('全部测速失败: ' + e.message);
       } finally {
         targetBtnPingAll.disabled = false;
-        targetBtnPingAll.textContent = '⚡ 全部测速';
+        targetBtnPingAll.innerHTML = '<svg class="ui-ico"><use href="#i-bolt"/></svg> 全部测速';
       }
     });
   }
@@ -1361,7 +1421,7 @@
         showAlert('全部更新失败: ' + e.message);
       } finally {
         btnSubUpdate.disabled = false;
-        btnSubUpdate.textContent = '🔄 全部更新';
+        btnSubUpdate.innerHTML = '<svg class="ui-ico"><use href="#i-refresh"/></svg> 全部更新';
       }
     });
   }
@@ -1402,7 +1462,7 @@
         showAlert('测速失败: ' + e.message);
       } finally {
         btnCustomPingAll.disabled = false;
-        btnCustomPingAll.textContent = '⚡ 全部测速';
+        btnCustomPingAll.innerHTML = '<svg class="ui-ico"><use href="#i-bolt"/></svg> 全部测速';
       }
     });
   }
@@ -1475,7 +1535,7 @@
         showAlert('全部测速失败: ' + e.message);
       } finally {
         pingAllBtn.disabled = false;
-        pingAllBtn.textContent = '⚡ 全部测速';
+        pingAllBtn.innerHTML = '<svg class="ui-ico"><use href="#i-bolt"/></svg> 全部测速';
       }
     });
   }
@@ -1519,6 +1579,74 @@
       bypassInputDirty = true;
     });
   }
+
+  async function saveChainConfig(enabled) {
+    const nodeId = chainNodeSelect ? chainNodeSelect.value : '';
+    if (enabled && !nodeId) {
+      showAlert('请先选择一个前置中转节点');
+      if (chainToggleEl) chainToggleEl.checked = false;
+      return;
+    }
+    if (chainSaveBtn) {
+      chainSaveBtn.disabled = true;
+      chainSaveBtn.textContent = '应用中…';
+    }
+    try {
+      const res = await fetch('/air-api/proxy/chain', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: !!enabled, node_id: nodeId })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || ('HTTP ' + res.status));
+      }
+      showAlert('');
+      await loadStatus();
+    } catch (e) {
+      showAlert('链式代理配置失败: ' + e.message);
+      await loadStatus();
+    } finally {
+      if (chainSaveBtn) {
+        chainSaveBtn.disabled = false;
+        chainSaveBtn.textContent = '应用配置';
+      }
+    }
+  }
+
+  if (chainToggleEl) {
+    chainToggleEl.addEventListener('change', () => {
+      saveChainConfig(chainToggleEl.checked);
+    });
+  }
+
+  if (chainSaveBtn) {
+    chainSaveBtn.addEventListener('click', () => {
+      const enabled = chainToggleEl ? chainToggleEl.checked : true;
+      saveChainConfig(enabled);
+    });
+  }
+
+  // 进阶卡片折叠/展开交互（记住状态，减少纵向滚动）
+  document.querySelectorAll('.proxy-card.is-collapsible').forEach(card => {
+    const key = 'air-proxy-fold-' + (card.id || '');
+    const saved = localStorage.getItem(key);
+    // 默认收起 UDP/IPv6 与排除名单，链式代理若未保存也默认收起
+    if (saved === 'open') {
+      card.classList.remove('is-collapsed');
+    } else {
+      card.classList.add('is-collapsed');
+    }
+    const header = card.querySelector('.card-title-row');
+    if (header) {
+      header.addEventListener('click', (e) => {
+        if (e.target.closest('button, input, label, select, a')) return;
+        const nextCollapsed = !card.classList.contains('is-collapsed');
+        card.classList.toggle('is-collapsed', nextCollapsed);
+        localStorage.setItem(key, nextCollapsed ? 'closed' : 'open');
+      });
+    }
+  });
 
   // Initial load & poll
   loadStatus();

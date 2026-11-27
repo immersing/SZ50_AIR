@@ -1528,7 +1528,15 @@ input:checked + .slider:before {
   background: rgba(59, 130, 246, 0.12) !important;
 }
 
-/* 节点二级目录容器：彻底解决无法滑动问题 */
+/* 节点二级目录容器：瞬时折叠 + 轻量淡入（避免大列表动画重排掉帧） */
+.sub-folder-card.is-folded .sub-folder-collapse {
+  display: none;
+}
+
+.sub-folder-card:not(.is-folded) .sub-folder-collapse {
+  animation: airQuickFadeIn 0.16s ease-out;
+}
+
 .sub-folder-body {
   padding: 10px;
   background: #ffffff;
@@ -1541,12 +1549,7 @@ input:checked + .slider:before {
   gap: 8px;
   scrollbar-width: thin;
   scrollbar-color: rgba(148, 163, 184, 0.4) transparent;
-  opacity: 1;
   box-sizing: border-box;
-  transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1),
-              opacity 0.25s ease-out,
-              padding 0.35s cubic-bezier(0.4, 0, 0.2, 1),
-              border-color 0.25s ease;
 }
 
 .sub-folder-body::-webkit-scrollbar {
@@ -1566,153 +1569,139 @@ input:checked + .slider:before {
   background: transparent;
 }
 
-.sub-folder-card.is-folded .sub-folder-body {
-  max-height: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  opacity: 0;
-  overflow: hidden;
-  border-top-color: transparent;
-  pointer-events: none;
-  transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              opacity 0.2s ease-in,
-              padding 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              border-color 0.2s ease;
-}
-
 /* 深色模式适配（绝无突兀黑边） */
 
-[data-theme="dark"] .subs-toolbar {
+html[data-theme="dark"] .subs-toolbar {
   background: linear-gradient(135deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.85) 100%);
   border-color: rgba(59, 130, 246, 0.25);
 }
 
-[data-theme="dark"] .subs-count-meta {
+html[data-theme="dark"] .subs-count-meta {
   color: #cbd5e1;
 }
 
-[data-theme="dark"] .subs-count-meta strong {
+html[data-theme="dark"] .subs-count-meta strong {
   color: #60a5fa;
 }
 
-[data-theme="dark"] .sub-folder-card {
+html[data-theme="dark"] .sub-folder-card {
   background: #0f172a;
   border-color: #334155;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
-[data-theme="dark"] .sub-folder-card:hover {
+html[data-theme="dark"] .sub-folder-card:hover {
   border-color: #475569;
 }
 
-[data-theme="dark"] .sub-folder-card.has-active {
+html[data-theme="dark"] .sub-folder-card.has-active {
   border-color: #3b82f6;
   box-shadow: 0 2px 8px rgba(59, 130, 246, 0.15);
 }
 
-[data-theme="dark"] .sub-folder-header {
+html[data-theme="dark"] .sub-folder-header {
   background: #1e293b;
 }
 
-[data-theme="dark"] .sub-folder-header:hover {
+html[data-theme="dark"] .sub-folder-header:hover {
   background: #243247;
 }
 
-[data-theme="dark"] .sub-folder-card.has-active .sub-folder-header {
+html[data-theme="dark"] .sub-folder-card.has-active .sub-folder-header {
   background: #172554;
 }
 
-[data-theme="dark"] .sub-folder-name {
+html[data-theme="dark"] .sub-folder-name {
   color: #f1f5f9;
 }
 
-[data-theme="dark"] .sub-folder-badge {
+html[data-theme="dark"] .sub-folder-badge {
   background: #334155;
   color: #94a3b8;
 }
 
-[data-theme="dark"] .sub-active-badge {
+html[data-theme="dark"] .sub-active-badge {
   background: #1e3a8a;
   color: #93c5fd;
 }
 
-[data-theme="dark"] .sub-folder-url {
+html[data-theme="dark"] .sub-folder-url {
   color: #94a3b8;
 }
 
-[data-theme="dark"] .sub-folder-body {
+html[data-theme="dark"] .sub-folder-body {
   background: #0b1120;
   border-top-color: #1e293b;
   scrollbar-color: rgba(100, 116, 139, 0.4) transparent;
 }
 
-[data-theme="dark"] .sub-folder-body::-webkit-scrollbar-thumb {
+html[data-theme="dark"] .sub-folder-body::-webkit-scrollbar-thumb {
   background: rgba(100, 116, 139, 0.4);
 }
 
 /* 深色模式下的精致按钮配色 */
-[data-theme="dark"] .btn-sub-inline-action {
+html[data-theme="dark"] .btn-sub-inline-action {
   background: rgba(30, 41, 59, 0.6);
   border-color: rgba(71, 85, 105, 0.4);
   color: #cbd5e1;
 }
 
-[data-theme="dark"] .btn-sub-inline-action.btn-sub-ping {
+html[data-theme="dark"] .btn-sub-inline-action.btn-sub-ping {
   color: #38bdf8;
   background: rgba(14, 165, 233, 0.15);
   border-color: rgba(14, 165, 233, 0.3);
 }
 
-[data-theme="dark"] .btn-sub-inline-action.btn-sub-ping:hover {
+html[data-theme="dark"] .btn-sub-inline-action.btn-sub-ping:hover {
   background: rgba(14, 165, 233, 0.25);
   border-color: rgba(14, 165, 233, 0.5);
   color: #7dd3fc;
 }
 
-[data-theme="dark"] .btn-sub-inline-action.btn-sub-refresh {
+html[data-theme="dark"] .btn-sub-inline-action.btn-sub-refresh {
   color: #34d399;
   background: rgba(16, 185, 129, 0.15);
   border-color: rgba(16, 185, 129, 0.3);
 }
 
-[data-theme="dark"] .btn-sub-inline-action.btn-sub-refresh:hover {
+html[data-theme="dark"] .btn-sub-inline-action.btn-sub-refresh:hover {
   background: rgba(16, 185, 129, 0.25);
   border-color: rgba(16, 185, 129, 0.5);
   color: #6ee7b7;
 }
 
-[data-theme="dark"] .btn-sub-inline-action.btn-sub-del {
+html[data-theme="dark"] .btn-sub-inline-action.btn-sub-del {
   color: #fb7185;
   background: rgba(244, 63, 94, 0.15);
   border-color: rgba(244, 63, 94, 0.3);
 }
 
-[data-theme="dark"] .btn-sub-inline-action.btn-sub-del:hover {
+html[data-theme="dark"] .btn-sub-inline-action.btn-sub-del:hover {
   background: rgba(244, 63, 94, 0.25);
   border-color: rgba(244, 63, 94, 0.5);
   color: #fda4af;
 }
 
-[data-theme="dark"] .sub-drag-handle {
+html[data-theme="dark"] .sub-drag-handle {
   color: #64748b;
 }
 
-[data-theme="dark"] .sub-drag-handle:hover {
+html[data-theme="dark"] .sub-drag-handle:hover {
   color: #60a5fa;
   background-color: rgba(96, 165, 250, 0.12);
 }
 
-[data-theme="dark"] .sub-folder-card.is-dragging {
+html[data-theme="dark"] .sub-folder-card.is-dragging {
   background: rgba(30, 41, 59, 0.8) !important;
   border-color: #60a5fa !important;
 }
 
-[data-theme="dark"] .sub-folder-card.drag-over-top {
+html[data-theme="dark"] .sub-folder-card.drag-over-top {
   border-top-color: #60a5fa !important;
   box-shadow: 0 -3px 8px rgba(96, 165, 250, 0.3) !important;
 }
 
-[data-theme="dark"] .sub-folder-card.drag-over-bottom {
+html[data-theme="dark"] .sub-folder-card.drag-over-bottom {
   border-bottom-color: #60a5fa !important;
   box-shadow: 0 3px 8px rgba(96, 165, 250, 0.3) !important;
 }
@@ -1738,7 +1727,7 @@ input:checked + .slider:before {
   user-select: none;
 }
 
-[data-theme="dark"] .card-title-row .switch-label {
+html[data-theme="dark"] .card-title-row .switch-label {
   color: #cbd5e1;
 }
 
@@ -1805,4 +1794,93 @@ html[data-theme="dark"] .proxy-toast.success {
 /* 隐藏旧版卡片内提示条 */
 .proxy-alert {
   display: none !important;
+}
+
+/* 链式代理选择行 */
+.chain-select-row {
+  padding-top: 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chain-select-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chain-node-select {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--ui-btn-radius, 11px);
+  border: 1px solid var(--btn-secondary-border, rgba(148, 163, 184, 0.32));
+  background: var(--btn-secondary-bg, rgba(255, 255, 255, 0.82));
+  color: var(--ui-ink, #0f172a);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.chain-node-select:focus {
+  border-color: var(--ui-blue, #376cf4);
+  box-shadow: 0 0 0 3px rgba(55, 108, 244, 0.16);
+}
+
+html[data-theme="dark"] .chain-node-select {
+  background: rgba(15, 23, 42, 0.72);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #e2e8f0;
+}
+
+@media (max-width: 600px) {
+  .chain-select-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* 代理进阶卡片丝滑手风琴折叠与统一标题栏右区 */
+.proxy-card.is-collapsible > .card-title-row {
+  cursor: pointer;
+  user-select: none;
+  margin-bottom: 14px;
+}
+
+.proxy-card.is-collapsible.is-collapsed > .card-title-row {
+  margin-bottom: 0;
+}
+
+.proxy-card.is-collapsible.is-collapsed > .proxy-card-body {
+  display: none;
+}
+
+.proxy-card.is-collapsible:not(.is-collapsed) > .proxy-card-body {
+  animation: airQuickFadeIn 0.16s ease-out;
+}
+
+.proxy-fold-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.proxy-fold-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  color: var(--ui-mute, #64748b);
+  background: rgba(148, 163, 184, 0.12);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease;
+}
+
+.proxy-card.is-collapsible.is-collapsed .proxy-fold-chevron {
+  transform: rotate(-90deg);
 }

@@ -216,6 +216,9 @@ func (s *monitorService) start() {
 		ticker := time.NewTicker(5 * time.Second)
 		defer ticker.Stop()
 		for range ticker.C {
+			if systemManager != nil && systemManager.shouldPauseNonSpeedPolling() {
+				continue
+			}
 			s.sample()
 		}
 	}()

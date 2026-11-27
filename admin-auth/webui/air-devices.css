@@ -82,14 +82,15 @@
 
 /* 速率与配额面板 */
 .limits-panel{margin:0 16px 12px;padding:12px 14px;background:rgba(237,243,255,.66);border:1px solid rgba(255,255,255,.7);border-radius:10px}
-.limits-panel{margin:0 16px 12px;padding:10px 14px;background:rgba(237,243,255,.66);border:1px solid rgba(255,255,255,.7);border-radius:10px;transition:all .2s ease}
+.limits-panel{margin:0 16px 12px;padding:10px 14px;background:rgba(237,243,255,.66);border:1px solid rgba(255,255,255,.7);border-radius:10px}
 .limits-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;cursor:pointer;user-select:none}
 .limits-heading-left{display:inline-flex;align-items:center;gap:6px}
-.limits-toggle-icon{width:13px;height:13px;color:#687897;transition:transform .2s ease;vertical-align:-1px}
+.limits-toggle-icon{width:13px;height:13px;color:#687897;transition:transform .16s ease-out;vertical-align:-1px}
 .limits-panel:not(.is-collapsed) .limits-toggle-icon{transform:rotate(90deg)}
 .limits-panel.is-collapsed{padding:7px 14px;background:rgba(237,243,255,.45)}
 .limits-panel.is-collapsed .limits-heading{margin-bottom:0}
-.limits-panel.is-collapsed .device-limits{display:none}
+.limits-panel.is-collapsed .limits-body{display:none}
+.limits-panel:not(.is-collapsed) .limits-body{animation:airQuickFadeIn .16s ease-out}
 .limits-status-summary{font-size:11px;color:#687897;font-weight:500}
 .limits-heading strong{font-size:13px}
 .limits-heading span{color:#687897;font-size:11px}
@@ -298,18 +299,21 @@
   opacity: 1;
 }
 .dev-tab-pane.pane-slide-enter {
-  animation: devTabPaneFadeSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: devTabPaneFadeSlide 0.16s ease-out;
 }
 
 @keyframes devTabPaneFadeSlide {
-  0% {
-    opacity: 0.15;
-    transform: translateY(10px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.device-grid.is-mode-switching {
+  animation: devGridModeFade 0.16s ease-out;
+}
+
+@keyframes devGridModeFade {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
 }
 
 /* 2. 详细 / 简略模式切换胶囊按钮（1:1 对标 2.4 GHz / 5 GHz 按钮状态指示） */
@@ -597,18 +601,19 @@
   font-weight: 500;
 }
 .sniffer-select, .sniffer-input {
-  padding: 7px 12px;
-  border-radius: 9px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--ui-btn-radius, 11px);
+  border: 1px solid var(--btn-secondary-border, rgba(148, 163, 184, 0.32));
+  background: var(--btn-secondary-bg, rgba(255, 255, 255, 0.82));
   font-size: 12px;
-  color: #1e293b;
+  color: var(--ui-ink, #1e293b);
   outline: none;
   transition: border-color .15s ease, box-shadow .15s ease;
 }
 .sniffer-select:focus, .sniffer-input:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  border-color: var(--ui-blue, #376cf4);
+  box-shadow: 0 0 0 3px rgba(55, 108, 244, 0.16);
 }
 .sniffer-search-item {
   flex: 1 1 240px;
@@ -763,186 +768,186 @@
 }
 
 /* 深色模式适配 */
-[data-theme="dark"] .sniffer-ctrl-card,
-[data-theme="dark"] .sniffer-table-card {
+html[data-theme="dark"] .sniffer-ctrl-card,
+html[data-theme="dark"] .sniffer-table-card {
   background: linear-gradient(155deg, rgba(30, 41, 59, 0.88), rgba(15, 23, 42, 0.88));
   border-color: rgba(255, 255, 255, 0.08);
 }
-[data-theme="dark"] .sniffer-ctrl-title h3,
-[data-theme="dark"] .sniffer-table-header h4,
-[data-theme="dark"] .sniffer-domain-cell {
+html[data-theme="dark"] .sniffer-ctrl-title h3,
+html[data-theme="dark"] .sniffer-table-header h4,
+html[data-theme="dark"] .sniffer-domain-cell {
   color: #f1f5f9;
 }
-[data-theme="dark"] .sniffer-ctrl-subtitle,
-[data-theme="dark"] .top-domains-title,
-[data-theme="dark"] .sniffer-filter-item {
+html[data-theme="dark"] .sniffer-ctrl-subtitle,
+html[data-theme="dark"] .top-domains-title,
+html[data-theme="dark"] .sniffer-filter-item {
   color: #94a3b8;
 }
-[data-theme="dark"] .air-devices-tabs {
+html[data-theme="dark"] .air-devices-tabs {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
 }
-[data-theme="dark"] .air-dev-tab {
+html[data-theme="dark"] .air-dev-tab {
   background: rgba(30, 41, 59, 0.72) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
   color: #94a3b8 !important;
 }
-[data-theme="dark"] .air-dev-tab svg {
+html[data-theme="dark"] .air-dev-tab svg {
   stroke: #94a3b8 !important;
 }
-[data-theme="dark"] .air-dev-tab:hover {
+html[data-theme="dark"] .air-dev-tab:hover {
   background: rgba(30, 41, 59, 0.9) !important;
   color: #e2e8f0 !important;
 }
-[data-theme="dark"] .air-dev-tab:hover svg {
+html[data-theme="dark"] .air-dev-tab:hover svg {
   stroke: #e2e8f0 !important;
 }
-[data-theme="dark"] .air-dev-tab.is-active,
-[data-theme="dark"] .air-dev-tab.active {
+html[data-theme="dark"] .air-dev-tab.is-active,
+html[data-theme="dark"] .air-dev-tab.active {
   background: rgba(59, 130, 246, 0.22) !important;
   color: #93c5fd !important;
   border: 1.5px solid rgba(96, 165, 250, 0.45) !important;
   box-shadow: 0 2px 12px rgba(59, 130, 246, 0.25) !important;
   font-weight: 700 !important;
 }
-[data-theme="dark"] .air-dev-tab.is-active svg,
-[data-theme="dark"] .air-dev-tab.active svg {
+html[data-theme="dark"] .air-dev-tab.is-active svg,
+html[data-theme="dark"] .air-dev-tab.active svg {
   stroke: #93c5fd !important;
 }
-[data-theme="dark"] .dev-view-mode-toggle {
+html[data-theme="dark"] .dev-view-mode-toggle {
   background: rgba(255, 255, 255, 0.06) !important;
   border-color: rgba(255, 255, 255, 0.10) !important;
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }
-[data-theme="dark"] .dev-view-btn {
+html[data-theme="dark"] .dev-view-btn {
   background: transparent !important;
   color: #94a3b8 !important;
   border: 0 !important;
   box-shadow: none !important;
 }
-[data-theme="dark"] .dev-view-btn:hover {
+html[data-theme="dark"] .dev-view-btn:hover {
   color: #e2e8f0 !important;
 }
-[data-theme="dark"] .dev-view-btn.is-active,
-[data-theme="dark"] .dev-view-btn.active {
+html[data-theme="dark"] .dev-view-btn.is-active,
+html[data-theme="dark"] .dev-view-btn.active {
   background: rgba(59, 130, 246, 0.32) !important;
   color: #dbeafe !important;
   font-weight: 700 !important;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25) !important;
 }
-[data-theme="dark"] .sniffer-select,
-[data-theme="dark"] .sniffer-input,
-[data-theme="dark"] .sniffer-btn {
+html[data-theme="dark"] .sniffer-select,
+html[data-theme="dark"] .sniffer-input,
+html[data-theme="dark"] .sniffer-btn {
   background: rgba(30, 41, 59, 0.9);
   border-color: rgba(71, 85, 105, 0.5);
   color: #e2e8f0;
 }
-[data-theme="dark"] .top-domain-chip {
+html[data-theme="dark"] .top-domain-chip {
   background: rgba(30, 41, 59, 0.9);
   border-color: rgba(71, 85, 105, 0.5);
   color: #e2e8f0;
 }
-[data-theme="dark"] .sniffer-table th {
+html[data-theme="dark"] .sniffer-table th {
   background: rgba(15, 23, 42, 0.95);
   border-color: rgba(255, 255, 255, 0.08);
   color: #cbd5e1;
 }
-[data-theme="dark"] .sniffer-table td {
+html[data-theme="dark"] .sniffer-table td {
   border-color: rgba(255, 255, 255, 0.05);
   color: #cbd5e1;
 }
-[data-theme="dark"] .sniffer-table-wrap {
+html[data-theme="dark"] .sniffer-table-wrap {
   border-color: rgba(255, 255, 255, 0.08);
 }
 
 /* 深色模式：抓包控制与分析面板高对比度完整适配 */
-[data-theme="dark"] .sniffer-btn-toggle {
+html[data-theme="dark"] .sniffer-btn-toggle {
   background: rgba(59, 130, 246, 0.22) !important;
   color: #93c5fd !important;
   border: 1.5px solid rgba(96, 165, 250, 0.45) !important;
   box-shadow: 0 2px 10px rgba(59, 130, 246, 0.25) !important;
 }
-[data-theme="dark"] .sniffer-btn-toggle:hover {
+html[data-theme="dark"] .sniffer-btn-toggle:hover {
   background: rgba(59, 130, 246, 0.32) !important;
   color: #bfdbfe !important;
   border-color: rgba(147, 197, 253, 0.6) !important;
 }
-[data-theme="dark"] .sniffer-btn-toggle.is-paused {
+html[data-theme="dark"] .sniffer-btn-toggle.is-paused {
   background: rgba(16, 185, 129, 0.20) !important;
   color: #6ee7b7 !important;
   border: 1.5px solid rgba(52, 211, 153, 0.45) !important;
   box-shadow: 0 2px 10px rgba(16, 185, 129, 0.25) !important;
 }
-[data-theme="dark"] .sniffer-btn-toggle.is-paused:hover {
+html[data-theme="dark"] .sniffer-btn-toggle.is-paused:hover {
   background: rgba(16, 185, 129, 0.30) !important;
   color: #a7f3d0 !important;
   border-color: rgba(110, 231, 183, 0.6) !important;
 }
 
-[data-theme="dark"] .stat-pill {
+html[data-theme="dark"] .stat-pill {
   background: rgba(30, 41, 59, 0.65) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   color: #94a3b8 !important;
 }
-[data-theme="dark"] .stat-num {
+html[data-theme="dark"] .stat-num {
   color: #93c5fd !important;
 }
 
-[data-theme="dark"] .sniffer-top-domains-box {
+html[data-theme="dark"] .sniffer-top-domains-box {
   background: rgba(15, 23, 42, 0.55) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
-[data-theme="dark"] .top-domains-title {
+html[data-theme="dark"] .top-domains-title {
   color: #94a3b8 !important;
 }
-[data-theme="dark"] .top-domain-chip {
+html[data-theme="dark"] .top-domain-chip {
   background: rgba(30, 41, 59, 0.85) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   color: #cbd5e1 !important;
 }
-[data-theme="dark"] .top-domain-chip:hover {
+html[data-theme="dark"] .top-domain-chip:hover {
   background: rgba(59, 130, 246, 0.25) !important;
   border-color: rgba(96, 165, 250, 0.5) !important;
   color: #93c5fd !important;
   transform: translateY(-1px);
 }
-[data-theme="dark"] .top-domain-count {
+html[data-theme="dark"] .top-domain-count {
   background: rgba(255, 255, 255, 0.08) !important;
   color: #94a3b8 !important;
 }
 
-[data-theme="dark"] .sniffer-filter-select,
-[data-theme="dark"] .sniffer-search-box input {
+html[data-theme="dark"] .sniffer-filter-select,
+html[data-theme="dark"] .sniffer-search-box input {
   background: rgba(30, 41, 59, 0.85) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   color: #e2e8f0 !important;
 }
-[data-theme="dark"] .sniffer-btn:not(.sniffer-btn-toggle) {
+html[data-theme="dark"] .sniffer-btn:not(.sniffer-btn-toggle) {
   background: rgba(30, 41, 59, 0.7) !important;
   border-color: rgba(255, 255, 255, 0.10) !important;
   color: #94a3b8 !important;
 }
-[data-theme="dark"] .sniffer-btn:not(.sniffer-btn-toggle):hover {
+html[data-theme="dark"] .sniffer-btn:not(.sniffer-btn-toggle):hover {
   background: rgba(30, 41, 59, 0.95) !important;
   border-color: rgba(255, 255, 255, 0.20) !important;
   color: #f1f5f9 !important;
 }
-[data-theme="dark"] .sniffer-table-box {
+html[data-theme="dark"] .sniffer-table-box {
   background: rgba(15, 23, 42, 0.4) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
-[data-theme="dark"] .sniffer-table th {
+html[data-theme="dark"] .sniffer-table th {
   background: rgba(30, 41, 59, 0.85) !important;
   color: #94a3b8 !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
-[data-theme="dark"] .sniffer-table td {
+html[data-theme="dark"] .sniffer-table td {
   border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
   color: #cbd5e1 !important;
 }
-[data-theme="dark"] .sniffer-table tbody tr:hover {
+html[data-theme="dark"] .sniffer-table tbody tr:hover {
   background: rgba(59, 130, 246, 0.08) !important;
 }
 
@@ -1005,11 +1010,11 @@
   transform: translateY(-50%) !important;
   box-shadow: none !important;
 }
-[data-theme="dark"] .sniffer-search-clear {
+html[data-theme="dark"] .sniffer-search-clear {
   background: rgba(255, 255, 255, 0.15) !important;
   color: #cbd5e1 !important;
 }
-[data-theme="dark"] .sniffer-search-clear:hover {
+html[data-theme="dark"] .sniffer-search-clear:hover {
   background: rgba(239, 68, 68, 0.28) !important;
   color: #f87171 !important;
   transform: translateY(-50%) !important;
@@ -1070,67 +1075,67 @@
    ========================================================================== */
 
 /* 1. 简略模式在深色模式下的正常卡片样式 */
-[data-theme="dark"] .device-grid.is-compact .device-card,
+html[data-theme="dark"] .device-grid.is-compact .device-card,
 html[data-theme="dark"] .device-grid.is-compact .device-card {
     background: rgba(30, 41, 59, 0.85) !important;
     border: 1px solid rgba(255, 255, 255, 0.09) !important;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
 }
-[data-theme="dark"] .device-grid.is-compact .device-card:hover,
+html[data-theme="dark"] .device-grid.is-compact .device-card:hover,
 html[data-theme="dark"] .device-grid.is-compact .device-card:hover {
     background: rgba(30, 41, 59, 0.95) !important;
     border-color: rgba(96, 165, 250, 0.35) !important;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
 }
-[data-theme="dark"] .device-grid.is-compact .device-card h2,
+html[data-theme="dark"] .device-grid.is-compact .device-card h2,
 html[data-theme="dark"] .device-grid.is-compact .device-card h2 {
     color: #f1f5f9 !important;
 }
-[data-theme="dark"] .device-grid.is-compact .device-card .device-identity,
+html[data-theme="dark"] .device-grid.is-compact .device-card .device-identity,
 html[data-theme="dark"] .device-grid.is-compact .device-card .device-identity {
     color: #94a3b8 !important;
 }
 
 /* 简略模式深色网速胶囊条 */
-[data-theme="dark"] .device-grid.is-compact .compact-speed-pill,
+html[data-theme="dark"] .device-grid.is-compact .compact-speed-pill,
 html[data-theme="dark"] .device-grid.is-compact .compact-speed-pill {
     background: rgba(15, 23, 42, 0.45) !important;
     border-top: 1px dashed rgba(255, 255, 255, 0.08) !important;
 }
-[data-theme="dark"] .compact-speed-down,
+html[data-theme="dark"] .compact-speed-down,
 html[data-theme="dark"] .compact-speed-down {
     background: rgba(37, 99, 235, 0.2) !important;
     color: #60a5fa !important;
 }
-[data-theme="dark"] .compact-speed-down span,
+html[data-theme="dark"] .compact-speed-down span,
 html[data-theme="dark"] .compact-speed-down span {
     background: rgba(37, 99, 235, 0.3) !important;
     color: #93c5fd !important;
 }
-[data-theme="dark"] .compact-speed-up,
+html[data-theme="dark"] .compact-speed-up,
 html[data-theme="dark"] .compact-speed-up {
     background: rgba(16, 185, 129, 0.2) !important;
     color: #34d399 !important;
 }
-[data-theme="dark"] .compact-speed-up span,
+html[data-theme="dark"] .compact-speed-up span,
 html[data-theme="dark"] .compact-speed-up span {
     background: rgba(16, 185, 129, 0.3) !important;
     color: #6ee7b7 !important;
 }
 
 /* 代理控制胶囊深色适配 */
-[data-theme="dark"] .device-proxy-ctrl,
+html[data-theme="dark"] .device-proxy-ctrl,
 html[data-theme="dark"] .device-proxy-ctrl {
     background: rgba(15, 23, 42, 0.6) !important;
     border-color: rgba(255, 255, 255, 0.12) !important;
 }
-[data-theme="dark"] .device-proxy-txt,
+html[data-theme="dark"] .device-proxy-txt,
 html[data-theme="dark"] .device-proxy-txt {
     color: #cbd5e1 !important;
 }
 
 /* 2. 深色模式下的离线设备变灰去色（详细与简略模式全覆盖） */
-[data-theme="dark"] .device-card.is-offline,
+html[data-theme="dark"] .device-card.is-offline,
 html[data-theme="dark"] .device-card.is-offline {
     background: rgba(15, 23, 42, 0.42) !important;
     border-color: rgba(255, 255, 255, 0.05) !important;
@@ -1138,39 +1143,39 @@ html[data-theme="dark"] .device-card.is-offline {
     opacity: 0.45 !important;
     filter: grayscale(95%) !important;
 }
-[data-theme="dark"] .device-card.is-offline:hover,
+html[data-theme="dark"] .device-card.is-offline:hover,
 html[data-theme="dark"] .device-card.is-offline:hover {
     opacity: 0.75 !important;
     filter: grayscale(40%) !important;
     background: rgba(20, 30, 48, 0.6) !important;
     border-color: rgba(255, 255, 255, 0.12) !important;
 }
-[data-theme="dark"] .device-card.is-offline h2,
+html[data-theme="dark"] .device-card.is-offline h2,
 html[data-theme="dark"] .device-card.is-offline h2 {
     color: #64748b !important;
 }
-[data-theme="dark"] .device-card.is-offline .device-identity,
+html[data-theme="dark"] .device-card.is-offline .device-identity,
 html[data-theme="dark"] .device-card.is-offline .device-identity {
     color: #475569 !important;
 }
-[data-theme="dark"] .device-card.is-offline .traffic-col,
+html[data-theme="dark"] .device-card.is-offline .traffic-col,
 html[data-theme="dark"] .device-card.is-offline .traffic-col {
     background: rgba(15, 23, 42, 0.3) !important;
     border-color: rgba(255, 255, 255, 0.04) !important;
 }
-[data-theme="dark"] .device-card.is-offline .traffic-col-total,
+html[data-theme="dark"] .device-card.is-offline .traffic-col-total,
 html[data-theme="dark"] .device-card.is-offline .traffic-col-total {
     color: #64748b !important;
 }
-[data-theme="dark"] .device-card.is-offline .sub-stat strong,
+html[data-theme="dark"] .device-card.is-offline .sub-stat strong,
 html[data-theme="dark"] .device-card.is-offline .sub-stat strong {
     color: #64748b !important;
 }
-[data-theme="dark"] .device-card.is-offline .speed-panel,
+html[data-theme="dark"] .device-card.is-offline .speed-panel,
 html[data-theme="dark"] .device-card.is-offline .speed-panel {
     opacity: 0.25 !important;
 }
-[data-theme="dark"] .device-card.is-offline .status-chip,
+html[data-theme="dark"] .device-card.is-offline .status-chip,
 html[data-theme="dark"] .device-card.is-offline .status-chip {
     background: rgba(255, 255, 255, 0.05) !important;
     color: #64748b !important;
@@ -1178,7 +1183,7 @@ html[data-theme="dark"] .device-card.is-offline .status-chip {
 }
 
 /* 简略模式下的离线设备深色适配 */
-[data-theme="dark"] .device-grid.is-compact .device-card.is-offline,
+html[data-theme="dark"] .device-grid.is-compact .device-card.is-offline,
 html[data-theme="dark"] .device-grid.is-compact .device-card.is-offline {
     background: rgba(15, 23, 42, 0.42) !important;
     border-color: rgba(255, 255, 255, 0.05) !important;
@@ -1186,17 +1191,17 @@ html[data-theme="dark"] .device-grid.is-compact .device-card.is-offline {
     opacity: 0.45 !important;
     filter: grayscale(95%) !important;
 }
-[data-theme="dark"] .device-grid.is-compact .device-card.is-offline .compact-speed-pill,
+html[data-theme="dark"] .device-grid.is-compact .device-card.is-offline .compact-speed-pill,
 html[data-theme="dark"] .device-grid.is-compact .device-card.is-offline .compact-speed-pill {
     background: transparent !important;
     border-top-color: rgba(255, 255, 255, 0.04) !important;
 }
-[data-theme="dark"] .device-grid.is-compact .device-card.is-offline .compact-speed-item,
+html[data-theme="dark"] .device-grid.is-compact .device-card.is-offline .compact-speed-item,
 html[data-theme="dark"] .device-grid.is-compact .device-card.is-offline .compact-speed-item {
     background: rgba(255, 255, 255, 0.04) !important;
     color: #64748b !important;
 }
-[data-theme="dark"] .device-grid.is-compact .device-card.is-offline .compact-speed-item span,
+html[data-theme="dark"] .device-grid.is-compact .device-card.is-offline .compact-speed-item span,
 html[data-theme="dark"] .device-grid.is-compact .device-card.is-offline .compact-speed-item span {
     background: rgba(255, 255, 255, 0.06) !important;
     color: #64748b !important;
@@ -1252,7 +1257,7 @@ html[data-theme="dark"] .device-grid.is-compact .device-card.is-offline .compact
   overflow: hidden;
   position: relative;
 }
-[data-theme="dark"] .raw-pkt-modal {
+html[data-theme="dark"] .raw-pkt-modal {
   background: #0f172a;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.1);
   color: #f1f5f9;
@@ -1265,7 +1270,7 @@ html[data-theme="dark"] .device-grid.is-compact .device-card.is-offline .compact
   justify-content: space-between;
   background: #f8fafc;
 }
-[data-theme="dark"] .raw-pkt-header {
+html[data-theme="dark"] .raw-pkt-header {
   background: #1e293b;
   border-bottom-color: rgba(255, 255, 255, 0.08);
 }
@@ -1280,7 +1285,7 @@ html[data-theme="dark"] .device-grid.is-compact .device-card.is-offline .compact
   font-weight: 700;
   color: #0f172a;
 }
-[data-theme="dark"] .raw-pkt-title h3 {
+html[data-theme="dark"] .raw-pkt-title h3 {
   color: #f8fafc;
 }
 .raw-pkt-close {
@@ -1298,7 +1303,7 @@ html[data-theme="dark"] .device-grid.is-compact .device-card.is-offline .compact
   background: #e2e8f0;
   color: #0f172a;
 }
-[data-theme="dark"] .raw-pkt-close:hover {
+html[data-theme="dark"] .raw-pkt-close:hover {
   background: rgba(255, 255, 255, 0.1);
   color: #f8fafc;
 }
@@ -1319,7 +1324,7 @@ html[data-theme="dark"] .device-grid.is-compact .device-card.is-offline .compact
   border: 1px solid #e2e8f0;
   font-size: 12px;
 }
-[data-theme="dark"] .raw-pkt-info-grid {
+html[data-theme="dark"] .raw-pkt-info-grid {
   background: #1e293b;
   border-color: rgba(255, 255, 255, 0.08);
 }
@@ -1338,7 +1343,7 @@ html[data-theme="dark"] .device-grid.is-compact .device-card.is-offline .compact
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   word-break: break-all;
 }
-[data-theme="dark"] .raw-pkt-info-val {
+html[data-theme="dark"] .raw-pkt-info-val {
   color: #e2e8f0;
 }
 .raw-pkt-section-title {
@@ -1350,7 +1355,7 @@ html[data-theme="dark"] .device-grid.is-compact .device-card.is-offline .compact
   justify-content: space-between;
   margin-top: 4px;
 }
-[data-theme="dark"] .raw-pkt-section-title {
+html[data-theme="dark"] .raw-pkt-section-title {
   color: #cbd5e1;
 }
 .raw-tree-box {
@@ -1363,7 +1368,7 @@ html[data-theme="dark"] .device-grid.is-compact .device-card.is-offline .compact
   line-height: 1.6;
   color: #1e293b;
 }
-[data-theme="dark"] .raw-tree-box {
+html[data-theme="dark"] .raw-tree-box {
   background: #0b1120;
   border-color: rgba(255, 255, 255, 0.1);
   color: #cbd5e1;
@@ -1375,14 +1380,14 @@ html[data-theme="dark"] .device-grid.is-compact .device-card.is-offline .compact
   font-weight: 700;
   color: #2563eb;
 }
-[data-theme="dark"] .tree-node-title {
+html[data-theme="dark"] .tree-node-title {
   color: #60a5fa;
 }
 .tree-node-leaf {
   padding-left: 18px;
   color: #475569;
 }
-[data-theme="dark"] .tree-node-leaf {
+html[data-theme="dark"] .tree-node-leaf {
   color: #94a3b8;
 }
 
@@ -1424,7 +1429,7 @@ html[data-theme="dark"] .device-grid.is-compact .device-card.is-offline .compact
   gap: 10px;
   background: #f8fafc;
 }
-[data-theme="dark"] .raw-pkt-footer {
+html[data-theme="dark"] .raw-pkt-footer {
   background: #1e293b;
   border-top-color: rgba(255, 255, 255, 0.08);
 }

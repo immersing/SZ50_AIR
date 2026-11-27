@@ -281,3 +281,18 @@ func TestProxyToggleAndSampleSplitting(t *testing.T) {
 	}
 }
 
+func TestParseIptablesRuleIPs(t *testing.T) {
+	sample := `Chain AIR_PROXY_BYPASS (1 references)
+target     prot opt source               destination
+ACCEPT     all  --  192.168.0.100        0.0.0.0/0
+RETURN     tcp  --  0.0.0.0/0            192.168.0.25         tcp spt:12345`
+
+	ips := parseIptablesRuleIPs(sample)
+	if !ips["192.168.0.100"] || !ips["192.168.0.25"] {
+		t.Fatalf("expected 192.168.0.100 and 192.168.0.25, got %+v", ips)
+	}
+	if ips["192.168.0.10"] {
+		t.Fatalf("must not substring-match 192.168.0.10 from 192.168.0.100")
+	}
+}
+

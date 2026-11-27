@@ -2,18 +2,9 @@
 set -eu
 ROOT=/home/root/admin-auth
 
-# Ensure sc2355 Wi-Fi driver is loaded and wifi is enabled
+# Ensure sc2355 Wi-Fi driver is loaded
 if ! lsmod | grep -q sprdwl_ng; then
     modprobe sprdwl_ng 2>/dev/null || true
-    sleep 1
-    connmanctl enable wifi 2>/dev/null || true
-fi
-
-# Ensure connmand daemon is running
-if ! pidof connmand >/dev/null 2>&1; then
-    nohup /usr/sbin/connmand -n -d >/dev/null 2>&1 &
-    sleep 2
-    connmanctl enable wifi 2>/dev/null || true
 fi
 
 MANAGED_PORTS=80,8080,7681,9998,5555,18080,18081,17681,19998

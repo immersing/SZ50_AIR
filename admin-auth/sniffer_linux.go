@@ -28,6 +28,10 @@ func (s *snifferService) startPacketCapture() {
 		_ = syscall.Bind(fd, &ll)
 	}
 
+	// 设置 1 秒接收超时，防止关闭抓包或停机时阻塞在 Recvfrom
+	tv := syscall.Timeval{Sec: 1, Usec: 0}
+	_ = syscall.SetsockoptTimeval(fd, syscall.SOL_SOCKET, syscall.SO_RCVTIMEO, &tv)
+
 	buf := make([]byte, 2048)
 	for {
 		select {
@@ -139,6 +143,10 @@ func learnDNSResponse(s *snifferService, udpPayload []byte) {
 	dom, ips := parseDNSAnswers(udpPayload)
 	if dom != "" && len(ips) > 0 {
 		s.mu.Lock()
+		// 限制映射表上限（2048 条），防止长期抓包在 209MB 内存设备上持续膨胀
+		if len(s.ipToDomain) >= 2048 {
+			s.ipToDomain = make(map[string]string, 512)
+		}
 		for _, ip := range ips {
 			c := canonicalIP(ip)
 			if c != "" {

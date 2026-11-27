@@ -5,7 +5,7 @@ $previousGoArch = $env:GOARCH
 $previousCgo = $env:CGO_ENABLED
 Push-Location $PSScriptRoot
 try {
-    $env:GO111MODULE = 'off'
+    $env:GO111MODULE = 'on'
     $env:GOOS = 'windows'
     $go = "go"
     $localGo = Join-Path $PSScriptRoot "..\.tools\go\bin\go.exe"

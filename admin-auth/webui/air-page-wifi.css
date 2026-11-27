@@ -336,8 +336,8 @@
    ⚠️ 改一侧记得同步另一侧（air-dark.css ⑱ 段 / 本段）。
    这里必须带 !important：air-consistency.css 的 `.toggle-slider` / `input:checked + .toggle-slider`
    两条统一规则都是 !important，不带头衔的规则压不过它们。 */
-#switch-mode .toggle-slider{background:#ea580c!important}
-#switch-mode input:checked + .toggle-slider{background:#2563eb!important}
+#switch-mode .slider,#switch-mode .toggle-slider{background:#ea580c!important}
+#switch-mode input:checked + .slider,#switch-mode input:checked + .toggle-slider{background:#2563eb!important}
 #wifi-mode-setting .mode-active-setting:first-child{color:#c2410c!important}
 #wifi-mode-setting .mode-active-setting:last-child{color:#1d4ed8!important}
 #wifi-mode-setting .mode-inactive-setting{color:#64748b!important}

@@ -1,0 +1,218 @@
+/* VPS 运维页样式：沿用全站 Liquid Glass 与深浅色变量体系 */
+.vps-shell {
+  width: 100%;
+  padding-bottom: 24px;
+}
+
+.vps-card {
+  margin-bottom: 20px;
+}
+
+.vps-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 0;
+  margin-bottom: 14px;
+}
+
+.vps-sni-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  margin-bottom: 0;
+}
+
+.vps-sni-select {
+  width: auto !important;
+  min-width: 200px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--ui-btn-radius, 11px);
+  border: 1px solid var(--btn-secondary-border, rgba(148, 163, 184, 0.32));
+  background: var(--btn-secondary-bg, rgba(255, 255, 255, 0.82));
+  color: var(--ui-ink, #334155);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.vps-sni-select:focus {
+  border-color: var(--ui-blue, #376cf4);
+  box-shadow: 0 0 0 3px rgba(55, 108, 244, 0.16);
+}
+
+.vps-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--ui-btn-radius, 11px);
+  border: 1px solid var(--btn-secondary-border, rgba(148, 163, 184, 0.32));
+  background: var(--btn-secondary-bg, rgba(255, 255, 255, 0.82));
+  color: var(--btn-secondary-color, #334155);
+  box-shadow: var(--btn-secondary-shadow, 0 1px 3px rgba(0, 0, 0, 0.04));
+  font-size: 12.5px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.vps-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--btn-secondary-border-hover, rgba(96, 165, 250, 0.55));
+  background: var(--btn-secondary-bg-hover, rgba(239, 246, 255, 0.85));
+  color: var(--btn-secondary-color-hover, #1d4ed8);
+  box-shadow: var(--btn-secondary-shadow-hover, 0 4px 12px rgba(37, 99, 235, 0.12));
+}
+
+.vps-btn.primary {
+  background: var(--btn-primary-bg, linear-gradient(135deg, rgba(59, 130, 246, 0.88), rgba(37, 99, 235, 0.92)));
+  border-color: var(--btn-primary-border, rgba(147, 197, 253, 0.5));
+  color: var(--btn-primary-color, #fff);
+  box-shadow: var(--btn-primary-shadow, 0 3px 10px rgba(37, 99, 235, 0.28));
+}
+
+.vps-btn.primary:hover:not(:disabled) {
+  background: var(--btn-primary-bg-hover, linear-gradient(135deg, rgba(37, 99, 235, 0.96), rgba(29, 78, 216, 0.98)));
+  border-color: var(--btn-primary-border-hover, rgba(147, 197, 253, 0.85));
+  color: var(--btn-primary-color, #fff);
+  box-shadow: var(--btn-primary-shadow-hover, 0 6px 18px rgba(37, 99, 235, 0.38));
+}
+
+.vps-btn.danger {
+  border-color: var(--btn-danger-border, rgba(239, 68, 68, 0.32));
+  background: var(--btn-danger-bg, rgba(239, 68, 68, 0.12));
+  color: var(--btn-danger-color, #dc2626);
+  box-shadow: var(--btn-danger-shadow, 0 2px 8px rgba(239, 68, 68, 0.14));
+}
+
+.vps-btn.danger:hover:not(:disabled) {
+  border-color: var(--btn-danger-border-hover, rgba(239, 68, 68, 0.58));
+  background: var(--btn-danger-bg-hover, rgba(239, 68, 68, 0.22));
+  color: var(--btn-danger-color-hover, #b91c1c);
+  box-shadow: var(--btn-danger-shadow-hover, 0 5px 14px rgba(239, 68, 68, 0.25));
+}
+
+.vps-btn.sm {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  border-radius: 8px;
+}
+
+.vps-console-wrap {
+  border: 1px solid var(--line, #e2e8f2);
+  border-radius: 12px;
+  overflow: hidden;
+  background: color-mix(in srgb, #f7f9fd calc((1 - var(--air-mix, 0)) * 100%), #0d1526);
+}
+
+.vps-console-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line, #e2e8f2);
+  font-size: 11.5px;
+  color: var(--muted, #718198);
+}
+
+.vps-console-body {
+  margin: 0;
+  padding: 14px;
+  min-height: 150px;
+  max-height: 320px;
+  overflow: auto;
+  font: 12px/1.65 Consolas, "Courier New", monospace;
+  color: var(--ink, #1e293b);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.vps-link-bar {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px dashed var(--blue, #376cf4);
+  background: var(--blue-light, #eef3ff);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vps-link-text {
+  font: 11.5px/1.4 Consolas, monospace;
+  color: var(--ink, #172b4d);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.vps-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.vps-field label {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted, #718198);
+  margin-bottom: 6px;
+}
+
+.vps-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid var(--ui-line, #dce4f4);
+  background: var(--ui-fill, rgba(255, 255, 255, 0.72));
+  color: var(--ink, #172b4d);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.16s ease;
+}
+
+.vps-input:focus {
+  border-color: var(--blue, #376cf4);
+}
+
+.vps-form-foot {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.vps-hint {
+  font-size: 11.5px;
+  color: var(--muted, #718198);
+}
+
+.vps-cmd-code {
+  font: 11.5px/1.4 Consolas, monospace;
+  color: var(--ink, #334155);
+  word-break: break-all;
+}
+
+@media (max-width: 900px) {
+  .vps-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .vps-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

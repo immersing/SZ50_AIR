@@ -137,7 +137,7 @@
                 const isServ = d.serving === '1';
                 tooltip.innerHTML = `
                     <div style="font-weight:700;color:${isServ ? '#10b981' : '#38bdf8'};margin-bottom:3px;">
-                        ${isServ ? '★ 当前驻网主小区' : '🔍 侦测周边小区'}
+                        ${isServ ? '★ 当前驻网主小区' : '<svg class="ui-ico"><use href="#i-search"/></svg> 侦测周边小区'}
                     </div>
                     <div>频段: Band ${d.band || '--'} (ARFCN: ${d.arfcn || '--'})</div>
                     <div>小区 PCI: <b>${d.pci || '--'}</b></div>
@@ -155,10 +155,10 @@
                 if (tooltip) tooltip.classList.remove('show');
             });
 
-            g.addEventListener('click', function () {
+            g.addEventListener('click', async function () {
                 const d = g.dataset;
                 if (!d.pci || !d.arfcn) return;
-                if (confirm(`是否立即锁定到基站小区 PCI: ${d.pci} (频点: ${d.arfcn})？\n锁定后设备将仅在该物理小区驻网。`)) {
+                if (await airConfirm({ title: `是否立即锁定到基站小区 PCI: ${d.pci} (频点: ${d.arfcn})？锁定后设备将仅在该物理小区驻网。`, confirmText: '立即锁定' })) {
                     lockSpecificCell(d.band, d.arfcn, d.pci);
                 }
             });
@@ -186,13 +186,13 @@
         .then(r => r.json())
         .then(data => {
             if (data && data.Code === 0) {
-                alert(`已成功锁定基站小区 PCI: ${pci}！`);
+                airToast(`已成功锁定基站小区 PCI: ${pci}！`, 'success');
                 fetchRadarData(true);
             } else {
-                alert('锁定失败: ' + ((data && data.Error) ? data.Error : '未知错误'));
+                airToast('锁定失败: ' + ((data && data.Error) ? data.Error : '未知错误'), 'error');
             }
         })
-        .catch(err => alert('网络异常: ' + err.message));
+        .catch(err => airToast('网络异常: ' + err.message, 'error'));
     }
 
     function renderHUD(data) {
@@ -326,7 +326,7 @@
         if (isScanning && !manual) return;
         if (manual) {
             const btn = $('btn-scan-cell-radar');
-            if (btn) btn.textContent = '⚡ 探测扫描中…';
+            if (btn) btn.innerHTML = '<svg class="ui-ico"><use href="#i-bolt"/></svg> 探测扫描中…';
             isScanning = true;
         }
 
@@ -377,7 +377,7 @@
             .finally(() => {
                 if (manual) {
                     const btn = $('btn-scan-cell-radar');
-                    if (btn) btn.textContent = '🔄 刷新基站信息';
+                    if (btn) btn.innerHTML = '<svg class="ui-ico"><use href="#i-refresh"/></svg> 刷新基站信息';
                     isScanning = false;
                 }
             });
@@ -400,7 +400,7 @@
                 const compass = $('cell-radar-body-main');
                 if (!compass) return;
                 const isCollapsed = compass.classList.toggle('radar-collapsed');
-                btnToggleView.textContent = isCollapsed ? '📡 展开基站雷达' : '📋 折叠收起雷达';
+                btnToggleView.innerHTML = isCollapsed ? '<svg class="ui-ico"><use href="#i-signal"/></svg> 展开基站雷达' : '<svg class="ui-ico"><use href="#i-list"/></svg> 折叠收起雷达';
             });
         }
     }

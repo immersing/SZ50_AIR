@@ -372,17 +372,20 @@ func (cm *ChargeManager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		if req.StartPercent != nil {
-			if *req.StartPercent >= 0 && *req.StartPercent <= 95 {
+			if *req.StartPercent >= 5 && *req.StartPercent <= 95 {
 				cm.rule.StartPercent = *req.StartPercent
 			}
 		}
 		if req.StopPercent != nil {
-			if *req.StopPercent >= 10 && *req.StopPercent <= 100 {
+			if *req.StopPercent >= 15 && *req.StopPercent <= 100 {
 				cm.rule.StopPercent = *req.StopPercent
 			}
 		}
 		if cm.rule.StartPercent >= cm.rule.StopPercent {
 			cm.rule.StartPercent = cm.rule.StopPercent - 10
+			if cm.rule.StartPercent < 5 {
+				cm.rule.StartPercent = 5
+			}
 		}
 		_ = cm.save()
 		cm.syncTrafficIni()

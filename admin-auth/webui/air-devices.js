@@ -374,7 +374,10 @@ function limitPanel(d,t){
    render(lastData);
   }catch(error){out.textContent=error.message||'下线失败，请重试';kick.disabled=false;kick.textContent='强制下线';}
  });
- panel.append(form);return {panel,fields};
+ const limitsBody=el('div',undefined,'limits-body'), limitsInner=el('div',undefined,'limits-body-inner');
+ limitsInner.append(form);
+ limitsBody.append(limitsInner);
+ panel.append(limitsBody);return {panel,fields};
 }
 
 function noteForm(d){
@@ -740,13 +743,8 @@ function applyViewMode(mode, triggerAnimation = true){
  if(list){
   list.classList.toggle('is-compact', mode === 'compact');
   if (triggerAnimation && isChanged) {
-   const cards = Array.from(list.querySelectorAll('.device-card'));
-   cards.forEach(card => {
-    card.classList.remove('mode-fade-enter', 'card-mode-enter', 'compact-card-enter');
-    card.style.animationDelay = '0s';
-    void card.offsetWidth;
-    card.classList.add('mode-fade-enter');
-   });
+   list.classList.remove('is-mode-switching');
+   requestAnimationFrame(() => list.classList.add('is-mode-switching'));
   }
  }
  const btnDetailed=document.getElementById('btn-view-detailed');
@@ -796,8 +794,7 @@ function switchDevTab(tab, animate = true){
   targetPane.classList.remove('pane-slide-enter');
   targetPane.classList.add('is-active');
   if (animate && isChanged) {
-   void targetPane.offsetWidth;
-   targetPane.classList.add('pane-slide-enter');
+   requestAnimationFrame(() => targetPane.classList.add('pane-slide-enter'));
   }
  }
  if(tab==='sniffer'){
@@ -935,7 +932,7 @@ function syncSnifferFilterToBackend(){
     if (protocol) desc.push(protocol);
     if (packet_type && packet_type !== 'all') desc.push(packet_type);
     if (keyword) desc.push('“' + keyword + '”');
-    snifferFilterHint.textContent = `🎯 源头过滤: ${desc.length ? desc.join('·') : '生效中'}`;
+    snifferFilterHint.textContent = `源头过滤: ${desc.length ? desc.join('·') : '生效中'}`;
    }
   }
 
@@ -1200,7 +1197,7 @@ function dissectPacket(hexStr, r) {
 window.__airShowRawPacket = function(recordId) {
  const r = (allSniffRecords || []).find(x => x.id === recordId);
  if (!r) {
-  alert('未找到该条抓包记录');
+  airToast('未找到该条抓包记录', 'error');
   return;
  }
 
@@ -1317,7 +1314,7 @@ window.__airShowRawPacket = function(recordId) {
     btnCopyHex.textContent = '已复制 Hex！';
     setTimeout(() => { btnCopyHex.textContent = '复制 Hex 文本'; }, 1500);
    } catch(e) {
-    alert('复制失败，请手动选取复制');
+    airToast('复制失败，请手动选取复制', 'error');
    }
   });
  }
@@ -1330,7 +1327,7 @@ window.__airShowRawPacket = function(recordId) {
     btnCopyJson.textContent = '已复制 JSON！';
     setTimeout(() => { btnCopyJson.textContent = '复制记录 JSON'; }, 1500);
    } catch(e) {
-    alert('复制失败，请手动选取复制');
+    airToast('复制失败，请手动选取复制', 'error');
    }
   });
  }
@@ -1364,7 +1361,7 @@ async function loadSniffer(){
   renderSnifferTopDomains(allTopDomains);
   renderFilteredSnifferTable();
  }catch(err){
-  if(snifferRefreshHint)snifferRefreshHint.textContent='⚠ 同步失败: '+(err.message||'网络错误');
+  if(snifferRefreshHint)snifferRefreshHint.textContent='同步失败: '+(err.message||'网络错误');
  }finally{
   snifferLoading=false;
  }
@@ -1386,7 +1383,7 @@ if(snifferBtnToggle){
     await loadSniffer();
    }
   }catch(e){
-   alert('切换抓包状态失败: '+e.message);
+   airToast('切换抓包状态失败: '+e.message, 'error');
   }finally{
    snifferBtnToggle.disabled=false;
   }
@@ -1407,7 +1404,7 @@ if(snifferBtnClear){
    if(snifferStatDomains)snifferStatDomains.textContent='0';
    if(snifferStatConns)snifferStatConns.textContent='0';
   }catch(e){
-   alert('清空记录失败: '+e.message);
+   airToast('清空记录失败: '+e.message, 'error');
   }finally{
    snifferBtnClear.disabled=false;
   }

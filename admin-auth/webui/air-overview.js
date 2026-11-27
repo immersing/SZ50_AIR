@@ -73,7 +73,7 @@
   var flag = true;
   var count = 0;
   titleBlinkTimer = setInterval(function() {
-   document.title = flag ? ('⚠️【低电量 ' + cap + '%】' + origDocTitle) : origDocTitle;
+   document.title = flag ? ('[低电量 ' + cap + '%] ' + origDocTitle) : origDocTitle;
    flag = !flag;
    if (++count > 20) {
     clearInterval(titleBlinkTimer);
@@ -90,7 +90,7 @@
   var b = document.createElement('div');
   b.id = 'air-low-bat-banner';
   b.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:999999;background:rgba(20,24,35,0.94);border:1px solid rgba(239,68,68,0.5);box-shadow:0 12px 32px rgba(0,0,0,0.5), 0 0 16px rgba(239,68,68,0.3);border-radius:12px;padding:12px 20px;color:#fff;font-family:sans-serif;max-width:90vw;display:flex;align-items:center;gap:12px;backdrop-filter:blur(10px);cursor:pointer;';
-  b.innerHTML = '<span style="font-size:22px;">🔋</span><div><div style="font-weight:600;font-size:14px;color:#fca5a5;">' + title + '</div><div style="font-size:12px;color:#cbd5e1;margin-top:2px;">' + body + '</div></div><span style="margin-left:12px;color:#94a3b8;font-size:16px;">✕</span>';
+  b.innerHTML = '<span style="color:#f87171;"><svg class="ui-ico"><use href="#i-battery"/></svg></span><div><div style="font-weight:600;font-size:14px;color:#fca5a5;">' + title + '</div><div style="font-size:12px;color:#cbd5e1;margin-top:2px;">' + body + '</div></div><span style="margin-left:12px;color:#94a3b8;font-size:16px;">✕</span>';
   b.onclick = function() { b.remove(); };
   document.body.appendChild(b);
   setTimeout(function() { if (b.parentNode) b.remove(); }, 12000);
@@ -109,7 +109,7 @@
   modal.id = 'air-http-help-modal';
   modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:1000000;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);';
   modal.innerHTML = '<div style="background:#1e293b;border:1px solid rgba(255,255,255,0.15);border-radius:14px;max-width:480px;width:100%;padding:22px;color:#f1f5f9;box-shadow:0 20px 40px rgba(0,0,0,0.5);font-size:13px;line-height:1.6;">'
-    + '<div style="font-size:16px;font-weight:600;margin-bottom:10px;color:#38bdf8;display:flex;align-items:center;gap:8px;"><span>🔔</span>开启 Windows 系统通知权限说明</div>'
+    + '<div style="font-size:16px;font-weight:600;margin-bottom:10px;color:#38bdf8;display:flex;align-items:center;gap:8px;"><span><svg class="ui-ico"><use href="#i-bell"/></svg></span>开启 Windows 系统通知权限说明</div>'
     + '<p style="color:#cbd5e1;margin-bottom:12px;">因设备运行在局域网（HTTP），现代浏览器（' + flagBrowser + '）默认限制了系统级 Toast 通知权限。您只需 10 秒即可解锁：</p>'
     + '<div style="background:#0f172a;padding:10px 12px;border-radius:8px;border:1px solid #334155;margin-bottom:10px;">'
     + '  <div style="color:#94a3b8;font-size:11px;">1. 在浏览器新标签页打开网址：</div>'
@@ -120,7 +120,7 @@
     + '  <div style="color:#4ade80;font-weight:600;word-break:break-all;margin-top:2px;user-select:all;">' + curOrigin + '</div>'
     + '  <div style="color:#94a3b8;font-size:11px;margin-top:4px;">右侧下拉选 <b>Enabled</b>，点击右下角 <b>Relaunch (重启浏览器)</b> 即可！</div>'
     + '</div>'
-    + '<p style="color:#94a3b8;font-size:12px;margin-bottom:16px;">💡 即使未开启，页面内也已内置<b>蜂鸣警报</b>与<b>顶部高亮横幅</b>提醒。</p>'
+    + '<p style="color:#94a3b8;font-size:12px;margin-bottom:16px;"><svg class="ui-ico"><use href="#i-bulb"/></svg> 即使未开启，页面内也已内置<b>蜂鸣警报</b>与<b>顶部高亮横幅</b>提醒。</p>'
     + '<div style="text-align:right;"><button id="air-close-help" style="background:#3b82f6;color:#fff;border:none;padding:8px 20px;border-radius:6px;cursor:pointer;font-weight:500;">我知道了</button></div>'
     + '</div>';
   document.body.appendChild(modal);
@@ -193,7 +193,7 @@
    batNotifyState.hasWarnedCritical = true;
   }
 
-  var title = isCritical ? '⚠️ SZ50 AIR · 严重低电量警告' : '🔋 SZ50 AIR · 设备低电量提醒';
+  var title = isCritical ? 'SZ50 AIR · 严重低电量警告' : 'SZ50 AIR · 设备低电量提醒';
   var body = isCritical
    ? ('设备当前剩余电量仅剩 ' + cap + '%，即将自动关机！请立即接入充电器！')
    : ('设备当前剩余电量仅剩 ' + cap + '%，且未在充电。请及时连接充电器以防关机。');
@@ -315,7 +315,7 @@
     estimateBanner.classList.remove('is-charging','is-discharging','is-full');
     if(status==='Charging'){
      estimateBanner.classList.add('is-charging');
-     if(estimateIcon)estimateIcon.textContent='⚡';
+     if(estimateIcon)estimateIcon.innerHTML='<svg class="ui-ico"><use href="#i-bolt"/></svg>';
      estimateLabel.textContent='预计充满剩余时间';
      const tFull=s.POWER_SUPPLY_TIME_TO_FULL_NOW;
      if(numeric(tFull)&&Number(tFull)>0){
@@ -334,13 +334,13 @@
      }
     }else if(status==='Full'){
      estimateBanner.classList.add('is-full');
-     if(estimateIcon)estimateIcon.textContent='✅';
+     if(estimateIcon)estimateIcon.textContent='✓';
      estimateLabel.textContent='电池供电状态';
      estimateVal.textContent='已充满 · 预计可用续航 约 7.5 小时';
     }else{
      // 未充电、放电中或外接供电但未充电状态，统一给出电池可用续航估算
      estimateBanner.classList.add('is-discharging');
-     if(estimateIcon)estimateIcon.textContent='🔋';
+     if(estimateIcon)estimateIcon.innerHTML='<svg class="ui-ico"><use href="#i-battery"/></svg>';
      const isDisch = (status==='Discharging'||s.POWER_SUPPLY_ONLINE===0||s.POWER_SUPPLY_ONLINE==='0');
      estimateLabel.textContent=isDisch?'预计电池可用续航':'预计电池续航 (未充电)';
      const chCur=Number(s.POWER_SUPPLY_CHARGE_COUNTER);

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -154,55 +153,27 @@ func parseCellIDHex(cellIDHex string, isNR bool) (gnbID, sectorID string) {
 	return fmt.Sprintf("%d", enb), fmt.Sprintf("%d", sector)
 }
 
-// fetchNetworkRaw 从本地 127.0.0.1:8080/api/get/network 获取数据
+// fetchNetworkRaw 直接通过本地自研 ATEngine 获取网络基站数据，零 HTTP 往返与端口依赖
 func (s *cellRadarService) fetchNetworkRaw() (map[string]interface{}, error) {
-	client := &http.Client{Timeout: 3 * time.Second}
-	resp, err := client.Get("http://127.0.0.1:8080/api/get/network")
+	data, err := atEngine.GetNetwork()
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
-	var raw struct {
-		Code  int                    `json:"Code"`
-		Error string                 `json:"Error"`
-		Data  map[string]interface{} `json:"Data"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&raw); err != nil {
+	// 序列化后转为 map 以适配下文解析逻辑
+	buf, err := json.Marshal(data)
+	if err != nil {
 		return nil, err
 	}
-	if raw.Code != 0 || raw.Data == nil {
-		return nil, fmt.Errorf("api error: %s", raw.Error)
+	var res map[string]interface{}
+	if err := json.Unmarshal(buf, &res); err != nil {
+		return nil, err
 	}
-	return raw.Data, nil
+	return res, nil
 }
 
-// execAT 指令执行
+// execAT 指令执行：直接通过本地 ATEngine 调用 ofono
 func (s *cellRadarService) execAT(cmd string) (string, error) {
-	body, _ := json.Marshal(map[string]string{
-		"Method": "execat",
-		"Cmd":    cmd,
-	})
-	client := &http.Client{Timeout: 3 * time.Second}
-	resp, err := client.Post("http://127.0.0.1:8080/api/exec/atcmd", "application/json", bytes.NewReader(body))
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-	var raw struct {
-		Code  int         `json:"Code"`
-		Error string      `json:"Error"`
-		Data  interface{} `json:"Data"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&raw); err != nil {
-		return "", err
-	}
-	if raw.Code != 0 {
-		return "", fmt.Errorf("at error: %s", raw.Error)
-	}
-	if raw.Data == nil {
-		return "", nil
-	}
-	return fmt.Sprint(raw.Data), nil
+	return atEngine.ExecAT(cmd)
 }
 
 // 获取基站注册与全球小区 ID

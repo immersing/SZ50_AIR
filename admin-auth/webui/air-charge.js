@@ -28,7 +28,7 @@
         card.innerHTML = `
             <div class="air-charge-header">
                 <div class="air-charge-title-wrap">
-                    <div class="air-charge-icon-wrap">⚡</div>
+                    <div class="air-charge-icon-wrap"><svg class="ui-ico"><use href="#i-bolt"/></svg></div>
                     <div>
                         <h3>智能电池保护与充电规则</h3>
                     </div>
@@ -94,7 +94,7 @@
                 <div class="air-charge-field-row" style="background:#f8fafc;padding:12px 14px;border-radius:10px;margin-bottom:14px;border:1px solid #e2e8f0;">
                     <div class="air-charge-field-info">
                         <h4 style="font-size:14px;color:#0f172a;display:flex;align-items:center;gap:6px;">
-                            <span>🔋 硬件充电开关</span>
+                            <span><svg class="ui-ico"><use href="#i-battery"/></svg> 硬件充电开关</span>
                             <span id="air-charge-master-tag" style="font-size:11px;padding:2px 8px;border-radius:6px;background:#e0f2fe;color:#0369a1;font-weight:600;">充电开启中</span>
                         </h4>
                         <p>手动控制充电通道供电。关闭后将完全切断外部电源向电池充电，由电池独立供电</p>
@@ -151,7 +151,7 @@
             </div>
 
             <div class="air-charge-tip">
-                <strong>💡 电池寿命保护建议：</strong>
+                <strong><svg class="ui-ico"><use href="#i-bulb"/></svg> 电池寿命保护建议：</strong>
                 锂电池长期处于 100% 高压满电或低压过放状态均会加速电极材料衰减。设定 <strong>20% 开始充电</strong> 与 <strong>80% 停止充电</strong> 的回滞区间，不仅能有效防止发热和电池鼓包，还可显著延长锂电池循环使用寿命。
             </div>
         `;
@@ -179,7 +179,7 @@
                     if (msgEl) msgEl.innerHTML = `<span style="color:#059669;font-weight:600;">✓ 硬件充电${wantOn ? '已开启' : '已切断'}</span>`;
                 } catch (err) {
                     masterToggle.checked = !wantOn;
-                    if (msgEl) msgEl.innerHTML = `<span style="color:#e11d48">❌ 控制失败: ${err.message}</span>`;
+                    if (msgEl) msgEl.innerHTML = `<span style="color:#e11d48">控制失败: ${err.message}</span>`;
                 } finally {
                     masterToggle.disabled = false;
                 }
@@ -260,9 +260,9 @@
 
         if (substatusEl) {
             if (data.charging_stopped) {
-                substatusEl.innerHTML = '<span style="color:#e11d48;font-weight:600;">⚡ 硬件充电已断开（保护生效）</span>';
+                substatusEl.innerHTML = '<span style="color:#e11d48;font-weight:600;"><svg class="ui-ico"><use href="#i-bolt"/></svg> 硬件充电已断开（保护生效）</span>';
             } else {
-                substatusEl.innerHTML = '<span style="color:#059669;">⚡ 硬件充电通道开启中</span>';
+                substatusEl.innerHTML = '<span style="color:#059669;"><svg class="ui-ico"><use href="#i-bolt"/></svg> 硬件充电通道开启中</span>';
             }
         }
 
@@ -282,11 +282,11 @@
                 currEl.textContent = (c > 0 ? '+' : '') + c;
                 if (subcurrEl) {
                     if (c > 0) {
-                        subcurrEl.innerHTML = '<span style="color:#059669;font-weight:600;">⚡ 充电中（+输入）</span>';
+                        subcurrEl.innerHTML = '<span style="color:#059669;font-weight:600;"><svg class="ui-ico"><use href="#i-bolt"/></svg> 充电中（+输入）</span>';
                     } else if (c < 0) {
-                        subcurrEl.innerHTML = '<span style="color:#d97706;font-weight:600;">🔋 放电中（-输出）</span>';
+                        subcurrEl.innerHTML = '<span style="color:#d97706;font-weight:600;"><svg class="ui-ico"><use href="#i-battery"/></svg> 放电中（-输出）</span>';
                     } else {
-                        subcurrEl.innerHTML = '<span>⚡ 静态待机（0 mA）</span>';
+                        subcurrEl.innerHTML = '<span>静态待机（0 mA）</span>';
                     }
                 }
             } else {
@@ -385,7 +385,7 @@
 
         if (startVal >= stopVal) {
             if (msgEl) {
-                msgEl.innerHTML = '<span style="color:#e11d48">❌ 开始充电百分比必须小于停止充电百分比</span>';
+                msgEl.innerHTML = '<span style="color:#e11d48">开始充电百分比必须小于停止充电百分比</span>';
             }
             return;
         }
@@ -426,7 +426,7 @@
             }
         } catch (err) {
             if (msgEl) {
-                msgEl.innerHTML = `<span style="color:#e11d48">❌ 保存失败: ${err.message}</span>`;
+                msgEl.innerHTML = `<span style="color:#e11d48">保存失败: ${err.message}</span>`;
             }
         } finally {
             isSaving = false;

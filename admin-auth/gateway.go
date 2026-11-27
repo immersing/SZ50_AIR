@@ -16,6 +16,7 @@ import (
  "net/http/httputil"
  "net/url"
  "os"
+ "path/filepath"
  "strings"
  "sync"
  "time"
@@ -184,7 +185,7 @@ func createAuthHandler(c credentials, upstream, api string, isWebPortal bool) ht
    if strings.HasPrefix(r.URL.Path,"/api/set/") || strings.HasPrefix(r.URL.Path,"/api/exec/") || r.URL.Path == "/api/get/reg" {
     http.Error(w,"访客账号无权访问该功能",http.StatusForbidden); return
    }
-   for _,prefix := range []string{"/air-api/proxy","/air-api/network","/air-api/credentials","/air-api/traffic","/air-api/devices","/cgi-bin/"} {
+   for _,prefix := range []string{"/air-api/proxy","/air-api/network","/air-api/credentials","/air-api/traffic","/air-api/devices","/air-api/diag/","/air-api/vps","/cgi-bin/"} {
     if strings.HasPrefix(r.URL.Path,prefix) {
      http.Error(w,"访客账号无权访问该功能",http.StatusForbidden); return
     }
@@ -196,6 +197,7 @@ func createAuthHandler(c credentials, upstream, api string, isWebPortal bool) ht
   if r.URL.Path=="/air-api/wifi-security" {wifiSecurity.ServeHTTP(w,r);return}
   if strings.HasPrefix(r.URL.Path,"/air-api/wifi/") {wifiRadar.ServeHTTP(w,r);return}
   if strings.HasPrefix(r.URL.Path,"/air-api/cell/") || r.URL.Path=="/air-api/cell-radar" {cellRadar.ServeHTTP(w,r);return}
+  if strings.HasPrefix(r.URL.Path,"/air-api/diag/") {globalDiagEngine.ServeHTTP(w,r);return}
   if r.URL.Path=="/cgi-bin/traffic.cgi" {trafficGateway.HandleCGI(w,r);return}
   if r.URL.Path=="/air-api/traffic/stream" {trafficGateway.ServeStream(w,r);return}
   if r.URL.Path=="/air-api/monitor" {deviceMonitor.ServeHTTP(w,r);return}
@@ -206,15 +208,16 @@ func createAuthHandler(c credentials, upstream, api string, isWebPortal bool) ht
     return
   }
   if strings.HasPrefix(r.URL.Path,"/air-api/proxy") || strings.HasPrefix(r.URL.Path,"/air-api/network") {proxyService.ServeHTTP(w,r);return}
+  if strings.HasPrefix(r.URL.Path,"/air-api/vps") {vpsManager.ServeHTTP(w,r);return}
   if r.URL.Path=="/air-api/charge" || strings.HasPrefix(r.URL.Path,"/air-api/charge/") {chargeManager.ServeHTTP(w,r);return}
   if strings.HasPrefix(r.URL.Path,"/air-api/system/") || r.URL.Path=="/air-api/system" {systemManager.ServeHTTP(w,r);return}
   if strings.HasPrefix(r.URL.Path,"/air-api/") {wifiDevices.ServeHTTP(w,r);return}
 
   // 仅主 Web 门户在内存中响应内嵌静态文件与拦截底层 API；纯代理端口（如 17681 网页终端 ttyd）绝不拦截
   if isWebPortal {
-    // 底层原生 API（如 /api/get/network、/api/exec/atcmd 等）反向代理至原版后端
+    // 底层原生 API（如 /api/get/network、/api/exec/atcmd、/api/get/sysinfo 等）：由自研轻量 AT 调度中枢直接接管，彻底脱离官方 8080
     if r.URL.Path=="/api" || strings.HasPrefix(r.URL.Path,"/api/") {
-      proxy.ServeHTTP(w,r)
+      atEngine.ServeHTTP(w,r)
       return
     }
     // 静态 Web 资源（HTML、CSS、JS、图片等）：直接从内嵌二进制内存中零 I/O 极速响应
@@ -228,6 +231,14 @@ func createAuthHandler(c credentials, upstream, api string, isWebPortal bool) ht
 }
 
 func main() {
+ if filepath.Base(os.Args[0]) == "unisoc-diag" {
+  HandleDiagCLI(os.Args[1:])
+  return
+ }
+ if len(os.Args) > 1 && (os.Args[1] == "diag" || os.Args[1] == "-diag" || os.Args[1] == "--diag") {
+  HandleDiagCLI(os.Args[2:])
+  return
+ }
  wifiDevices.start()
  go wifiRadar.ensureSoftapIni()
  wifiRadar.startSoftapWatchdog()
@@ -235,8 +246,11 @@ func main() {
  trafficStats.start()
  trafficGateway.start()
  proxyService.start()
+ vpsManager.start()
  chargeManager.start()
  systemManager.start()
+ bridgeManager.start()
+ netHub.start()
  config := "/home/root/admin-auth/credentials.json"
  data,err:=os.ReadFile(config); if err!=nil { log.Fatal("Cannot read credentials") }
  var c credentials

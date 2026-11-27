@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -43,7 +44,8 @@ type trafficGatewayManager struct {
 	clientsMu    sync.Mutex
 	sseClients   map[chan []byte]bool
 
-	// 速度采样
+	// 速度采样（独立锁防止后台 ticker 与 HandleCGI 异步调用产生并发读写竞争）
+	sampleMu       sync.Mutex
 	lastSampleTime time.Time
 	lastRxBytes    uint64
 	lastTxBytes    uint64
@@ -70,6 +72,9 @@ func (m *trafficGatewayManager) backgroundLoop() {
 	m.updateOnce()
 
 	for range ticker.C {
+		if systemManager != nil && systemManager.shouldPauseNonSpeedPolling() {
+			continue
+		}
 		m.updateOnce()
 	}
 }
@@ -107,6 +112,7 @@ func (m *trafficGatewayManager) updateOnce() {
 	}
 
 	var rxSpeed, txSpeed uint64
+	m.sampleMu.Lock()
 	if !m.lastSampleTime.IsZero() && now.After(m.lastSampleTime) {
 		deltaSec := now.Sub(m.lastSampleTime).Seconds()
 		if deltaSec > 0.5 {
@@ -123,6 +129,7 @@ func (m *trafficGatewayManager) updateOnce() {
 	m.lastTxBytes = txB
 	m.curRxSpeed = rxSpeed
 	m.curTxSpeed = txSpeed
+	m.sampleMu.Unlock()
 
 	// 2. 读取 traffic.ini
 	limit := "1000"
@@ -138,16 +145,28 @@ func (m *trafficGatewayManager) updateOnce() {
 		}
 	}
 
-	// 3. 读取 vnstat
-	// 调用 vnstat 读取当月与今日流量（或使用兜底值）
-	todayStr := "下载 10.80 MiB，上传 3.49 MiB，总量 14.29 MiB"
-	monthStr := "下载 109.83 GiB，上传 113.20 GiB，总量 223.02 GiB"
-	usagePct := "22.30%"
-	remStr := "776.98 GiB"
+	// 3. 读取 vnstat（保留上次有效值，若尚未获取则为空占位，避免展示虚假测试数据）
+	m.mu.RLock()
+	todayStr := m.statsCache.TodayResult
+	monthStr := m.statsCache.MonthResult
+	usagePct := m.statsCache.CompareResult
+	m.mu.RUnlock()
+	if todayStr == "" {
+		todayStr = "暂无统计数据"
+	}
+	if monthStr == "" {
+		monthStr = "暂无统计数据"
+	}
+	if usagePct == "" {
+		usagePct = "使用情况：--"
+	}
 
-	// 如果能直接执行原厂 cgi_traffic.sh 或 vnstat 获取精确格式，则解析
-	if out, err := exec.Command("/bin/sh", "-c", "cd /webui && QUERY_STRING='action=get_stats' ./cgi-bin/traffic.cgi 2>/dev/null").Output(); err == nil {
-		// 截取 JSON 载荷
+	// 带 4 秒超时调用原生 traffic.cgi 获取精确统计，避免卡死采样循环
+	cgiCtx, cgiCancel := context.WithTimeout(context.Background(), 4*time.Second)
+	cgiCmd := exec.CommandContext(cgiCtx, "/bin/sh", "-c", "cd /webui && QUERY_STRING='action=get_stats' ./cgi-bin/traffic.cgi 2>/dev/null")
+	out, err := cgiCmd.Output()
+	cgiCancel()
+	if err == nil {
 		if idx := bytes.Index(out, []byte("{")); idx >= 0 {
 			var orig TrafficCgiStats
 			if json.Unmarshal(out[idx:], &orig) == nil && orig.TodayResult != "" {
@@ -169,12 +188,17 @@ func (m *trafficGatewayManager) updateOnce() {
 		limitDesc = fmt.Sprintf("流量限制：%s GiB", limit)
 	}
 
+	compareResult := usagePct
+	if !strings.HasPrefix(compareResult, "使用情况：") {
+		compareResult = fmt.Sprintf("使用情况：%s", usagePct)
+	}
+
 	stats := TrafficCgiStats{
 		TodayResult:   todayStr,
 		MonthResult:   monthStr,
 		SetfxXianzhi:  "流量限制：已禁用",
 		XianzhiResult: limitDesc,
-		CompareResult: fmt.Sprintf("使用情况：%s (剩余 %s)", usagePct, remStr),
+		CompareResult: compareResult,
 		FlightStatus:  flightDesc,
 		CurrentLimit:  limit,
 		LimitEnabled:  "0",
@@ -265,7 +289,9 @@ func (m *trafficGatewayManager) HandleCGI(w http.ResponseWriter, r *http.Request
 		env = append(env, fmt.Sprintf("CONTENT_LENGTH=%d", len(postBody)))
 		env = append(env, fmt.Sprintf("QUERY_STRING=%s", r.URL.RawQuery))
 
-		cmd := exec.Command("/webui/cgi-bin/traffic.cgi")
+		cgiCtx, cgiCancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cgiCancel()
+		cmd := exec.CommandContext(cgiCtx, "/webui/cgi-bin/traffic.cgi")
 		cmd.Dir = "/webui"
 		cmd.Env = env
 		if len(postBody) > 0 {

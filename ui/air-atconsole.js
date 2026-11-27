@@ -63,6 +63,7 @@
             '    <button type="button" class="air-atc-tab is-active" data-atc-tab="band">频段锁定</button>',
             '    <button type="button" class="air-atc-tab" data-atc-tab="station">小区锁定</button>',
             '    <button type="button" class="air-atc-tab" data-atc-tab="debug">AT 调试</button>',
+            '    <button type="button" class="air-atc-tab" data-atc-tab="diag">DIAG 诊断工模</button>',
             '    <button type="button" class="air-atc-tab" data-atc-tab="sms">短信</button>',
             '    <button type="button" class="air-atc-tab" data-atc-tab="speed">网络测速</button>',
             '  </div>',
@@ -196,6 +197,38 @@
             '      </div>',
             '    </div>',
             '  </div>',
+            /* —— DIAG 诊断工模（自研白盒替代 engpc） —— */
+            '  <div class="air-atc-pane" data-atc-pane="diag">',
+            '    <div class="air-atc-card">',
+            '      <div class="air-atc-card-head">',
+            '        <h3 class="air-atc-card-title">展锐基带 DIAG 诊断中枢</h3>',
+            '        <span id="atc-diag-status" class="air-atc-status">检测中…</span>',
+            '      </div>',
+            '      <div class="air-atc-row">',
+            '        <div class="air-atc-row-info"><h4>底层硬件链路</h4><p>展锐春藤 V510 DIAG 字符节点与安全状态</p></div>',
+            '        <div class="air-atc-field"><span id="atc-diag-node" style="font-family:monospace;font-weight:600;">/dev/sdiag_lte</span></div>',
+            '      </div>',
+            '      <div class="air-atc-row">',
+            '        <div class="air-atc-row-info"><h4>基带链路测速 (Ping)</h4><p>向 Modem 下发 0x7E 探针测量硬件响应</p></div>',
+            '        <div class="air-atc-field"><button type="button" id="atc-diag-ping-btn" class="air-atc-btn is-primary">发送 DIAG Ping 探针</button></div>',
+            '      </div>',
+            '      <div class="air-atc-row">',
+            '        <div class="air-atc-row-info"><h4>原始诊断帧 (HDLC)</h4><p>主命令 Type 与子命令 Subtype</p></div>',
+            '        <div class="air-atc-field" style="display:flex;gap:8px;">',
+            '          <input id="atc-diag-type" class="air-atc-input" type="text" value="0" placeholder="Type" style="width:90px;">',
+            '          <input id="atc-diag-sub" class="air-atc-input" type="text" value="0" placeholder="Subtype" style="width:90px;">',
+            '          <input id="atc-diag-payload" class="air-atc-input" type="text" placeholder="Hex 载荷数据 (如 010203)" style="flex:1;">',
+            '          <button type="button" id="atc-diag-send-btn" class="air-atc-btn">发送帧</button>',
+            '        </div>',
+            '      </div>',
+            '      <div class="air-atc-row">',
+            '        <div class="air-atc-row-info"><h4>诊断日志与回显</h4><p>展锐 HDLC 帧解包结果</p></div>',
+            '        <div class="air-atc-field"><button type="button" id="atc-diag-clear-btn" class="air-atc-btn">清空回显</button></div>',
+            '      </div>',
+            '      <pre id="atc-diag-out" class="air-atc-out" style="min-height:100px;font-family:monospace;"></pre>',
+            '      <p class="air-atc-hint">提示：本模块为自研 Go 引擎直接操作 <code>/dev/sdiag_lte</code>，已永久取缔原厂臃肿的 <code>engpc</code> 进程（节约 1.1GB 虚存并关闭 10056/10057 暴露端口），所有调用受网关管理员 BasicAuth 安全鉴权保护。</p>',
+            '    </div>',
+            '  </div>',
             '</div>'
         ].join('\n');
 
@@ -244,7 +277,14 @@
         $('atc-sp-stop').addEventListener('click', function () {
             stopIpi6SpeedTest();
         });
-        
+
+        /* DIAG 诊断工模 (自研替代 engpc) */
+        $('atc-diag-ping-btn').addEventListener('click', runDiagPing);
+        $('atc-diag-send-btn').addEventListener('click', runDiagSend);
+        $('atc-diag-clear-btn').addEventListener('click', function () {
+            $('atc-diag-out').textContent = '';
+            say('atc-diag-status', '已清空回显');
+        });
 
         $('atc-cmd').value = state.cmd;
     }
@@ -259,6 +299,69 @@
         });
         
         if (tab === 'station') { loadNetwork(); }
+        if (tab === 'diag') { loadDiagStatus(); }
+    }
+
+    /* ---------- DIAG 诊断工模函数 ---------- */
+    function appendDiagOut(line) {
+        var pre = $('atc-diag-out');
+        if (!pre) return;
+        var ts = new Date().toTimeString().slice(0, 8);
+        pre.textContent += '[' + ts + '] ' + line + '\n';
+        pre.scrollTop = pre.scrollHeight;
+    }
+
+    function loadDiagStatus() {
+        say('atc-diag-status', '正在检测底层节点…');
+        req('GET', '/air-api/diag/status').then(function(res) {
+            if (res.code === 0 && res.data) {
+                var av = res.data.available;
+                $('atc-diag-node').textContent = res.data.device_node + (av ? ' (在线/可直通)' : ' (不可用)');
+                say('atc-diag-status', av ? '就绪 (白盒安全受控)' : '节点不可用', av ? 'ok' : 'err');
+                appendDiagOut('DIAG 状态: 硬件节点 ' + res.data.device_node + ' 已就绪，原厂后门端口 10056/10057 已成功消灭。');
+            } else {
+                say('atc-diag-status', '查询失败', 'err');
+            }
+        }).catch(function(err) {
+            say('atc-diag-status', err.message || '查询异常', 'err');
+        });
+    }
+
+    function runDiagPing() {
+        say('atc-diag-status', '正在向基带下发 DIAG Ping 探针…');
+        appendDiagOut('>> 下发 DIAG 探针: CmdType=0x00, Subtype=0x00...');
+        req('GET', '/air-api/diag/ping').then(function(res) {
+            if (res.code === 0 && res.data) {
+                say('atc-diag-status', 'Ping 成功: ' + res.data.latency_ms + 'ms', 'ok');
+                appendDiagOut('<< 收到基带响应 [延迟: ' + res.data.latency_ms + 'ms]: SN=' + res.data.sn + ', Type=0x' + Number(res.data.type).toString(16) + ', Subtype=0x' + Number(res.data.subtype).toString(16) + ', Payload=' + (res.data.payload || '(empty)'));
+            } else {
+                say('atc-diag-status', 'Ping 失败: ' + (res.error || '未知错误'), 'err');
+                appendDiagOut('!! Ping 失败: ' + (res.error || '未知错误'));
+            }
+        }).catch(function(err) {
+            say('atc-diag-status', err.message, 'err');
+            appendDiagOut('!! 请求异常: ' + err.message);
+        });
+    }
+
+    function runDiagSend() {
+        var t = parseInt($('atc-diag-type').value.trim(), 0) || 0;
+        var st = parseInt($('atc-diag-sub').value.trim(), 0) || 0;
+        var p = ($('atc-diag-payload').value || '').trim();
+        say('atc-diag-status', '正在下发诊断指令…');
+        appendDiagOut('>> 下发 DIAG 帧 [Type=0x' + t.toString(16) + ', Subtype=0x' + st.toString(16) + ', Payload=' + (p || 'none') + ']');
+        req('POST', '/air-api/diag/send', { type: t, subtype: st, payload_hex: p }).then(function(res) {
+            if (res.code === 0 && res.data) {
+                say('atc-diag-status', '执行成功 (' + res.data.latency_ms + 'ms)', 'ok');
+                appendDiagOut('<< 基带回显 [耗时: ' + res.data.latency_ms + 'ms]: SN=' + res.data.sn + ', Type=0x' + Number(res.data.type).toString(16) + ', Subtype=0x' + Number(res.data.subtype).toString(16) + ', PayloadHex=' + res.data.payload);
+            } else {
+                say('atc-diag-status', '执行失败: ' + (res.error || '未知错误'), 'err');
+                appendDiagOut('!! 执行失败: ' + (res.error || '未知错误'));
+            }
+        }).catch(function(err) {
+            say('atc-diag-status', err.message, 'err');
+            appendDiagOut('!! 请求失败: ' + err.message);
+        });
     }
 
     /* ---------- 频段锁定 ---------- */

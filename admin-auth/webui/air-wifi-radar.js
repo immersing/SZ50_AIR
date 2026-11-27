@@ -938,7 +938,7 @@
                 reasonEl.textContent = `同频干扰更低（附近同频 ${apCount} 个）`;
                 if (btnAuto) {
                     btnAuto.disabled = false;
-                    btnAuto.textContent = '⚡ 一键应用';
+                    btnAuto.innerHTML = '<svg class="ui-ico"><use href="#i-bolt"/></svg> 一键应用';
                 }
             }
         }

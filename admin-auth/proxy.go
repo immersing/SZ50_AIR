@@ -18,8 +18,11 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
+
+var proxyNodeSeq int64
 
 // 透明代理本地端口。
 // proxyTCPPort 同时硬编码在 proxy_iptables.sh 中（REDIRECT --to-ports 12345 与统计链），改一处必须同步另一处。
@@ -93,6 +96,10 @@ type proxyState struct {
 	UDPStrict    *bool `json:"udp_strict,omitempty"`     // UDP 全量拒止：拒止下游全部 UDP（含 WebRTC/游戏/QUIC）
 	DnsTunnel    *bool `json:"dns_tunnel,omitempty"`     // 境外域名解析是否经隧道（缺省 = 经隧道；国内域名始终本地直连解析）
 
+	// 链式代理（前置中转跳 -> 当前落地节点）
+	ChainEnabled bool   `json:"chain_enabled"`
+	ChainNodeID  string `json:"chain_node_id,omitempty"`
+
 
 	// Legacy backward compatibility fields
 	NodeLink  string    `json:"node_link"`
@@ -120,6 +127,9 @@ type proxyStatus struct {
 	IPv6Reject    bool        `json:"ipv6_reject"`
 	UDPStrict     bool        `json:"udp_strict"`
 	DnsTunnel     bool        `json:"dns_tunnel"`
+	ChainEnabled  bool        `json:"chain_enabled"`
+	ChainNodeID   string      `json:"chain_node_id,omitempty"`
+	ChainNodeName string      `json:"chain_node_name,omitempty"`
 	NodeName      string      `json:"node_name"`
 	Protocol      string      `json:"protocol"`
 	Server        string      `json:"server"`
@@ -161,6 +171,8 @@ type proxyManager struct {
 	cellularBaseRx     uint64
 	cellularBaseTx     uint64
 	lastAutoRecover    time.Time
+	lastBypassIPs      string
+	lastIPSync         time.Time
 }
 
 var proxyService = &proxyManager{
@@ -488,6 +500,36 @@ func (m *proxyManager) getActiveNodeLocked() *ProxyNode {
 	return nil
 }
 
+func (m *proxyManager) findNodeByIDLocked(id string) *ProxyNode {
+	if id == "" {
+		return nil
+	}
+	for i := range m.state.Nodes {
+		if m.state.Nodes[i].ID == id {
+			return &m.state.Nodes[i]
+		}
+	}
+	return nil
+}
+
+func nextSubIDLocked(subs []ProxySubscription) string {
+	exists := func(id string) bool {
+		for _, s := range subs {
+			if s.ID == id {
+				return true
+			}
+		}
+		return false
+	}
+	base := time.Now().UnixNano()
+	for i := 0; ; i++ {
+		id := fmt.Sprintf("sub-%d", base+int64(i))
+		if !exists(id) {
+			return id
+		}
+	}
+}
+
 // bypassEnabled 报告代理排除名单是否生效；字段缺省视为启用。
 func (m *proxyManager) autoSelectBestEnabled() bool {
 	if m.state.AutoSelectBest == nil {
@@ -579,6 +621,22 @@ func parseProxyLink(raw string) (*ParsedOutbound, error) {
 	return nil, fmt.Errorf("不支持的代理链接格式，仅支持 vless://, vmess://, trojan://, ss://")
 }
 
+func normalizeFingerprint(fp string) string {
+	fp = strings.TrimSpace(fp)
+	if fp == "" {
+		return "chrome"
+	}
+	return fp
+}
+
+func makeTLSSettings(sni, fp string) map[string]interface{} {
+	return map[string]interface{}{
+		"serverName":    sni,
+		"allowInsecure": false,
+		"fingerprint":   normalizeFingerprint(fp),
+	}
+}
+
 func parseVLESS(raw string) (*ParsedOutbound, error) {
 	u, err := url.Parse(raw)
 	if err != nil {
@@ -616,17 +674,17 @@ func parseVLESS(raw string) (*ParsedOutbound, error) {
 
 	if security == "tls" || security == "reality" {
 		streamSettings["security"] = security
+		fp := normalizeFingerprint(query.Get("fp"))
 		if security == "tls" {
-			streamSettings["tlsSettings"] = map[string]interface{}{
-				"serverName":    sni,
-				"allowInsecure": false,
-			}
+			streamSettings["tlsSettings"] = makeTLSSettings(sni, fp)
 		} else if security == "reality" {
 			reality := map[string]interface{}{
-				"serverName": sni,
-				"publicKey":  query.Get("pbk"),
-				"shortId":    query.Get("sid"),
-				"spiderX":    query.Get("spx"),
+				"show":        false,
+				"fingerprint": fp,
+				"serverName":  sni,
+				"publicKey":   query.Get("pbk"),
+				"shortId":     query.Get("sid"),
+				"spiderX":     query.Get("spx"),
 			}
 			streamSettings["realitySettings"] = reality
 		}
@@ -726,11 +784,9 @@ func parseVMess(raw string) (*ParsedOutbound, error) {
 		"network": netType,
 	}
 	if security == "tls" {
+		fp, _ := data["fp"].(string)
 		streamSettings["security"] = "tls"
-		streamSettings["tlsSettings"] = map[string]interface{}{
-			"serverName":    sni,
-			"allowInsecure": false,
-		}
+		streamSettings["tlsSettings"] = makeTLSSettings(sni, fp)
 	}
 	if netType == "ws" {
 		wsPath, _ := data["path"].(string)
@@ -808,12 +864,9 @@ func parseTrojan(raw string) (*ParsedOutbound, error) {
 	}
 
 	streamSettings := map[string]interface{}{
-		"network":  netType,
-		"security": "tls",
-		"tlsSettings": map[string]interface{}{
-			"serverName":    sni,
-			"allowInsecure": false,
-		},
+		"network":     netType,
+		"security":    "tls",
+		"tlsSettings": makeTLSSettings(sni, query.Get("fp")),
 	}
 
 	if netType == "ws" {
@@ -993,6 +1046,7 @@ func parseSubscriptionText(text string) ([]ProxyNode, error) {
 	}
 
 	scanner := bufio.NewScanner(strings.NewReader(text))
+	scanner.Buffer(make([]byte, 64*1024), 256*1024)
 	var nodes []ProxyNode
 	now := time.Now()
 	idx := 0
@@ -1007,7 +1061,7 @@ func parseSubscriptionText(text string) ([]ProxyNode, error) {
 			continue
 		}
 		idx++
-		nodeID := fmt.Sprintf("node-%d-%04d", time.Now().UnixNano(), idx)
+		nodeID := fmt.Sprintf("node-%d-%d-%04d", time.Now().UnixNano(), atomic.AddInt64(&proxyNodeSeq, 1), idx)
 		nodes = append(nodes, ProxyNode{
 			ID:       nodeID,
 			Name:     out.Name,
@@ -1096,6 +1150,18 @@ func fetchSubscription(subURL string) ([]ProxyNode, error) {
 }
 
 func buildXrayConfig(outbound *ParsedOutbound, routingMode string, bypassList []string, dnsTunnel bool) map[string]interface{} {
+	return buildXrayConfigWithChain(outbound, nil, routingMode, bypassList, dnsTunnel)
+}
+
+func cloneShallowMap(src map[string]interface{}) map[string]interface{} {
+	dst := make(map[string]interface{}, len(src))
+	for k, v := range src {
+		dst[k] = v
+	}
+	return dst
+}
+
+func buildXrayConfigWithChain(outbound *ParsedOutbound, chainOutbound *ParsedOutbound, routingMode string, bypassList []string, dnsTunnel bool) map[string]interface{} {
 	if routingMode == "" {
 		routingMode = "bypass_cn"
 	}
@@ -1112,7 +1178,8 @@ func buildXrayConfig(outbound *ParsedOutbound, routingMode string, bypassList []
 				"skipFallback": true,
 			},
 			map[string]interface{}{
-				"address": proxyDNSIntlUpstream,
+				// 使用 tcp:// 走 TCP 53 经代理隧道解析，避免宝云等不支持/禁用 UDP 转发的节点导致境外 DNS 查询黑洞超时
+				"address": "tcp://" + proxyDNSIntlUpstream,
 				"port":    53,
 			},
 		)
@@ -1215,6 +1282,45 @@ func buildXrayConfig(outbound *ParsedOutbound, routingMode string, bypassList []
 		"outboundTag": "proxy",
 	})
 
+	mainOut := cloneShallowMap(outbound.Config)
+	outbounds := []map[string]interface{}{mainOut}
+	if chainOutbound != nil {
+		ss := map[string]interface{}{}
+		if rawSS, ok := mainOut["streamSettings"].(map[string]interface{}); ok && rawSS != nil {
+			ss = cloneShallowMap(rawSS)
+		}
+		sockopt := map[string]interface{}{}
+		if rawSock, ok := ss["sockopt"].(map[string]interface{}); ok && rawSock != nil {
+			sockopt = cloneShallowMap(rawSock)
+		}
+		sockopt["dialerProxy"] = "proxy-hop"
+		ss["sockopt"] = sockopt
+		mainOut["streamSettings"] = ss
+
+		hopOut := cloneShallowMap(chainOutbound.Config)
+		hopOut["tag"] = "proxy-hop"
+		outbounds = append(outbounds, hopOut)
+	}
+	outbounds = append(outbounds,
+		map[string]interface{}{
+			"tag":      "dns-out",
+			"protocol": "dns",
+			"settings": map[string]interface{}{
+				"nonIPQuery": "skip",
+			},
+		},
+		map[string]interface{}{
+			"tag":      "direct",
+			"protocol": "freedom",
+			"settings": map[string]interface{}{},
+		},
+		map[string]interface{}{
+			"tag":      "block",
+			"protocol": "blackhole",
+			"settings": map[string]interface{}{},
+		},
+	)
+
 	return map[string]interface{}{
 		"log": map[string]interface{}{
 			"loglevel": "warning",
@@ -1280,26 +1386,7 @@ func buildXrayConfig(outbound *ParsedOutbound, routingMode string, bypassList []
 				},
 			},
 		},
-		"outbounds": []map[string]interface{}{
-			outbound.Config,
-			{
-				"tag":      "dns-out",
-				"protocol": "dns",
-				"settings": map[string]interface{}{
-					"nonIPQuery": "skip",
-				},
-			},
-			{
-				"tag":      "direct",
-				"protocol": "freedom",
-				"settings": map[string]interface{}{},
-			},
-			{
-				"tag":      "block",
-				"protocol": "blackhole",
-				"settings": map[string]interface{}{},
-			},
-		},
+		"outbounds": outbounds,
 		// 关键性能与稳健性核心：使用 AsIs 策略。
 		// 在透明代理中，客户端发出的每一个 TCP 连接本来就携带着真实的原始目的 IP。
 		// 如果设为 IPIfNonMatch，只要嗅探出的域名不在狭窄的 chinaDomains 列表中，
@@ -1383,6 +1470,24 @@ func (m *proxyManager) applyLocked() error {
 		return err
 	}
 
+	var chainOutbound *ParsedOutbound
+	if m.state.ChainEnabled {
+		if m.state.ChainNodeID == "" {
+			return fmt.Errorf("已开启链式代理，但未选择前置中转节点")
+		}
+		if m.state.ChainNodeID == active.ID {
+			return fmt.Errorf("前置中转节点不能与当前落地节点相同")
+		}
+		chainNode := m.findNodeByIDLocked(m.state.ChainNodeID)
+		if chainNode == nil {
+			return fmt.Errorf("前置中转节点不存在，请重新选择")
+		}
+		chainOutbound, err = parseProxyLink(chainNode.Link)
+		if err != nil {
+			return fmt.Errorf("前置中转节点配置无效: %v", err)
+		}
+	}
+
 	m.state.NodeName = outbound.Name
 	m.state.Protocol = outbound.Protocol
 	m.state.Server = outbound.Server
@@ -1393,7 +1498,7 @@ func (m *proxyManager) applyLocked() error {
 	if !m.bypassEnabled() {
 		bypassListForConfig = nil
 	}
-	cfg := buildXrayConfig(outbound, m.state.RoutingMode, bypassListForConfig, m.dnsTunnelEnabled())
+	cfg := buildXrayConfigWithChain(outbound, chainOutbound, m.state.RoutingMode, bypassListForConfig, m.dnsTunnelEnabled())
 	cfgBytes, err := json.MarshalIndent(cfg, "", "  ")
 	if err != nil {
 		return err
@@ -1481,18 +1586,10 @@ func (m *proxyManager) applyLocked() error {
 		return fmt.Errorf("Xray 启动后未在指定端口监听")
 	}
 
-	// Resolve server IP for iptables bypass
-	serverIP := outbound.Server
-	if ips, err := net.LookupIP(outbound.Server); err == nil && len(ips) > 0 {
-		var ipStrs []string
-		for _, ip := range ips {
-			if ip.To4() != nil {
-				ipStrs = append(ipStrs, ip.String())
-			}
-		}
-		if len(ipStrs) > 0 {
-			serverIP = strings.Join(ipStrs, " ")
-		}
+	// Resolve server IP for iptables bypass (include chain hop server if enabled)
+	serverIP := resolveServerIPs(outbound.Server)
+	if chainOutbound != nil && chainOutbound.Server != "" {
+		serverIP = mergeServerIPStrings(serverIP, resolveServerIPs(chainOutbound.Server))
 	}
 
 	// Apply iptables redirection（DNS 上游端口与 IPv6 策略按当前分流模式下发）
@@ -1501,10 +1598,236 @@ func (m *proxyManager) applyLocked() error {
 		_ = exec.Command("/sbin/start-stop-daemon", "-K", "-p", m.xrayPID, "-x", m.xrayBin).Run()
 		return fmt.Errorf("启用透明代理 iptables 规则失败: %v", err)
 	}
+	m.lastBypassIPs = serverIP
+	m.lastIPSync = time.Now()
 	go trafficStats.refresh()
 
 	m.lastError = ""
 	return nil
+}
+
+func resolveServerIPs(server string) string {
+	if net.ParseIP(server) != nil {
+		return server
+	}
+	ips, err := net.LookupIP(server)
+	if err != nil || len(ips) == 0 {
+		return server
+	}
+	seen := make(map[string]bool)
+	var ipStrs []string
+	for _, ip := range ips {
+		if v4 := ip.To4(); v4 != nil {
+			s := v4.String()
+			if !seen[s] {
+				seen[s] = true
+				ipStrs = append(ipStrs, s)
+			}
+		}
+	}
+	if len(ipStrs) == 0 {
+		return server
+	}
+	return strings.Join(ipStrs, " ")
+}
+
+// iptablesArgsLocked 构造当前代理防火墙参数
+func (m *proxyManager) iptablesArgsLocked(serverIP string) []string {
+	ipv6Reject := "0"
+	if m.ipv6RejectEnabled() {
+		ipv6Reject = "1"
+	}
+	ipv6UDPReject := "0"
+	if ipv6Reject == "1" && m.ipv6UDPBlocked() {
+		ipv6UDPReject = "1"
+	}
+	quicReject := "0"
+	if m.state.QuicBlock {
+		quicReject = "1"
+	}
+	udpStrict := "0"
+	if m.udpStrictEnabled() {
+		udpStrict = "1"
+	}
+	return []string{"start", serverIP, strconv.Itoa(proxyDNSPort), ipv6Reject, ipv6UDPReject, quicReject, udpStrict}
+}
+
+func mergeServerIPStrings(lists ...string) string {
+	seen := make(map[string]bool)
+	var out []string
+	for _, list := range lists {
+		for _, tok := range strings.Fields(list) {
+			if !seen[tok] {
+				seen[tok] = true
+				out = append(out, tok)
+			}
+		}
+	}
+	return strings.Join(out, " ")
+}
+
+// ensureIptablesLinked 在网卡重连事件后检查 AIR_PROXY 规则是否被系统网络服务覆盖，缺失则自愈补齐
+func (m *proxyManager) ensureIptablesLinked() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if !m.state.Enabled || m.getActiveNodeLocked() == nil || !m.isRunning() {
+		return
+	}
+	if exec.Command("iptables", "-t", "nat", "-C", "PREROUTING", "-i", "tether", "-j", "AIR_PROXY").Run() == nil {
+		return
+	}
+	server := m.state.Server
+	if server == "" {
+		if active := m.getActiveNodeLocked(); active != nil {
+			server = active.Server
+		}
+	}
+	if server == "" {
+		return
+	}
+	serverIP := resolveServerIPs(server)
+	if m.state.ChainEnabled && m.state.ChainNodeID != "" {
+		if cn := m.findNodeByIDLocked(m.state.ChainNodeID); cn != nil && cn.Server != "" {
+			serverIP = mergeServerIPStrings(serverIP, resolveServerIPs(cn.Server))
+		}
+	}
+	args := m.iptablesArgsLocked(serverIP)
+	if err := exec.Command(m.iptables, args...).Run(); err == nil {
+		m.lastBypassIPs = serverIP
+		m.lastIPSync = time.Now()
+		log.Printf("[NetlinkBridge] Detected missing AIR_PROXY iptables rule, re-applied successfully")
+	}
+}
+
+// syncBypassIPsIfNeeded 定期检查节点域名是否发生 IP 漂移，若变化则热刷新白名单并重载 Xray，避免旧 IP/旧连接失效
+func (m *proxyManager) syncBypassIPsIfNeeded() {
+	m.mu.RLock()
+	enabled := m.state.Enabled
+	server := m.state.Server
+	chainEnabled := m.state.ChainEnabled
+	chainNodeID := m.state.ChainNodeID
+	lastIPs := m.lastBypassIPs
+	lastSync := m.lastIPSync
+	running := m.isRunning()
+	m.mu.RUnlock()
+
+	if !enabled || !running || server == "" || net.ParseIP(server) != nil {
+		return
+	}
+	if time.Since(lastSync) < 60*time.Second {
+		return
+	}
+	newIPs := resolveServerIPs(server)
+	if chainEnabled && chainNodeID != "" {
+		m.mu.RLock()
+		cn := m.findNodeByIDLocked(chainNodeID)
+		m.mu.RUnlock()
+		if cn != nil && cn.Server != "" {
+			newIPs = mergeServerIPStrings(newIPs, resolveServerIPs(cn.Server))
+		}
+	}
+
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.lastIPSync = time.Now()
+	if !m.state.Enabled || !m.isRunning() || m.state.Server != server {
+		return
+	}
+	if newIPs == "" || newIPs == server || newIPs == lastIPs || newIPs == m.lastBypassIPs {
+		return
+	}
+	args := m.iptablesArgsLocked(newIPs)
+	if err := exec.Command(m.iptables, args...).Run(); err == nil {
+		log.Printf("[Proxy-DNS] 检测到节点域名 %s IP 漂移 (%s -> %s)，已刷新 AIR_PROXY 白名单并重载 Xray", server, m.lastBypassIPs, newIPs)
+		m.lastBypassIPs = newIPs
+		// 强制重启 Xray 清理旧连接/旧 DNS 缓存，确保立刻使用新 IP 建连
+		_ = exec.Command("/sbin/start-stop-daemon", "-K", "-p", m.xrayPID, "-x", m.xrayBin).Run()
+		time.Sleep(200 * time.Millisecond)
+		_ = m.applyLocked()
+	}
+}
+
+func resolvePreferredHost(server string) string {
+	if net.ParseIP(server) != nil {
+		return server
+	}
+	ips, err := net.LookupIP(server)
+	if err != nil || len(ips) == 0 {
+		return server
+	}
+	for _, ip := range ips {
+		if v4 := ip.To4(); v4 != nil {
+			return v4.String()
+		}
+	}
+	return ips[0].String()
+}
+
+type nodePingResult struct {
+	id      string
+	node    ProxyNode
+	latency int
+	err     error
+}
+
+// batchTestLatency 预解析去重节点域名并以受控并发批量测速，防止同时向同一主机发起大量 SYN 触发限流或压垮本地 DNS
+func (m *proxyManager) batchTestLatency(nodes []ProxyNode) []nodePingResult {
+	resolvedHost := make(map[string]string)
+	for _, n := range nodes {
+		if n.Server == "" {
+			continue
+		}
+		if _, ok := resolvedHost[n.Server]; !ok {
+			resolvedHost[n.Server] = resolvePreferredHost(n.Server)
+		}
+	}
+
+	globalSem := make(chan struct{}, 6)
+	hostSems := make(map[string]chan struct{})
+	for _, target := range resolvedHost {
+		if _, ok := hostSems[target]; !ok {
+			hostSems[target] = make(chan struct{}, 2)
+		}
+	}
+
+	var wg sync.WaitGroup
+	ch := make(chan nodePingResult, len(nodes))
+	for _, n := range nodes {
+		wg.Add(1)
+		go func(node ProxyNode) {
+			defer wg.Done()
+			target := resolvedHost[node.Server]
+			if target == "" {
+				target = node.Server
+			}
+			if hSem := hostSems[target]; hSem != nil {
+				hSem <- struct{}{}
+				defer func() { <-hSem }()
+			}
+			globalSem <- struct{}{}
+			defer func() { <-globalSem }()
+
+			lat, err := m.testLatency(target, node.Port)
+			ch <- nodePingResult{id: node.ID, node: node, latency: lat, err: err}
+		}(n)
+	}
+	wg.Wait()
+	close(ch)
+
+	resList := make([]nodePingResult, 0, len(nodes))
+	for r := range ch {
+		resList = append(resList, r)
+	}
+	return resList
+}
+
+func isSubscriptionInfoNode(name string) bool {
+	for _, kw := range []string{"剩余流量", "距离下次重置", "套餐到期", "永久官网", "过滤掉"} {
+		if strings.Contains(name, kw) {
+			return true
+		}
+	}
+	return false
 }
 
 func (m *proxyManager) testLatency(server string, port int) (int, error) {
@@ -1512,7 +1835,7 @@ func (m *proxyManager) testLatency(server string, port int) (int, error) {
 		return 0, fmt.Errorf("未配置代理节点")
 	}
 
-	addr := fmt.Sprintf("%s:%d", server, port)
+	addr := net.JoinHostPort(server, strconv.Itoa(port))
 	start := time.Now()
 	conn, err := net.DialTimeout("tcp", addr, 3*time.Second)
 	if err != nil {
@@ -1566,11 +1889,14 @@ func (m *proxyManager) speedSamplerLoop() {
 
 	tickCount := 0
 	for range ticker.C {
-		m.sampleSpeed()
+		if systemManager == nil || !systemManager.shouldPauseAllPolling() {
+			m.sampleSpeed()
+		}
 		tickCount++
 		if tickCount >= 5 {
 			tickCount = 0
 			m.checkAutoRecover()
+			go m.syncBypassIPsIfNeeded()
 		}
 	}
 }
@@ -1836,7 +2162,7 @@ func (m *proxyManager) ServeDailyVnstat(w http.ResponseWriter, r *http.Request) 
 		// 重新拉起 vnstatd 初始化空白库
 		go func() {
 			time.Sleep(500 * time.Millisecond)
-			_ = exec.Command("/webui/vnstatd", "-d").Start()
+			_ = exec.Command("/webui/vnstatd", "-d").Run()
 		}()
 
 		_ = json.NewEncoder(w).Encode(map[string]interface{}{"ok": true, "message": "全机与直连流量统计已清空"})
@@ -2188,6 +2514,13 @@ func (m *proxyManager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			subsCopy[i].NodeCount = cnt
 		}
 
+		chainNodeName := ""
+		if m.state.ChainNodeID != "" {
+			if cn := m.findNodeByIDLocked(m.state.ChainNodeID); cn != nil {
+				chainNodeName = cn.Name
+			}
+		}
+
 		status := proxyStatus{
 			Enabled:       m.state.Enabled,
 			Running:       running,
@@ -2211,6 +2544,9 @@ func (m *proxyManager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			UDPStrict:     m.udpStrictEnabled(),
 			DnsTunnel:     m.dnsTunnelEnabled(),
 			IPv6Reject:    m.ipv6RejectEnabled(),
+			ChainEnabled:  m.state.ChainEnabled,
+			ChainNodeID:   m.state.ChainNodeID,
+			ChainNodeName: chainNodeName,
 			LastError:     m.lastError,
 			UpdatedAt:     m.state.UpdatedAt.Format(time.RFC3339),
 		}
@@ -2362,6 +2698,74 @@ func (m *proxyManager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		_ = json.NewEncoder(w).Encode(map[string]interface{}{"ok": true, "mode": req.Mode})
 
+	case "/chain":
+		if r.Method != "POST" {
+			writeProxyJSONError(w, 405, "Method not allowed")
+			return
+		}
+		var req struct {
+			Enabled bool   `json:"enabled"`
+			NodeID  string `json:"node_id"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeProxyJSONError(w, 400, "无效的请求参数")
+			return
+		}
+
+		m.mu.Lock()
+		chainNodeName := ""
+		if req.Enabled {
+			if req.NodeID == "" {
+				m.mu.Unlock()
+				writeProxyJSONError(w, 400, "请选择前置中转节点")
+				return
+			}
+			active := m.getActiveNodeLocked()
+			if active != nil && req.NodeID == active.ID {
+				m.mu.Unlock()
+				writeProxyJSONError(w, 400, "前置中转节点不能与当前落地节点相同")
+				return
+			}
+			cn := m.findNodeByIDLocked(req.NodeID)
+			if cn == nil {
+				m.mu.Unlock()
+				writeProxyJSONError(w, 400, "指定的前置中转节点不存在")
+				return
+			}
+			if _, err := parseProxyLink(cn.Link); err != nil {
+				m.mu.Unlock()
+				writeProxyJSONError(w, 400, fmt.Sprintf("前置中转节点配置无效: %v", err))
+				return
+			}
+			chainNodeName = cn.Name
+			m.state.ChainNodeID = req.NodeID
+		} else if req.NodeID != "" {
+			m.state.ChainNodeID = req.NodeID
+		}
+		m.state.ChainEnabled = req.Enabled
+
+		var err error
+		if m.state.Enabled {
+			if err = m.applyLocked(); err != nil {
+				m.lastError = err.Error()
+			} else {
+				m.lastError = ""
+			}
+		}
+		_ = m.saveState()
+		m.mu.Unlock()
+
+		if err != nil {
+			writeProxyJSONError(w, 500, fmt.Sprintf("更新链式代理失败: %v", err))
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"ok":              true,
+			"chain_enabled":   req.Enabled,
+			"chain_node_id":   m.state.ChainNodeID,
+			"chain_node_name": chainNodeName,
+		})
+
 	case "/node":
 		if r.Method != "POST" {
 			writeProxyJSONError(w, 405, "Method not allowed")
@@ -2428,7 +2832,7 @@ func (m *proxyManager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				targetSubID = m.state.Subscriptions[subIdx].ID
 				m.state.Subscriptions[subIdx].UpdatedAt = time.Now()
 			} else {
-				targetSubID = fmt.Sprintf("sub-%d", time.Now().UnixNano()/1e6)
+				targetSubID = nextSubIDLocked(m.state.Subscriptions)
 				subName := deriveSubscriptionName(cleanSubURL, len(m.state.Subscriptions)+1)
 				newSub := ProxySubscription{
 					ID:        targetSubID,
@@ -2748,48 +3152,28 @@ func (m *proxyManager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		copy(nodesCopy, m.state.Nodes)
 		m.mu.RUnlock()
 
-		var wg sync.WaitGroup
-		type pingRes struct {
-			id      string
-			latency int
-			err     error
-		}
-		ch := make(chan pingRes, len(nodesCopy))
-
-		for _, n := range nodesCopy {
-			wg.Add(1)
-			go func(node ProxyNode) {
-				defer wg.Done()
-				lat, err := m.testLatency(node.Server, node.Port)
-				ch <- pingRes{id: node.ID, latency: lat, err: err}
-			}(n)
-		}
-		wg.Wait()
-		close(ch)
-
-		results := make(map[string]interface{})
+		pingResults := m.batchTestLatency(nodesCopy)
+		results := make(map[string]interface{}, len(pingResults))
 		m.mu.Lock()
-		for res := range ch {
+		for _, res := range pingResults {
+			lat := -1
 			if res.err == nil {
-				results[res.id] = res.latency
-				for i := range m.state.Nodes {
-					if m.state.Nodes[i].ID == res.id {
-						m.state.Nodes[i].LatencyMS = res.latency
-						break
-					}
-				}
-			} else {
-				results[res.id] = -1
-				for i := range m.state.Nodes {
-					if m.state.Nodes[i].ID == res.id {
-						m.state.Nodes[i].LatencyMS = -1
-						break
-					}
+				lat = res.latency
+			}
+			results[res.id] = lat
+			for i := range m.state.Nodes {
+				if m.state.Nodes[i].ID == res.id {
+					m.state.Nodes[i].LatencyMS = lat
+					break
 				}
 			}
 		}
 		_ = m.saveState()
 		m.mu.Unlock()
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"ok":      true,
+			"results": results,
+		})
 
 	case "/sub/update":
 		if r.Method != "POST" {
@@ -2865,7 +3249,7 @@ func (m *proxyManager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 		m.mu.Lock()
 		if targetSubID == "" {
-			targetSubID = fmt.Sprintf("sub-%d", time.Now().UnixNano()/1e6)
+			targetSubID = nextSubIDLocked(m.state.Subscriptions)
 			if subName == "" {
 				subName = deriveSubscriptionName(fetchURL, len(m.state.Subscriptions)+1)
 			}
@@ -3000,6 +3384,15 @@ func (m *proxyManager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 
 		m.mu.Lock()
+		oldActiveID := m.state.ActiveNodeID
+		var oldActiveNode *ProxyNode
+		for _, n := range m.state.Nodes {
+			if n.ID == oldActiveID {
+				nCopy := n
+				oldActiveNode = &nCopy
+				break
+			}
+		}
 		successCount := 0
 		totalUpdatedNodes := 0
 		var firstErr string
@@ -3034,12 +3427,15 @@ func (m *proxyManager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 		if successCount > 0 {
 			m.state.SubUpdatedAt = time.Now()
-			// 确保 ActiveNodeID 有效
+			// 尽量按原 ID、Link 或 Server+Port 继承先前选中的活动节点
 			foundActive := false
-			for _, n := range m.state.Nodes {
-				if n.ID == m.state.ActiveNodeID {
-					foundActive = true
-					break
+			if oldActiveNode != nil {
+				for _, n := range m.state.Nodes {
+					if n.ID == oldActiveID || (n.Link != "" && n.Link == oldActiveNode.Link) || (n.Server == oldActiveNode.Server && n.Port == oldActiveNode.Port && n.Name == oldActiveNode.Name) {
+						m.state.ActiveNodeID = n.ID
+						foundActive = true
+						break
+					}
 				}
 			}
 			if !foundActive && len(m.state.Nodes) > 0 {
@@ -3054,11 +3450,13 @@ func (m *proxyManager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		m.mu.Unlock()
 
 		_ = json.NewEncoder(w).Encode(map[string]interface{}{
-			"ok":             successCount > 0,
-			"success_subs":   successCount,
-			"total_subs":     len(subs),
-			"updated_nodes":  totalUpdatedNodes,
-			"first_error":    firstErr,
+			"ok":                 successCount > 0,
+			"success_subs":       successCount,
+			"total_updated_subs": successCount,
+			"total_subs":         len(subs),
+			"updated_nodes":      totalUpdatedNodes,
+			"total_nodes":        totalUpdatedNodes,
+			"first_error":        firstErr,
 		})
 
 	case "/sub/delete":
@@ -3305,38 +3703,31 @@ func (m *proxyManager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		type pingRes struct {
-			id      string
-			node    ProxyNode
-			latency int
-			err     error
-		}
-		ch := make(chan pingRes, len(subNodes))
-		var wg sync.WaitGroup
-		for _, n := range subNodes {
-			wg.Add(1)
-			go func(node ProxyNode) {
-				defer wg.Done()
-				lat, err := m.testLatency(node.Server, node.Port)
-				ch <- pingRes{id: node.ID, node: node, latency: lat, err: err}
-			}(n)
-		}
-		wg.Wait()
-		close(ch)
+		pingResults := m.batchTestLatency(subNodes)
 
 		bestLatency := 999999
 		var bestNode *ProxyNode
+		fallbackLatency := 999999
+		var fallbackNode *ProxyNode
 
 		m.mu.Lock()
-		for res := range ch {
+		for _, res := range pingResults {
 			for i := range m.state.Nodes {
 				if m.state.Nodes[i].ID == res.id {
 					if res.err == nil {
 						m.state.Nodes[i].LatencyMS = res.latency
-						if res.latency > 0 && res.latency < bestLatency {
-							bestLatency = res.latency
-							nodeCopy := m.state.Nodes[i]
-							bestNode = &nodeCopy
+						if res.latency >= 0 {
+							if !isSubscriptionInfoNode(m.state.Nodes[i].Name) {
+								if res.latency < bestLatency {
+									bestLatency = res.latency
+									nodeCopy := m.state.Nodes[i]
+									bestNode = &nodeCopy
+								}
+							} else if res.latency < fallbackLatency {
+								fallbackLatency = res.latency
+								nodeCopy := m.state.Nodes[i]
+								fallbackNode = &nodeCopy
+							}
 						}
 					} else {
 						m.state.Nodes[i].LatencyMS = -1
@@ -3344,6 +3735,10 @@ func (m *proxyManager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					break
 				}
 			}
+		}
+		if bestNode == nil && fallbackNode != nil {
+			bestNode = fallbackNode
+			bestLatency = fallbackLatency
 		}
 
 		if bestNode == nil {

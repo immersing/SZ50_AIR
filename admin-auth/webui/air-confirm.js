@@ -64,4 +64,92 @@
             confirmBtn.focus();
         });
     };
+
+    window.airAlert = function (title, opts) {
+        var o = Object.assign({ title: title || '提示', confirmText: '确定' }, opts || {});
+        return new Promise(function (resolve) {
+            if (current) { close(false); }
+            var wrap = document.createElement('div');
+            wrap.className = 'confirmation air-confirm';
+            wrap.setAttribute('role', 'alertdialog');
+            wrap.innerHTML =
+                '<div class="dialog">' +
+                '<h2></h2>' +
+                '<div class="dialog-buttons">' +
+                '<button type="button" class="dialog-btn dialog-confirm"></button>' +
+                '</div></div>';
+            wrap.querySelector('h2').textContent = o.title;
+            var confirmBtn = wrap.querySelector('.dialog-confirm');
+            confirmBtn.textContent = o.confirmText;
+            var onKey = function (e) {
+                if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); close(true); }
+            };
+            confirmBtn.addEventListener('click', function () { close(true); });
+            document.addEventListener('keydown', onKey, true);
+            document.body.appendChild(wrap);
+            current = { wrap: wrap, resolve: resolve, onKey: onKey };
+            requestAnimationFrame(function () { wrap.classList.add('show'); });
+            confirmBtn.focus();
+        });
+    };
+
+    window.airPrompt = function (opts) {
+        var o = (typeof opts === 'string') ? { title: opts } : (opts || {});
+        return new Promise(function (resolve) {
+            if (current) { close(null); }
+            var wrap = document.createElement('div');
+            wrap.className = 'confirmation air-confirm';
+            wrap.setAttribute('role', 'dialog');
+            wrap.innerHTML =
+                '<div class="dialog">' +
+                '<h2></h2>' +
+                '<input type="text" class="air-prompt-input" style="width:100%;box-sizing:border-box;margin:10px 0 14px;padding:8px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.45);background:rgba(255,255,255,0.85);color:inherit;font-size:14px;outline:none;">' +
+                '<div class="dialog-buttons">' +
+                '<button type="button" class="dialog-btn dialog-cancel"></button>' +
+                '<button type="button" class="dialog-btn dialog-confirm"></button>' +
+                '</div></div>';
+            wrap.querySelector('h2').textContent = o.title || '请输入';
+            var inputEl = wrap.querySelector('.air-prompt-input');
+            inputEl.value = o.defaultValue || '';
+            if (o.placeholder) inputEl.placeholder = o.placeholder;
+            if (document.documentElement.getAttribute('data-theme') === 'dark') {
+                inputEl.style.background = 'rgba(15,23,42,0.75)';
+            }
+            var cancelBtn = wrap.querySelector('.dialog-cancel');
+            var confirmBtn = wrap.querySelector('.dialog-confirm');
+            cancelBtn.textContent = o.cancelText || '取消';
+            confirmBtn.textContent = o.confirmText || '确定';
+            var onKey = function (e) {
+                if (e.key === 'Escape') { e.preventDefault(); close(null); }
+                else if (e.key === 'Enter') { e.preventDefault(); close(inputEl.value); }
+            };
+            cancelBtn.addEventListener('click', function () { close(null); });
+            confirmBtn.addEventListener('click', function () { close(inputEl.value); });
+            document.addEventListener('keydown', onKey, true);
+            document.body.appendChild(wrap);
+            current = { wrap: wrap, resolve: resolve, onKey: onKey };
+            requestAnimationFrame(function () { wrap.classList.add('show'); });
+            inputEl.focus();
+            inputEl.select();
+        });
+    };
+
+    var toastTimer = null;
+    window.airToast = function (msg, type) {
+        if (!msg) return;
+        var el = document.getElementById('air-global-toast');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'air-global-toast';
+            el.className = 'proxy-toast';
+            document.body.appendChild(el);
+        }
+        el.textContent = msg;
+        var isErr = type === 'error' || /失败|错误|异常|超时|缺少|拒绝/.test(msg);
+        el.className = 'proxy-toast show ' + (isErr ? 'error' : 'success');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+            el.classList.remove('show');
+        }, 2800);
+    };
 })();

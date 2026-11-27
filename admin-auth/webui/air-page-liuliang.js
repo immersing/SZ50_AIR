@@ -947,6 +947,10 @@
          * @param {string} type - 类型（空为成功，error为错误，info为信息，processing为处理中）
          */
         function showToast(text, type = '') {
+            if (typeof window.airToast === 'function') {
+                window.airToast(text, type);
+                return;
+            }
             const toast = document.getElementById('liu-toast');
             const toastText = document.getElementById('liu-toast-text');
             

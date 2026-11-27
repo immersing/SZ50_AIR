@@ -4,10 +4,12 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -98,8 +100,9 @@ func TestParseVLESS(t *testing.T) {
 	if srvList[0]["address"] != proxyDNSCNUpstream || srvList[0]["skipFallback"] != true {
 		t.Errorf("expected first dns server %s with skipFallback, got %v", proxyDNSCNUpstream, srvList[0])
 	}
-	if srvList[1]["address"] != proxyDNSIntlUpstream {
-		t.Errorf("expected second dns server %s, got %v", proxyDNSIntlUpstream, srvList[1])
+	expectedIntlDNS := "tcp://" + proxyDNSIntlUpstream
+	if srvList[1]["address"] != expectedIntlDNS {
+		t.Errorf("expected second dns server %s, got %v", expectedIntlDNS, srvList[1])
 	}
 	dnsOutbound := false
 	for _, ob := range cfg["outbounds"].([]map[string]interface{}) {
@@ -856,5 +859,260 @@ func TestMultipleSubscriptionsParallel(t *testing.T) {
 	}
 	if len(mgr.state.Nodes) != 1 || mgr.state.Nodes[0].Name != "NodeB1" {
 		t.Fatalf("expected only NodeB1 to remain, got %+v", mgr.state.Nodes)
+	}
+}
+
+func TestParseProxyLinkFingerprint(t *testing.T) {
+	// 1. VLESS + Reality explicit fp=ios
+	out, err := parseProxyLink("vless://2298af9d-cfed-4135-b26d-cfa06b95ffdd@example.com:443?security=reality&type=tcp&flow=xtls-rprx-vision&pbk=abc&sid=1234&sni=cloudflare.com&fp=ios#test1")
+	if err != nil {
+		t.Fatalf("parse vless reality failed: %v", err)
+	}
+	ss := out.Config["streamSettings"].(map[string]interface{})
+	rs := ss["realitySettings"].(map[string]interface{})
+	if rs["fingerprint"] != "ios" {
+		t.Errorf("expected reality fingerprint=ios, got %v", rs["fingerprint"])
+	}
+
+	// 2. VLESS + Reality default fp=chrome when omitted
+	out, err = parseProxyLink("vless://2298af9d-cfed-4135-b26d-cfa06b95ffdd@example.com:443?security=reality&type=tcp&pbk=abc&sid=1234&sni=cloudflare.com#test2")
+	if err != nil {
+		t.Fatalf("parse vless reality without fp failed: %v", err)
+	}
+	ss = out.Config["streamSettings"].(map[string]interface{})
+	rs = ss["realitySettings"].(map[string]interface{})
+	if rs["fingerprint"] != "chrome" {
+		t.Errorf("expected default reality fingerprint=chrome, got %v", rs["fingerprint"])
+	}
+
+	// 3. VLESS + TLS explicit fp=firefox
+	out, err = parseProxyLink("vless://2298af9d-cfed-4135-b26d-cfa06b95ffdd@example.com:443?security=tls&type=ws&fp=firefox&sni=cdn.example.com#test3")
+	if err != nil {
+		t.Fatalf("parse vless tls failed: %v", err)
+	}
+	ss = out.Config["streamSettings"].(map[string]interface{})
+	ts := ss["tlsSettings"].(map[string]interface{})
+	if ts["fingerprint"] != "firefox" {
+		t.Errorf("expected tls fingerprint=firefox, got %v", ts["fingerprint"])
+	}
+
+	// 4. Trojan + TLS explicit fp=safari
+	out, err = parseProxyLink("trojan://secret@example.com:443?sni=example.com&fp=safari#test4")
+	if err != nil {
+		t.Fatalf("parse trojan failed: %v", err)
+	}
+	ss = out.Config["streamSettings"].(map[string]interface{})
+	ts = ss["tlsSettings"].(map[string]interface{})
+	if ts["fingerprint"] != "safari" {
+		t.Errorf("expected trojan fingerprint=safari, got %v", ts["fingerprint"])
+	}
+}
+
+func TestProxyChainConfig(t *testing.T) {
+	hopOut, err := parseProxyLink("trojan://hoppass@1.1.1.1:443?sni=hop.example.com#HopNode")
+	if err != nil {
+		t.Fatalf("parse hop failed: %v", err)
+	}
+	exitOut, err := parseProxyLink("vless://2298af9d-cfed-4135-b26d-cfa06b95ffdd@2.2.2.2:443?security=tls&sni=exit.example.com#ExitNode")
+	if err != nil {
+		t.Fatalf("parse exit failed: %v", err)
+	}
+
+	cfg := buildXrayConfigWithChain(exitOut, hopOut, "bypass_cn", nil, true)
+	outbounds := cfg["outbounds"].([]map[string]interface{})
+
+	var foundProxy, foundHop bool
+	for _, ob := range outbounds {
+		if ob["tag"] == "proxy" {
+			foundProxy = true
+			ss, _ := ob["streamSettings"].(map[string]interface{})
+			sock, _ := ss["sockopt"].(map[string]interface{})
+			if sock["dialerProxy"] != "proxy-hop" {
+				t.Errorf("expected proxy outbound sockopt.dialerProxy=proxy-hop, got %v", sock)
+			}
+		}
+		if ob["tag"] == "proxy-hop" {
+			foundHop = true
+			if ob["protocol"] != "trojan" {
+				t.Errorf("expected proxy-hop protocol trojan, got %v", ob["protocol"])
+			}
+		}
+	}
+	if !foundProxy || !foundHop {
+		t.Fatalf("expected both proxy (%v) and proxy-hop (%v) outbounds", foundProxy, foundHop)
+	}
+
+	// Ensure original exitOut.Config wasn't mutated
+	origSS, _ := exitOut.Config["streamSettings"].(map[string]interface{})
+	if _, hasSock := origSS["sockopt"]; hasSock {
+		t.Errorf("expected original outbound streamSettings not to be mutated with sockopt")
+	}
+
+	// Test HTTP /air-api/proxy/chain API
+	tmp := t.TempDir()
+	mgr := &proxyManager{
+		statePath:  filepath.Join(tmp, "state.json"),
+		configPath: filepath.Join(tmp, "config.json"),
+		xrayBin:    "echo",
+		xrayPID:    filepath.Join(tmp, "xray.pid"),
+		iptables:   "echo",
+	}
+	for _, link := range []string{
+		"trojan://hoppass@1.1.1.1:443?sni=hop.example.com#HopNode",
+		"vless://2298af9d-cfed-4135-b26d-cfa06b95ffdd@2.2.2.2:443?security=tls&sni=exit.example.com#ExitNode",
+	} {
+		b, _ := json.Marshal(map[string]string{"link": link})
+		r := httptest.NewRequest("POST", "/air-api/proxy/node", bytes.NewReader(b))
+		w := httptest.NewRecorder()
+		mgr.ServeHTTP(w, r)
+		if w.Code != 200 {
+			t.Fatalf("add node failed: %d %s", w.Code, w.Body.String())
+		}
+	}
+	if len(mgr.state.Nodes) != 2 {
+		t.Fatalf("expected 2 nodes, got %d", len(mgr.state.Nodes))
+	}
+	hopID := mgr.state.Nodes[0].ID
+	exitID := mgr.state.Nodes[1].ID
+	mgr.state.ActiveNodeID = exitID
+
+	// Self-loop must return 400
+	bodySelf, _ := json.Marshal(map[string]interface{}{"enabled": true, "node_id": exitID})
+	r := httptest.NewRequest("POST", "/air-api/proxy/chain", bytes.NewReader(bodySelf))
+	w := httptest.NewRecorder()
+	mgr.ServeHTTP(w, r)
+	if w.Code != 400 {
+		t.Errorf("expected 400 on self-loop chain, got %d", w.Code)
+	}
+
+	// Non-existent node must return 400
+	bodyMissing, _ := json.Marshal(map[string]interface{}{"enabled": true, "node_id": "non-existent"})
+	r = httptest.NewRequest("POST", "/air-api/proxy/chain", bytes.NewReader(bodyMissing))
+	w = httptest.NewRecorder()
+	mgr.ServeHTTP(w, r)
+	if w.Code != 400 {
+		t.Errorf("expected 400 on missing chain node, got %d", w.Code)
+	}
+
+	// Valid enable
+	bodyOK, _ := json.Marshal(map[string]interface{}{"enabled": true, "node_id": hopID})
+	r = httptest.NewRequest("POST", "/air-api/proxy/chain", bytes.NewReader(bodyOK))
+	w = httptest.NewRecorder()
+	mgr.ServeHTTP(w, r)
+	if w.Code != 200 {
+		t.Fatalf("expected 200 on valid chain enable, got %d: %s", w.Code, w.Body.String())
+	}
+	if !mgr.state.ChainEnabled || mgr.state.ChainNodeID != hopID {
+		t.Errorf("expected chain enabled with %s, got enabled=%v id=%s", hopID, mgr.state.ChainEnabled, mgr.state.ChainNodeID)
+	}
+
+	// GET status reflects chain fields
+	r = httptest.NewRequest("GET", "/air-api/proxy", nil)
+	w = httptest.NewRecorder()
+	mgr.ServeHTTP(w, r)
+	var st proxyStatus
+	_ = json.Unmarshal(w.Body.Bytes(), &st)
+	if !st.ChainEnabled || st.ChainNodeID != hopID || st.ChainNodeName != "HopNode" {
+		t.Errorf("unexpected status chain fields: %+v", st)
+	}
+}
+
+func TestProxyTestAllHandler(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("failed to listen: %v", err)
+	}
+	defer ln.Close()
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			_ = c.Close()
+		}
+	}()
+
+	_, portStr, _ := net.SplitHostPort(ln.Addr().String())
+	port, _ := strconv.Atoi(portStr)
+
+	tmpDir := t.TempDir()
+	mgr := &proxyManager{
+		dir:       tmpDir,
+		statePath: filepath.Join(tmpDir, "state.json"),
+		state: proxyState{
+			Nodes: []ProxyNode{
+				{ID: "n1", Name: "Local-1", Protocol: "vless", Server: "127.0.0.1", Port: port, LatencyMS: -1},
+				{ID: "n2", Name: "Local-2", Protocol: "vless", Server: "localhost", Port: port, LatencyMS: -1},
+			},
+		},
+	}
+
+	r := httptest.NewRequest("POST", "/air-api/proxy/test-all", nil)
+	w := httptest.NewRecorder()
+	mgr.ServeHTTP(w, r)
+
+	if w.Code != 200 {
+		t.Fatalf("expected 200 from /test-all, got %d: %s", w.Code, w.Body.String())
+	}
+	var resp struct {
+		OK      bool           `json:"ok"`
+		Results map[string]int `json:"results"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("expected JSON body from /test-all, got %q (%v)", w.Body.String(), err)
+	}
+	if !resp.OK || resp.Results["n1"] < 0 || resp.Results["n2"] < 0 {
+		t.Errorf("expected positive latencies in results, got %+v", resp)
+	}
+}
+
+func TestProxySubAutoBestSkipsInfoNodes(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("failed to listen: %v", err)
+	}
+	defer ln.Close()
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			_ = c.Close()
+		}
+	}()
+
+	_, portStr, _ := net.SplitHostPort(ln.Addr().String())
+	port, _ := strconv.Atoi(portStr)
+
+	tmpDir := t.TempDir()
+	mgr := &proxyManager{
+		dir:       tmpDir,
+		statePath: filepath.Join(tmpDir, "state.json"),
+		state: proxyState{
+			Nodes: []ProxyNode{
+				{ID: "info-1", Name: "剩余流量：85 GB", Protocol: "vless", Server: "127.0.0.1", Port: port, Source: "subscription", SubID: "sub-1", LatencyMS: -1},
+				{ID: "real-1", Name: "🇭🇰 香港🦄1", Protocol: "vless", Server: "127.0.0.1", Port: port, Source: "subscription", SubID: "sub-1", LatencyMS: -1},
+			},
+		},
+	}
+
+	body, _ := json.Marshal(map[string]interface{}{"sub_id": "sub-1", "select_best": true})
+	r := httptest.NewRequest("POST", "/air-api/proxy/sub/auto-best", bytes.NewReader(body))
+	w := httptest.NewRecorder()
+	mgr.ServeHTTP(w, r)
+
+	if w.Code != 200 {
+		t.Fatalf("expected 200, got %d: %s", w.Code, w.Body.String())
+	}
+	var resp struct {
+		OK       bool   `json:"ok"`
+		BestID   string `json:"best_id"`
+		Selected bool   `json:"selected"`
+	}
+	_ = json.Unmarshal(w.Body.Bytes(), &resp)
+	if !resp.OK || !resp.Selected || resp.BestID != "real-1" {
+		t.Errorf("expected real-1 selected instead of info node, got %+v", resp)
 	}
 }
