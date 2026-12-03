@@ -20,7 +20,7 @@ import (
 //  1. Basic 认证路径不动 —— API / curl / 脚本客户端照旧用 401 挑战；
 //  2. 浏览器里缓存着的旧 Basic 凭据仍然被接受（成功的分支没变），
 //     所以老用户不会因为这次改动被挡在门外；
-//  3. 会话 cookie 机制不变（8 小时、HMAC 签名、跨端口共享）。
+//  3. 会话 cookie 机制不变（24 小时、HMAC 签名、跨端口共享）。
 
 const loginPath = "/air-login"
 const logoutPath = "/air-logout"

@@ -34,7 +34,7 @@ func TestSingleLoginAcrossPorts(t *testing.T) {
 
 func TestRejectInvalidSessions(t *testing.T){
  h:=authHandler(credentials{"admin","test-password"},"http://127.0.0.1:1","")
- for _,value:=range []string{"invalid",sessionToken(time.Now().Add(-time.Minute),roleAdmin),sessionToken(time.Now().Add(24*time.Hour),roleAdmin),sessionToken(time.Now().Add(time.Hour),roleAdmin)+"x"}{
+ for _,value:=range []string{"invalid",sessionToken(time.Now().Add(-time.Minute),roleAdmin),sessionToken(time.Now().Add(sessionDuration+time.Hour),roleAdmin),sessionToken(time.Now().Add(time.Hour),roleAdmin)+"x"}{
   r:=httptest.NewRequest("GET","/",nil);r.AddCookie(&http.Cookie{Name:sessionName,Value:value})
   w:=httptest.NewRecorder();h.ServeHTTP(w,r)
   if w.Code!=401{t.Fatalf("invalid session accepted: %d",w.Code)}

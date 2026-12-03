@@ -25,7 +25,7 @@ import (
 type credentials struct { Username string `json:"username"`; Password string `json:"password"` }
 
 const sessionName = "SZ50_ADMIN_SESSION"
-const sessionDuration = 8 * time.Hour
+const sessionDuration = 24 * time.Hour
 
 // 角色：管理员可读写；访客只读（登录页一键进入，不需要账号密码）
 const (
