@@ -606,6 +606,156 @@ html[data-theme="dark"] .usb-mode-btn.active .usb-mode-desc {
     color: rgba(255, 255, 255, 0.9) !important;
 }
 
+/* Wi-Fi 高级隔离与 LED/按键设置卡片自适应样式（浅色/深色/移动端） */
+.sys-ext-box {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    background: rgba(248, 250, 252, 0.72);
+}
+
+.sys-ext-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sys-ext-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    align-items: center;
+    flex: 1 1 auto;
+}
+
+.sys-ext-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #334155;
+    cursor: pointer;
+    user-select: none;
+}
+
+.sys-ext-label input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #2563eb;
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.sys-ext-select,
+.sys-ext-input {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(15, 23, 42, 0.16);
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.sys-ext-select:focus,
+.sys-ext-input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.sys-ext-time-range {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.sys-ext-input.is-time {
+    width: 68px;
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.sys-ext-save-btn {
+    padding: 9px 20px;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    flex: 0 0 auto;
+    transition: background 0.2s, transform 0.15s;
+}
+
+.sys-ext-save-btn:hover {
+    background: #1d4ed8;
+}
+
+.sys-ext-save-btn:active {
+    transform: scale(0.97);
+}
+
+html[data-theme="dark"] .sys-ext-box {
+    border-color: rgba(148, 163, 184, 0.16);
+    background: rgba(15, 23, 42, 0.45);
+}
+
+html[data-theme="dark"] .sys-ext-label {
+    color: #e2e8f0;
+}
+
+html[data-theme="dark"] .sys-ext-time-range {
+    color: #94a3b8;
+}
+
+html[data-theme="dark"] .sys-ext-select,
+html[data-theme="dark"] .sys-ext-input {
+    background: #1e293b;
+    border-color: rgba(148, 163, 184, 0.28);
+    color: #f8fafc;
+}
+
+html[data-theme="dark"] .sys-ext-select option {
+    background: #1e293b;
+    color: #f8fafc;
+}
+
+@media (max-width: 640px) {
+    .sys-ext-box {
+        padding: 12px;
+        gap: 12px;
+    }
+    .sys-ext-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    .sys-ext-group {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .sys-ext-select {
+        max-width: 100%;
+    }
+    .sys-ext-save-btn {
+        width: 100%;
+        text-align: center;
+        padding: 10px 16px;
+    }
+}
+
 /* USB 模式切换按钮样式（高对比度，彻底杜绝浅色模式下白底白字） */
 .usb-mode-grid {
     display: grid;
@@ -692,4 +842,154 @@ html[data-theme="dark"] .usb-mode-btn.active .usb-mode-name {
 
 html[data-theme="dark"] .usb-mode-btn.active .usb-mode-desc {
     color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Wi-Fi 高级隔离与 LED/按键设置卡片自适应样式（浅色/深色/移动端） */
+.sys-ext-box {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    background: rgba(248, 250, 252, 0.72);
+}
+
+.sys-ext-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sys-ext-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    align-items: center;
+    flex: 1 1 auto;
+}
+
+.sys-ext-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #334155;
+    cursor: pointer;
+    user-select: none;
+}
+
+.sys-ext-label input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #2563eb;
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.sys-ext-select,
+.sys-ext-input {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(15, 23, 42, 0.16);
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.sys-ext-select:focus,
+.sys-ext-input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.sys-ext-time-range {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.sys-ext-input.is-time {
+    width: 68px;
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.sys-ext-save-btn {
+    padding: 9px 20px;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    flex: 0 0 auto;
+    transition: background 0.2s, transform 0.15s;
+}
+
+.sys-ext-save-btn:hover {
+    background: #1d4ed8;
+}
+
+.sys-ext-save-btn:active {
+    transform: scale(0.97);
+}
+
+html[data-theme="dark"] .sys-ext-box {
+    border-color: rgba(148, 163, 184, 0.16);
+    background: rgba(15, 23, 42, 0.45);
+}
+
+html[data-theme="dark"] .sys-ext-label {
+    color: #e2e8f0;
+}
+
+html[data-theme="dark"] .sys-ext-time-range {
+    color: #94a3b8;
+}
+
+html[data-theme="dark"] .sys-ext-select,
+html[data-theme="dark"] .sys-ext-input {
+    background: #1e293b;
+    border-color: rgba(148, 163, 184, 0.28);
+    color: #f8fafc;
+}
+
+html[data-theme="dark"] .sys-ext-select option {
+    background: #1e293b;
+    color: #f8fafc;
+}
+
+@media (max-width: 640px) {
+    .sys-ext-box {
+        padding: 12px;
+        gap: 12px;
+    }
+    .sys-ext-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    .sys-ext-group {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .sys-ext-select {
+        max-width: 100%;
+    }
+    .sys-ext-save-btn {
+        width: 100%;
+        text-align: center;
+        padding: 10px 16px;
+    }
 }

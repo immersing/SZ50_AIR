@@ -88,6 +88,15 @@
                         预计充满 / 电池续航时长
                     </div>
                 </div>
+                <div class="air-charge-stat-item">
+                    <div class="air-charge-stat-label">前置温控协同保护</div>
+                    <div class="air-charge-stat-val">
+                        <span id="air-charge-thermal" style="font-size: 16px; font-weight: 700; color: #059669;">温度正常</span>
+                    </div>
+                    <div id="air-charge-subthermal" style="font-size: 11px; color: #64748b; margin-top: 8px;">
+                        ≥48°C(电池)/60°C(SoC) 自动停充降温
+                    </div>
+                </div>
             </div>
 
             <div class="air-charge-form-box">
@@ -291,6 +300,23 @@
                 }
             } else {
                 currEl.textContent = '--';
+            }
+        }
+
+        const thermalEl = document.getElementById('air-charge-thermal');
+        const subthermalEl = document.getElementById('air-charge-subthermal');
+        if (thermalEl) {
+            const batT = typeof data.battery_temp_c === 'number' && data.battery_temp_c > 0 ? data.battery_temp_c.toFixed(1) + '°C' : '--';
+            const socT = typeof data.soc_temp_c === 'number' && data.soc_temp_c > 0 ? data.soc_temp_c.toFixed(1) + '°C' : '--';
+            if (data.thermal_paused) {
+                thermalEl.textContent = '高温暂停充电';
+                thermalEl.style.color = '#e11d48';
+            } else {
+                thermalEl.textContent = '温度正常';
+                thermalEl.style.color = '#059669';
+            }
+            if (subthermalEl) {
+                subthermalEl.textContent = `电池 ${batT} · SoC ${socT}（48°C/60°C 停充）`;
             }
         }
 

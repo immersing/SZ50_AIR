@@ -102,6 +102,81 @@ func readInterfaceBytes(iface string) (rx uint64, tx uint64) {
 	return 0, 0
 }
 
+// checkProcessRunning 直接通过 /proc/<pid>/comm 检测指定进程是否存活（零外部进程开销）
+func checkProcessRunning(name string) bool {
+	entries, err := os.ReadDir("/proc")
+	if err != nil {
+		return false
+	}
+	for _, e := range entries {
+		if !e.IsDir() {
+			continue
+		}
+		pidName := e.Name()
+		if len(pidName) == 0 || pidName[0] < '0' || pidName[0] > '9' {
+			continue
+		}
+		if comm, err := os.ReadFile("/proc/" + pidName + "/comm"); err == nil {
+			if strings.TrimSpace(string(comm)) == name {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// queryRealNetworkMode 从 oFono RadioSettings 或 AT 查询真实网络制式状态
+func queryRealNetworkMode() map[string]string {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, "dbus-send", "--system", "--print-reply",
+		"--dest=org.ofono", "/ril_0", "org.ofono.RadioSettings.GetProperties").Output()
+	if err == nil {
+		s := string(out)
+		switch {
+		case strings.Contains(s, `"nr-only"`), strings.Contains(s, `"nr"`):
+			return map[string]string{
+				"network_mode": "5G 模式",
+				"mode_code":    "nr",
+				"mode_desc":    "优先或锁定 5G NR 网络",
+			}
+		case strings.Contains(s, `"lte"`):
+			return map[string]string{
+				"network_mode": "4G LTE",
+				"mode_code":    "lte",
+				"mode_desc":    "4G LTE 网络制式",
+			}
+		case strings.Contains(s, `"any"`):
+			return map[string]string{
+				"network_mode": "自动模式",
+				"mode_code":    "any",
+				"mode_desc":    "自动选择 4G/5G 网络",
+			}
+		}
+	}
+	if netData, err := atEngine.GetNetwork(); err == nil && netData != nil {
+		if strings.EqualFold(netData.Technology, "nr") {
+			return map[string]string{
+				"network_mode": "5G NR",
+				"mode_code":    "nr",
+				"mode_desc":    "当前驻留 5G NR 网络",
+			}
+		}
+		if strings.EqualFold(netData.Technology, "lte") {
+			return map[string]string{
+				"network_mode": "4G LTE",
+				"mode_code":    "lte",
+				"mode_desc":    "当前驻留 4G LTE 网络",
+			}
+		}
+	}
+	return map[string]string{
+		"network_mode": "未知",
+		"mode_code":    "unknown",
+		"mode_desc":    "暂未读取到基带制式",
+	}
+}
+
 func (m *trafficGatewayManager) updateOnce() {
 	now := time.Now()
 
@@ -193,6 +268,15 @@ func (m *trafficGatewayManager) updateOnce() {
 		compareResult = fmt.Sprintf("使用情况：%s", usagePct)
 	}
 
+	svcStatus := "未运行"
+	if checkProcessRunning("xray") {
+		svcStatus = "运行中"
+	}
+	vnStatus := "未运行"
+	if checkProcessRunning("vnstatd") {
+		vnStatus = "运行中"
+	}
+
 	stats := TrafficCgiStats{
 		TodayResult:   todayStr,
 		MonthResult:   monthStr,
@@ -202,8 +286,8 @@ func (m *trafficGatewayManager) updateOnce() {
 		FlightStatus:  flightDesc,
 		CurrentLimit:  limit,
 		LimitEnabled:  "0",
-		ServiceStatus: "未运行",
-		VnstatdStatus: "运行中",
+		ServiceStatus: svcStatus,
+		VnstatdStatus: vnStatus,
 		RxSpeedBps:    rxSpeed,
 		TxSpeedBps:    txSpeed,
 		Timestamp:     now.Unix(),
@@ -243,10 +327,6 @@ func (m *trafficGatewayManager) broadcastSSE(stats TrafficCgiStats) {
 
 // HandleCGI 原生接管 /cgi-bin/traffic.cgi
 func (m *trafficGatewayManager) HandleCGI(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Access-Control-Allow-Origin", "*")
-	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
-
 	if r.Method == http.MethodOptions {
 		w.WriteHeader(http.StatusOK)
 		return
@@ -274,10 +354,85 @@ func (m *trafficGatewayManager) HandleCGI(w http.ResponseWriter, r *http.Request
 		return
 
 	case "get_network_mode":
+		_ = json.NewEncoder(w).Encode(queryRealNetworkMode())
+		return
+
+	case "switch_sim":
+		if r.Method != http.MethodPost {
+			http.Error(w, `{"status":"error","message":"method not allowed"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		vals, _ := url.ParseQuery(string(postBody))
+		targetSim := strings.ToUpper(strings.TrimSpace(vals.Get("target_sim")))
+		if targetSim == "" {
+			targetSim = strings.ToUpper(strings.TrimSpace(r.URL.Query().Get("target_sim")))
+		}
+		slotCmd := ""
+		switch targetSim {
+		case "SIM1":
+			slotCmd = "AT+SPCONFIGSIMSLOT=66051"
+		case "SIM2":
+			slotCmd = "AT+SPCONFIGSIMSLOT=16777731"
+		default:
+			_ = json.NewEncoder(w).Encode(map[string]string{"status": "error", "message": "无效的 SIM 卡槽: " + targetSim})
+			return
+		}
+		if _, err := atEngine.ExecAT(slotCmd); err != nil {
+			_ = json.NewEncoder(w).Encode(map[string]string{"status": "error", "message": "切换卡槽失败: " + err.Error()})
+			return
+		}
+		_, _ = atEngine.ExecAT("AT+SFUN=2")
+		go func() {
+			time.Sleep(2500 * time.Millisecond)
+			_, _ = atEngine.ExecAT("AT+CFUN=1")
+			syncOfonoDataConnection()
+			m.updateOnce()
+		}()
 		_ = json.NewEncoder(w).Encode(map[string]string{
-			"network_mode": "自动模式",
-			"mode_code":    "131,3",
-			"mode_desc":    "自动选择4G/5G网络",
+			"status":  "success",
+			"message": "已切换至 " + targetSim + "，正在安全重连网络",
+		})
+		return
+
+	case "switch_network_mode":
+		if r.Method != http.MethodPost {
+			http.Error(w, `{"status":"error","message":"method not allowed"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		vals, _ := url.ParseQuery(string(postBody))
+		targetMode := strings.ToLower(strings.TrimSpace(vals.Get("target_mode")))
+		if targetMode == "" {
+			targetMode = strings.ToLower(strings.TrimSpace(r.URL.Query().Get("target_mode")))
+		}
+		var atCmd, ofonoPref, label string
+		switch targetMode {
+		case "auto":
+			atCmd, ofonoPref, label = "AT+SPTESTMODE=131,3", "any", "自动模式"
+		case "5g_only":
+			atCmd, ofonoPref, label = "AT+SPTESTMODE=128,1", "nr-only", "仅5G模式"
+		case "4g_only":
+			atCmd, ofonoPref, label = "AT+SPTESTMODE=3,1", "lte", "仅4G模式"
+		default:
+			_ = json.NewEncoder(w).Encode(map[string]string{"status": "error", "message": "不支持的网络模式: " + targetMode})
+			return
+		}
+		if _, err := atEngine.ExecAT(atCmd); err != nil {
+			_ = json.NewEncoder(w).Encode(map[string]string{"status": "error", "message": "切换制式失败: " + err.Error()})
+			return
+		}
+		go func(pref string) {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			_ = exec.CommandContext(ctx, "dbus-send", "--system", "--print-reply",
+				"--dest=org.ofono", "/ril_0", "org.ofono.RadioSettings.SetProperty",
+				"string:TechnologyPreference", "variant:string:"+pref).Run()
+			cancel()
+			time.Sleep(1500 * time.Millisecond)
+			syncOfonoDataConnection()
+			m.updateOnce()
+		}(ofonoPref)
+		_ = json.NewEncoder(w).Encode(map[string]string{
+			"status":  "success",
+			"message": "已切换至" + label + "，网络正在平稳重附着",
 		})
 		return
 
@@ -332,7 +487,6 @@ func (m *trafficGatewayManager) ServeStream(w http.ResponseWriter, r *http.Reque
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
 	w.Header().Set("Connection", "keep-alive")
-	w.Header().Set("Access-Control-Allow-Origin", "*")
 
 	clientChan := make(chan []byte, 16)
 	m.clientsMu.Lock()

@@ -1059,19 +1059,11 @@ func (s *trafficService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 func isVnstatdRunning() bool {
-	out, err := exec.Command("pidof", "vnstatd").Output()
-	if err == nil && len(strings.TrimSpace(string(out))) > 0 {
-		return true
-	}
-	out, err = exec.Command("pgrep", "vnstatd").Output()
-	return err == nil && len(strings.TrimSpace(string(out))) > 0
+	return checkProcessRunning("vnstatd")
 }
 
 func (s *trafficService) ServeVnstatdHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Access-Control-Allow-Origin", "*")
-	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 	if r.Method == http.MethodOptions {
 		w.WriteHeader(http.StatusOK)
 		return

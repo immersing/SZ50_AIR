@@ -67,6 +67,8 @@ func (s *systemService) start() {
 	} else {
 		s.applyModeLocked(ModeNormal)
 	}
+
+	extrasManager.start()
 }
 
 func modeToCode(m SystemMode) int32 {
@@ -272,7 +274,7 @@ func (s *systemService) applyModeLocked(targetMode SystemMode) {
 			"usb0":      "3",
 			"sipa_usb0": "3",
 		}, "1000", false)
-		setIRQAfinity(map[string]string{"24": "1", "30": "2", "32": "2", "40": "2"})
+		setIRQAfinity(map[string]string{"24": "1", "30": "2", "32": "2", "40": "2", "52": "2", "53": "2", "103": "2"})
 
 		// 4. 提高网关调度优先级并刷新单设备测速队列
 		_, _ = s.runCmd("/usr/bin/renice", "-n", "-5", "-p", fmt.Sprintf("%d", os.Getpid()))
@@ -300,14 +302,14 @@ func (s *systemService) applyModeLocked(targetMode SystemMode) {
 			"/proc/sys/net/ipv4/udp_wmem_min":             "16384",
 		})
 
-		// 4. 双核硬/软中断隔离分流（5G 基带与 Wi-Fi 分核处理）+ 缩小 txqueuelen 为 128 + SFQ 公平防插队
+		// 4. 双核硬/软中断隔离分流（5G 基带留 CPU0，Wi-Fi 与 USB 移至 CPU1）+ 缩小 txqueuelen 为 128 + SFQ 公平防插队
 		s.setNetRPSAndQueue(map[string]string{
 			"sipa_eth0": "2",
 			"wlan0":     "3",
 			"usb0":      "3",
 			"sipa_usb0": "3",
 		}, "128", true)
-		setIRQAfinity(map[string]string{"24": "1", "30": "2", "32": "2", "40": "2"})
+		setIRQAfinity(map[string]string{"24": "1", "30": "2", "32": "2", "40": "2", "52": "2", "53": "2", "103": "2"})
 
 		// 5. 提升网关与 Xray 代理核心进程调度优先级，并暂停抓包与非必要后台轮询
 		_, _ = s.runCmd("/usr/bin/renice", "-n", "-10", "-p", fmt.Sprintf("%d", os.Getpid()))
@@ -337,12 +339,12 @@ func (s *systemService) applyModeLocked(targetMode SystemMode) {
 			"/proc/sys/net/core/netdev_max_backlog":       "500",
 		})
 		s.setNetRPSAndQueue(map[string]string{
-			"sipa_eth0": "0",
-			"wlan0":     "0",
-			"usb0":      "0",
-			"sipa_usb0": "0",
+			"sipa_eth0": "3",
+			"wlan0":     "3",
+			"usb0":      "3",
+			"sipa_usb0": "3",
 		}, "1000", false)
-		setIRQAfinity(map[string]string{"24": "3", "30": "3", "32": "3", "40": "3"})
+		setIRQAfinity(map[string]string{"24": "1", "30": "2", "32": "2", "40": "2", "52": "2", "53": "2", "103": "2"})
 
 		// 4. 降低网关进程优先级，并自动关闭高耗电的 raw socket 抓包监听
 		_, _ = s.runCmd("/usr/bin/renice", "-n", "10", "-p", fmt.Sprintf("%d", os.Getpid()))
@@ -370,12 +372,12 @@ func (s *systemService) applyModeLocked(targetMode SystemMode) {
 			"/proc/sys/net/netfilter/nf_conntrack_max":    "16384",
 		})
 		s.setNetRPSAndQueue(map[string]string{
-			"sipa_eth0": "0",
-			"wlan0":     "0",
-			"usb0":      "0",
-			"sipa_usb0": "0",
+			"sipa_eth0": "3",
+			"wlan0":     "3",
+			"usb0":      "3",
+			"sipa_usb0": "3",
 		}, "1000", false)
-		setIRQAfinity(map[string]string{"24": "3", "30": "3", "32": "3", "40": "3"})
+		setIRQAfinity(map[string]string{"24": "1", "30": "2", "32": "2", "40": "2", "52": "2", "53": "2", "103": "2"})
 
 		// 4. 恢复常规调度优先级
 		_, _ = s.runCmd("/usr/bin/renice", "-n", "0", "-p", fmt.Sprintf("%d", os.Getpid()))
@@ -516,12 +518,14 @@ func (s *systemService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
 			cur := s.getUSBMode()
 			_ = json.NewEncoder(w).Encode(map[string]interface{}{
-				"ok":   true,
-				"mode": cur,
+				"ok":         true,
+				"mode":       cur,
+				"adb_active": checkProcessRunning("adbd"),
 				"modes": []map[string]string{
 					{"id": "rndis", "name": "RNDIS 模式", "desc": "Windows PC 默认高速免驱驱动，兼容性极佳"},
 					{"id": "ncm", "name": "NCM 模式", "desc": "新一代网络控制模型，macOS / Linux / Win11 高性能"},
 					{"id": "ecm", "name": "ECM 模式", "desc": "标准以太网控制模型，跨平台通用免驱"},
+					{"id": "mbim", "name": "MBIM 模式", "desc": "标准 5G 宽带接口，Win11 / OpenWrt 原生高速直通"},
 				},
 			})
 			return
@@ -553,8 +557,8 @@ func (s *systemService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// 4. 设备空间深度清理 API (/air-api/system/clean)
 	if r.URL.Path == "/air-api/system/clean" {
 		if r.Method == http.MethodPost {
-			// 清理历史旧日志和旧归档
-			_ = exec.Command("sh", "-c", "rm -f /mnt/data/fy/log/*.tar.gz /mnt/data/fy/log/fylog_* /home/root/admin-auth/*.bak* /tmp/*.log").Run()
+			// 清理历史旧日志、轮转归档与前端残留碎片
+			_ = exec.Command("sh", "-c", "rm -f /mnt/data/yocto.log.[0-9]* /mnt/data/fy/log/* /home/root/admin-auth/*.bak* /webui/*.bak* /webui/air-devi /webui/air-devic /webui/inde /tmp/*.log; [ -f /var/volatile/admin-auth.log ] && [ $(wc -c < /var/volatile/admin-auth.log) -gt 1048576 ] && tail -n 500 /var/volatile/admin-auth.log > /var/volatile/admin-auth.log.tmp && mv /var/volatile/admin-auth.log.tmp /var/volatile/admin-auth.log || true").Run()
 			_ = json.NewEncoder(w).Encode(map[string]interface{}{
 				"ok":      true,
 				"message": "已成功清理设备历史旧日志与临时文件",
@@ -562,6 +566,18 @@ func (s *systemService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+		return
+	}
+
+	// 5. 高级 Wi-Fi 共享与访客隔离 (/air-api/system/wifi-advanced)
+	if r.URL.Path == "/air-api/system/wifi-advanced" {
+		extrasManager.ServeWifiAdvanced(w, r)
+		return
+	}
+
+	// 6. 13 路 LED 灯语与物理按键交互 (/air-api/system/led)
+	if r.URL.Path == "/air-api/system/led" {
+		extrasManager.ServeLEDAndKey(w, r)
 		return
 	}
 
@@ -580,6 +596,8 @@ func (s *systemService) getUSBMode() string {
 			return "ecm"
 		case "3":
 			return "rndis"
+		case "6", "7":
+			return "mbim"
 		}
 	}
 	// 备用兼容判断
@@ -602,6 +620,8 @@ func (s *systemService) setUSBMode(mode string) error {
 		modeNum = "2"
 	case "rndis":
 		modeNum = "3"
+	case "mbim":
+		modeNum = "6"
 	default:
 		return fmt.Errorf("不支持的 USB 网卡模式: %s", mode)
 	}
@@ -612,8 +632,18 @@ func (s *systemService) setUSBMode(mode string) error {
 
 	// 2. 异步在独立子进程中触发 USB Gadget 重枚举并自愈网桥与 adbd
 	go func() {
+		extraRestore := ""
+		if mode != "mbim" {
+			extraRestore = `killall -9 mbim-daemon change_mbim.sh 2>/dev/null || true
+/usr/bin/rwini.sh /mnt/data/mbimmode.ini property startmbim 0 2>/dev/null || true
+if ! pidof sprdrild >/dev/null 2>&1; then
+    /etc/init.d/sprdrild-init start 2>/dev/null || true
+    sleep 2
+fi
+`
+		}
 		script := fmt.Sprintf(`#!/bin/sh
-echo %s > /mnt/data/mode.cfg
+%secho %s > /mnt/data/mode.cfg
 /bin/sh /usr/bin/PRJ_udx710_modules.sh
 sleep 1
 if [ -d /sys/kernel/config/usb_gadget/g1 ]; then
@@ -626,10 +656,13 @@ for iface in sipa_usb0 usb0; do
 done
 connmanctl enable gadget 2>/dev/null
 /etc/init.d/adbd-init start 2>/dev/null
-`, modeNum)
+`, extraRestore, modeNum)
 
 		_ = os.WriteFile("/tmp/apply_usb_mode.sh", []byte(script), 0755)
 		_ = exec.Command("sh", "/tmp/apply_usb_mode.sh").Run()
+		if mode != "mbim" {
+			syncOfonoDataConnection()
+		}
 	}()
 
 	return nil

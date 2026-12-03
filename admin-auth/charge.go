@@ -28,6 +28,9 @@ type ChargeStatus struct {
 	VoltageV        float64 `json:"voltage_v"`
 	CurrentMA       int     `json:"current_ma"`
 	ChargingStopped bool    `json:"charging_stopped"`
+	ThermalPaused   bool    `json:"thermal_paused"`
+	SocTempC        float64 `json:"soc_temp_c"`
+	BatteryTempC    float64 `json:"battery_temp_c"`
 	Message         string  `json:"message"`
 }
 
@@ -47,6 +50,7 @@ type ChargeManager struct {
 	voltageV           float64
 	currentMA          int
 	stopped            bool
+	thermalPaused      bool
 	phase              string // "charging" (heading to stop_percent) or "discharging" (heading to start_percent)
 	message            string
 }
@@ -232,6 +236,21 @@ func (cm *ChargeManager) syncTrafficIni() {
 	_ = os.WriteFile(cm.trafficIni, []byte(strings.Join(newLines, "\n")+"\n"), 0644)
 }
 
+func readThermalZoneC(path string) float64 {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return 0
+	}
+	v, err := strconv.ParseFloat(strings.TrimSpace(string(b)), 64)
+	if err != nil {
+		return 0
+	}
+	if v > 1000 {
+		return v / 1000.0
+	}
+	return v
+}
+
 func (cm *ChargeManager) evaluate() {
 	cm.mu.Lock()
 	defer cm.mu.Unlock()
@@ -244,10 +263,27 @@ func (cm *ChargeManager) evaluate() {
 	cm.currentMA = currVal
 
 	if !cm.rule.ChargingEnabled {
+		cm.thermalPaused = false
 		if !cm.stopped {
 			cm.setHardwareStop(true)
 		}
 		cm.message = "电池硬件充电已手动关闭（纯电池供电中）"
+		return
+	}
+
+	// 前置温控协同：在触发 thermald 拔核/断网前优先暂停充电降温（回滞区间：48°C/60°C 停，44°C/55°C 恢复）
+	socC := readThermalZoneC("/sys/class/thermal/thermal_zone0/temp")
+	batC := readThermalZoneC("/sys/class/thermal/thermal_zone9/temp")
+	if batC >= 48.0 || socC >= 60.0 {
+		cm.thermalPaused = true
+	} else if cm.thermalPaused && batC <= 44.0 && socC <= 55.0 {
+		cm.thermalPaused = false
+	}
+	if cm.thermalPaused {
+		if !cm.stopped {
+			cm.setHardwareStop(true)
+		}
+		cm.message = fmt.Sprintf("温控前置保护生效（电池 %.1f°C / SoC %.1f°C），已暂停充电降温", batC, socC)
 		return
 	}
 
@@ -310,10 +346,6 @@ func (cm *ChargeManager) start() {
 
 func (cm *ChargeManager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Access-Control-Allow-Origin", "*")
-	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
-
 	if r.Method == http.MethodOptions {
 		w.WriteHeader(http.StatusOK)
 		return
@@ -337,6 +369,9 @@ func (cm *ChargeManager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			VoltageV:        cm.voltageV,
 			CurrentMA:       cm.currentMA,
 			ChargingStopped: cm.stopped,
+			ThermalPaused:   cm.thermalPaused,
+			SocTempC:        readThermalZoneC("/sys/class/thermal/thermal_zone0/temp"),
+			BatteryTempC:    readThermalZoneC("/sys/class/thermal/thermal_zone9/temp"),
 			Message:         cm.message,
 		}
 		cm.mu.Unlock()
@@ -404,6 +439,9 @@ func (cm *ChargeManager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			VoltageV:        cm.voltageV,
 			CurrentMA:       cm.currentMA,
 			ChargingStopped: cm.stopped,
+			ThermalPaused:   cm.thermalPaused,
+			SocTempC:        readThermalZoneC("/sys/class/thermal/thermal_zone0/temp"),
+			BatteryTempC:    readThermalZoneC("/sys/class/thermal/thermal_zone9/temp"),
 			Message:         cm.message,
 		}
 		cm.mu.Unlock()

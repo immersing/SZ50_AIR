@@ -499,9 +499,179 @@ func (e *ATEngine) GetSysInfo() map[string]interface{} {
 	return result
 }
 
-// GetBandInfo 获取系统支持的频段表
+// parseSplbandNums 解析 "+SPLBAND: a,b,c,d..." 中的整数列表
+func parseSplbandNums(raw string) ([]int, bool) {
+	for _, line := range strings.Split(raw, "\n") {
+		line = strings.TrimSpace(line)
+		if !strings.HasPrefix(line, "+SPLBAND:") {
+			continue
+		}
+		rest := strings.TrimSpace(strings.TrimPrefix(line, "+SPLBAND:"))
+		fields := strings.Split(rest, ",")
+		nums := make([]int, 0, len(fields))
+		for _, f := range fields {
+			v, err := strconv.Atoi(strings.TrimSpace(f))
+			if err != nil {
+				return nil, false
+			}
+			nums = append(nums, v)
+		}
+		if len(nums) > 0 {
+			return nums, true
+		}
+	}
+	return nil, false
+}
+
+// decodeLteMask 根据官方 8080 decodeLte 规则解码 AT+SPLBAND=0 响应中的 TDD(nums[1]) 与 FDD(nums[3])
+func decodeLteMask(tdd, fdd int, bands map[string]bool) {
+	bands["TDD_41"] = (tdd & 0x100) != 0
+	bands["TDD_40"] = (tdd & 0x80) != 0
+	bands["TDD_39"] = (tdd & 0x40) != 0
+	bands["TDD_38"] = (tdd & 0x20) != 0
+	bands["TDD_34"] = (tdd & 0x02) != 0
+
+	bands["FDD_28"] = (fdd & 0x800) != 0
+	bands["FDD_20"] = (fdd & 0x08) != 0
+	bands["FDD_08"] = (fdd & 0x80) != 0
+	bands["FDD_07"] = (fdd & 0x40) != 0
+	bands["FDD_05"] = (fdd & 0x10) != 0
+	bands["FDD_03"] = (fdd & 0x04) != 0
+	bands["FDD_02"] = (fdd & 0x02) != 0
+	bands["FDD_01"] = (fdd & 0x01) != 0
+}
+
+// decodeNrMask 根据官方 8080 decodeNr 规则解码 AT+SPLBAND=3 响应中的 nr0(nums[0]) 与 nr2(nums[2])
+func decodeNrMask(nr0, nr2 int, bands map[string]bool) {
+	bands["N28"] = (nr0 & 0x200) != 0
+	bands["N01"] = (nr0 & 0x01) != 0
+	bands["N79"] = (nr2 & 0x200) != 0
+	bands["N78"] = (nr2 & 0x100) != 0
+	bands["N77"] = (nr2 & 0x80) != 0
+	bands["N41"] = (nr2 & 0x10) != 0
+}
+
+// encodeBandMasks 按官方 8080 encodeLte / encodeNr 规则将前端布尔字典编码为展锐 SPLBAND 参数
+func encodeBandMasks(body map[string]interface{}) (tdd, fdd, nr0, nr2, enabled int) {
+	on := func(k string) bool {
+		v, ok := body[k]
+		if !ok {
+			return false
+		}
+		b, ok := v.(bool)
+		if ok && b {
+			enabled++
+			return true
+		}
+		return false
+	}
+	if on("TDD_41") {
+		tdd |= 0x100
+	}
+	if on("TDD_40") {
+		tdd |= 0x80
+	}
+	if on("TDD_39") {
+		tdd |= 0x40
+	}
+	if on("TDD_38") {
+		tdd |= 0x20
+	}
+	if on("TDD_34") {
+		tdd |= 0x02
+	}
+	if on("FDD_28") {
+		fdd |= 0x800
+	}
+	if on("FDD_20") {
+		fdd |= 0x08
+	}
+	if on("FDD_08") {
+		fdd |= 0x80
+	}
+	if on("FDD_07") {
+		fdd |= 0x40
+	}
+	if on("FDD_05") {
+		fdd |= 0x10
+	}
+	if on("FDD_03") {
+		fdd |= 0x04
+	}
+	if on("FDD_02") {
+		fdd |= 0x02
+	}
+	if on("FDD_01") {
+		fdd |= 0x01
+	}
+	if on("N28") {
+		nr0 |= 0x200
+	}
+	if on("N01") {
+		nr0 |= 0x01
+	}
+	if on("N79") {
+		nr2 |= 0x200
+	}
+	if on("N78") || on("NR_BAND_78") {
+		nr2 |= 0x100
+	}
+	if on("N77") {
+		nr2 |= 0x80
+	}
+	if on("N41") || on("NR_BAND_41") {
+		nr2 |= 0x10
+	}
+	return tdd, fdd, nr0, nr2, enabled
+}
+
+// execRadioSequence 按官方 8080 射频修改序列执行：AT+SFUN=4 关射频 -> 执行指令 -> 必发 AT+SFUN=5 + AT+CFUN=1 恢复射频在线
+func (e *ATEngine) execRadioSequence(cmds []string) (string, error) {
+	if _, err := e.ExecAT("AT+SFUN=4"); err != nil {
+		return "", fmt.Errorf("关闭射频失败: %v", err)
+	}
+	var lastOut string
+	var firstErr error
+	for _, cmd := range cmds {
+		out, err := e.ExecAT(cmd)
+		if err != nil && firstErr == nil {
+			firstErr = err
+		}
+		lastOut = out
+	}
+	if _, err := e.ExecAT("AT+SFUN=5"); err != nil && firstErr == nil {
+		firstErr = fmt.Errorf("恢复射频失败: %v", err)
+	}
+	// 部分基带固件在 AT+SFUN=5 后仍停留在 CFUN=0，必须补发 AT+CFUN=1 确保重新驻网不断流
+	if _, err := e.ExecAT("AT+CFUN=1"); err != nil && firstErr == nil {
+		firstErr = fmt.Errorf("重连射频失败: %v", err)
+	}
+	// 异步同步 oFono Modem Online 状态，防止 oFono 卡在 Attached=false 导致有信号无数据拨号
+	go syncOfonoDataConnection()
+	return lastOut, firstErr
+}
+
+// syncOfonoDataConnection 触发 oFono 刷新 Modem Online 与数据上下文，恢复蜂窝拨号
+func syncOfonoDataConnection() {
+	time.Sleep(1500 * time.Millisecond)
+	runDbus := func(args ...string) {
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		_ = exec.CommandContext(ctx, "dbus-send", args...).Run()
+	}
+	runDbus("--system", "--print-reply", "--dest=org.ofono", "/ril_0",
+		"org.ofono.Modem.SetProperty", "string:Online", "variant:boolean:false")
+	time.Sleep(800 * time.Millisecond)
+	runDbus("--system", "--print-reply", "--dest=org.ofono", "/ril_0",
+		"org.ofono.Modem.SetProperty", "string:Online", "variant:boolean:true")
+	time.Sleep(4 * time.Second)
+	runDbus("--system", "--print-reply", "--dest=org.ofono", "/ril_0/context1",
+		"org.ofono.ConnectionContext.SetProperty", "string:Active", "variant:boolean:true")
+}
+
+// GetBandInfo 获取系统实时频段状态表（通过 AT+SPLBAND=0 与 AT+SPLBAND=3 真实查询）
 func (e *ATEngine) GetBandInfo() map[string]bool {
-	return map[string]bool{
+	bands := map[string]bool{
 		"TDD_41": true,
 		"TDD_40": true,
 		"TDD_39": true,
@@ -522,6 +692,29 @@ func (e *ATEngine) GetBandInfo() map[string]bool {
 		"N77":    false,
 		"N41":    true,
 	}
+	if lteRaw, err := e.ExecAT("AT+SPLBAND=0"); err == nil {
+		if nums, ok := parseSplbandNums(lteRaw); ok && len(nums) >= 4 {
+			decodeLteMask(nums[1], nums[3], bands)
+		}
+	}
+	if nrRaw, err := e.ExecAT("AT+SPLBAND=3"); err == nil {
+		if nums, ok := parseSplbandNums(nrRaw); ok && len(nums) >= 3 {
+			decodeNrMask(nums[0], nums[2], bands)
+		}
+	}
+	return bands
+}
+
+func isAllDigits(s string) bool {
+	if s == "" {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+	return true
 }
 
 // SetChargeState 设置电池充电状态 (0: 允许充电, 1: 停止充电)
@@ -545,9 +738,6 @@ func (e *ATEngine) GetRegKey() string {
 // ServeHTTP 处理针对 /api/ 的所有官方兼容 HTTP 请求
 func (e *ATEngine) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Allow-Origin", "*")
-	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
-	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 
 	if r.Method == http.MethodOptions {
 		w.WriteHeader(http.StatusOK)
@@ -621,10 +811,18 @@ func (e *ATEngine) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		})
 
 	case "/api/set/band/lock":
-		// 执行频段锁定
+		// 执行频段锁定：支持显式 cmd 指令或前端布尔字典（按原厂 8080 掩码规则编码并包 SFUN=4/5）
 		var body map[string]interface{}
-		_ = json.NewDecoder(r.Body).Decode(&body)
-		cmd := "AT+SPLBAND=1"
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"Code":  400,
+				"Error": "invalid json payload",
+				"Data":  nil,
+			})
+			return
+		}
+		var out string
+		var err error
 		if rawCmd, ok := body["cmd"].(string); ok && strings.TrimSpace(rawCmd) != "" {
 			trimmed := strings.TrimSpace(rawCmd)
 			if !strings.HasPrefix(strings.ToUpper(trimmed), "AT+SPLBAND=") {
@@ -635,9 +833,21 @@ func (e *ATEngine) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				})
 				return
 			}
-			cmd = trimmed
+			out, err = e.execRadioSequence([]string{trimmed})
+		} else {
+			tdd, fdd, nr0, nr2, enabled := encodeBandMasks(body)
+			if enabled == 0 {
+				json.NewEncoder(w).Encode(map[string]interface{}{
+					"Code":  400,
+					"Error": "至少需要启用一个有效频段，已阻止空锁全网",
+					"Data":  nil,
+				})
+				return
+			}
+			lteCmd := fmt.Sprintf("AT+SPLBAND=1,0,%d,0,%d,0", tdd, fdd)
+			nrCmd := fmt.Sprintf("AT+SPLBAND=2,%d,0,%d,0", nr0, nr2)
+			out, err = e.execRadioSequence([]string{lteCmd, nrCmd})
 		}
-		out, err := e.ExecAT(cmd)
 		if err != nil {
 			json.NewEncoder(w).Encode(map[string]interface{}{
 				"Code":  1001,
@@ -653,7 +863,10 @@ func (e *ATEngine) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		})
 
 	case "/api/set/band/cleanlock":
-		out, err := e.ExecAT("AT+SPLBAND=0")
+		out, err := e.execRadioSequence([]string{
+			"AT+SPLBAND=1,0,0,0,0,0",
+			"AT+SPLBAND=2,0,0,0,0",
+		})
 		if err != nil {
 			json.NewEncoder(w).Encode(map[string]interface{}{
 				"Code":  1001,
@@ -670,8 +883,15 @@ func (e *ATEngine) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	case "/api/set/station/lock":
 		var body map[string]interface{}
-		_ = json.NewDecoder(r.Body).Decode(&body)
-		cmd := "AT+SPFORCEFRQ=12,0"
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"Code":  400,
+				"Error": "invalid json payload",
+				"Data":  nil,
+			})
+			return
+		}
+		var cmds []string
 		if rawCmd, ok := body["cmd"].(string); ok && strings.TrimSpace(rawCmd) != "" {
 			trimmed := strings.TrimSpace(rawCmd)
 			if !strings.HasPrefix(strings.ToUpper(trimmed), "AT+SPFORCEFRQ=") {
@@ -682,9 +902,30 @@ func (e *ATEngine) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				})
 				return
 			}
-			cmd = trimmed
+			cmds = []string{"AT+SPFORCEFRQ=12,0", "AT+SPFORCEFRQ=16,0", trimmed}
+		} else {
+			tech := strings.ToLower(strings.TrimSpace(fmt.Sprint(body["Technology"])))
+			arfcn := strings.TrimSpace(fmt.Sprint(body["ARFCN"]))
+			pci := strings.TrimSpace(fmt.Sprint(body["PCI"]))
+			if !isAllDigits(arfcn) || !isAllDigits(pci) {
+				json.NewEncoder(w).Encode(map[string]interface{}{
+					"Code":  400,
+					"Error": "ARFCN 与 PCI 必须为有效数字",
+					"Data":  nil,
+				})
+				return
+			}
+			mode := "12" // LTE 默认锁定模式
+			if tech == "nr" {
+				mode = "16" // 5G NR 锁定模式
+			}
+			cmds = []string{
+				"AT+SPFORCEFRQ=12,0",
+				"AT+SPFORCEFRQ=16,0",
+				fmt.Sprintf("AT+SPFORCEFRQ=%s,2,%s,%s", mode, arfcn, pci),
+			}
 		}
-		out, err := e.ExecAT(cmd)
+		out, err := e.execRadioSequence(cmds)
 		if err != nil {
 			json.NewEncoder(w).Encode(map[string]interface{}{
 				"Code":  1001,
@@ -700,7 +941,10 @@ func (e *ATEngine) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		})
 
 	case "/api/set/station/cleanlock":
-		out, err := e.ExecAT("AT+SPFORCEFRQ=0")
+		out, err := e.execRadioSequence([]string{
+			"AT+SPFORCEFRQ=12,0",
+			"AT+SPFORCEFRQ=16,0",
+		})
 		if err != nil {
 			json.NewEncoder(w).Encode(map[string]interface{}{
 				"Code":  1001,

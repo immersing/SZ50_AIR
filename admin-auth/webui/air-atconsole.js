@@ -6,9 +6,6 @@
     var API = '/api';
     var NET_POLL = 5000;
     var netTimer = null;
-    var speedTimer = null;
-    var speedBusy = false;
-    var speedState = 'idle';
 
     var state = {
         tab: 'band',
@@ -65,7 +62,6 @@
             '    <button type="button" class="air-atc-tab" data-atc-tab="debug">AT 调试</button>',
             '    <button type="button" class="air-atc-tab" data-atc-tab="diag">DIAG 诊断工模</button>',
             '    <button type="button" class="air-atc-tab" data-atc-tab="sms">短信</button>',
-            '    <button type="button" class="air-atc-tab" data-atc-tab="speed">网络测速</button>',
             '  </div>',
 
             /* —— 频段锁定 —— */
@@ -138,13 +134,27 @@
             '        <span id="atc-at-status" class="air-atc-status">就绪</span>',
             '      </div>',
             '      <div class="air-atc-row">',
-            '        <div class="air-atc-row-info"><h4>IMEI 写入</h4><p>填入 15 位 IMEI，会自动生成对应的 AT 指令；留空则只执行下方自定义指令</p></div>',
-            '        <div class="air-atc-field"><input id="atc-imei" class="air-atc-input" type="text" maxlength="15" placeholder="输入需要修改的 imei"></div>',
+            '        <div class="air-atc-row-info"><h4>IMEI 1 写入</h4><p>卡槽 1 串号（15 位数字），修改后需重启生效</p></div>',
+            '        <div class="air-atc-field"><input id="atc-imei1" class="air-atc-input" type="text" maxlength="15" placeholder="输入 15 位 IMEI 1"><button type="button" id="atc-imei1-btn" class="air-atc-btn">修改</button></div>',
             '      </div>',
             '      <div class="air-atc-row">',
-            '        <div class="air-atc-row-info"><h4>指令</h4><p>要下发的 AT 指令原文</p></div>',
+            '        <div class="air-atc-row-info"><h4>IMEI 2 写入</h4><p>卡槽 2 串号（15 位数字），修改后需重启生效</p></div>',
+            '        <div class="air-atc-field"><input id="atc-imei2" class="air-atc-input" type="text" maxlength="15" placeholder="输入 15 位 IMEI 2"><button type="button" id="atc-imei2-btn" class="air-atc-btn">修改</button></div>',
+            '      </div>',
+            '      <div class="air-atc-row">',
+            '        <div class="air-atc-row-info"><h4>常用指令</h4><p>点击一键填入并执行查询</p></div>',
+            '        <div class="air-atc-field" id="atc-quick-cmds" style="display:flex;gap:6px;flex-wrap:wrap;">',
+            '          <button type="button" class="air-atc-btn" data-at-cmd="AT+GSN">IMEI</button>',
+            '          <button type="button" class="air-atc-btn" data-at-cmd="AT+CCID">ICCID</button>',
+            '          <button type="button" class="air-atc-btn" data-at-cmd="AT+C5GREG?">5G驻网</button>',
+            '          <button type="button" class="air-atc-btn" data-at-cmd="AT+C5GQOSRDP">签约速率</button>',
+            '          <button type="button" class="air-atc-btn" data-at-cmd="AT+SPLBAND=0">LTE频段</button>',
+            '        </div>',
+            '      </div>',
+            '      <div class="air-atc-row">',
+            '        <div class="air-atc-row-info"><h4>指令</h4><p>要下发的 AT 指令原文（支持回车发送）</p></div>',
             '        <div class="air-atc-field">',
-            '          <input id="atc-cmd" class="air-atc-input is-grow" type="text" placeholder="输入需要执行的 at 指令">',
+            '          <input id="atc-cmd" class="air-atc-input is-grow" type="text" placeholder="输入需要执行的 AT 指令">',
             '          <button type="button" id="atc-at-run" class="air-atc-btn is-primary">执行</button>',
             '        </div>',
             '      </div>',
@@ -178,25 +188,6 @@
             '    </div>',
             '  </div>',
 
-                        /* —— 测速 (ipi6 引擎) —— */
-            '  <div class="air-atc-pane" data-atc-pane="speed">',
-            '    <div class="air-atc-card">',
-            '      <div class="air-atc-card-head">',
-            '        <h3 class="air-atc-card-title">网络测速</h3>',
-            '        <span id="atc-speed-state" class="air-atc-status">就绪</span>',
-            '      </div>',
-            '      <div class="air-atc-speed-grid">',
-            '        <div class="air-atc-speed-item"><span>下载速率</span><strong id="atc-sp-down">0.00</strong><small>Mbps</small></div>',
-            '        <div class="air-atc-speed-item"><span>上传速率</span><strong id="atc-sp-up">0.00</strong><small>Mbps</small></div>',
-            '        <div class="air-atc-speed-item"><span>网络延迟</span><strong id="atc-sp-lat">—</strong><small>ms</small></div>',
-            '      </div>',
-            '      <progress id="atc-sp-progress" class="air-atc-progress" value="0" max="100"></progress>',
-            '      <div class="air-atc-actions" style="margin-top:14px;">',
-            '        <button type="button" id="atc-sp-start" class="air-atc-btn is-primary">开始测速</button>',
-            '        <button type="button" id="atc-sp-stop" class="air-atc-btn" disabled>停止</button>',
-            '      </div>',
-            '    </div>',
-            '  </div>',
             /* —— DIAG 诊断工模（自研白盒替代 engpc） —— */
             '  <div class="air-atc-pane" data-atc-pane="diag">',
             '    <div class="air-atc-card">',
@@ -255,12 +246,31 @@
         $('atc-st-pci').addEventListener('input', function () { state.station.pci = this.value.trim(); });
 
         /* AT 调试 */
-        $('atc-imei').addEventListener('input', function () {
-            state.imei = this.value.trim();
-            state.cmd = state.imei ? ('AT+SPIMEI=0,"' + state.imei + '"') : '';
-            $('atc-cmd').value = state.cmd;
+        function applyImei(slot, inputId) {
+            var val = ($(inputId).value || '').trim();
+            if (!/^\d{15}$/.test(val)) {
+                say('atc-at-status', '请输入 15 位纯数字 IMEI', 'err');
+                return;
+            }
+            if (!confirm('修改 IMEI 后必须重启设备才能生效！\n确认修改 IMEI ' + (slot === 0 ? '1' : '2') + ' 为 ' + val + ' 吗？')) return;
+            var cmd = 'AT+SPIMEI=' + slot + ',"' + val + '"';
+            state.cmd = cmd;
+            $('atc-cmd').value = cmd;
+            runAt();
+        }
+        $('atc-imei1-btn').addEventListener('click', function () { applyImei(0, 'atc-imei1'); });
+        $('atc-imei2-btn').addEventListener('click', function () { applyImei(2, 'atc-imei2'); });
+        Array.prototype.forEach.call(document.querySelectorAll('#atc-quick-cmds [data-at-cmd]'), function (btn) {
+            btn.addEventListener('click', function () {
+                state.cmd = btn.getAttribute('data-at-cmd') || '';
+                $('atc-cmd').value = state.cmd;
+                runAt();
+            });
         });
         $('atc-cmd').addEventListener('input', function () { state.cmd = this.value; });
+        $('atc-cmd').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); runAt(); }
+        });
         $('atc-at-run').addEventListener('click', runAt);
         $('atc-at-clear').addEventListener('click', function () {
             $('atc-out').textContent = ''; say('atc-at-status', '已清空输出');
@@ -270,13 +280,6 @@
         $('atc-sms-to').addEventListener('input', function () { state.sms.to = this.value.trim(); });
         $('atc-sms-text').addEventListener('input', function () { state.sms.text = this.value.trim(); });
         $('atc-sms-send').addEventListener('click', sendSms);
-
-        /* 测速 */
-        $('atc-sp-start').addEventListener('click', runIpi6SpeedTest);
-        
-        $('atc-sp-stop').addEventListener('click', function () {
-            stopIpi6SpeedTest();
-        });
 
         /* DIAG 诊断工模 (自研替代 engpc) */
         $('atc-diag-ping-btn').addEventListener('click', runDiagPing);
@@ -557,175 +560,6 @@
         }).finally(function () { btn.disabled = false; });
     }
 
-    /* ---------- 测速 ---------- */
-    function num(v, digits) {
-        return (typeof v === 'number' && isFinite(v)) ? v.toFixed(digits) : '—';
-    }
-
-    /* 接口的 download_mbps / upload_mbps 单位其实是 Mbps（比特/秒），要 ÷8 才是 MB/s */
-    function rate(v) {
-        return (typeof v === 'number' && isFinite(v)) ? (v / 8).toFixed(2) : '—';
-    }
-
-            /* ---------- ipi6.com 真实流式多并发测速引擎 (测准公网带宽) ---------- */
-    var speedRunning = false;
-    var speedAbort = null;
-
-    async function pingLatency() {
-        var samples = [];
-        for (var i = 0; i < 3; i++) {
-            var t0 = performance.now();
-            try {
-                await fetch('https://speed.cloudflare.com/__down?bytes=0&ts=' + Date.now() + Math.random(), {
-                    cache: 'no-store',
-                    mode: 'cors',
-                    signal: AbortSignal.timeout(2000)
-                });
-                samples.push(performance.now() - t0);
-            } catch (e) {
-                try {
-                    var t1 = performance.now();
-                    await fetch('https://res.wx.qq.com/a/wx_fed/assets/res/NTI4MWU5.ico?ts=' + Date.now(), { mode: 'no-cors', cache: 'no-store' });
-                    samples.push(performance.now() - t1);
-                } catch (_) {}
-            }
-        }
-        if (!samples.length) return 99;
-        samples.sort(function(a, b){ return a - b; });
-        return Math.round(samples[Math.floor(samples.length / 2)]);
-    }
-
-    async function runIpi6SpeedTest() {
-        if (speedRunning) return;
-        speedRunning = true;
-        speedAbort = new AbortController();
-
-        var btnStart = $('atc-sp-start');
-        var btnStop = $('atc-sp-stop');
-        var stateEl = $('atc-speed-state');
-        var progEl = $('atc-sp-progress');
-        var downEl = $('atc-sp-down');
-        var upEl = $('atc-sp-up');
-        var latEl = $('atc-sp-lat');
-
-        if (btnStart) btnStart.disabled = true;
-        if (btnStop) btnStop.disabled = false;
-        if (stateEl) stateEl.textContent = '测试延迟中...';
-        if (progEl) progEl.value = 5;
-        if (downEl) downEl.textContent = '0.00';
-        if (upEl) upEl.textContent = '0.00';
-        if (latEl) latEl.textContent = '—';
-
-        // 1. 测延迟
-        var lat = await pingLatency();
-        if (latEl) latEl.textContent = lat;
-        if (!speedRunning) return;
-
-        // 2. 测下载 (4 并发 Worker 流式拉取 Cloudflare 边缘大文件，完全对齐 ipi6.com)
-        if (stateEl) stateEl.textContent = '正在测下载...';
-        if (progEl) progEl.value = 15;
-
-        var durationMs = 8000;
-        var dlStart = performance.now();
-        var dlBytes = 0;
-        var dlTimer = setInterval(function() {
-            var elapsed = Math.max(0.2, (performance.now() - dlStart) / 1000);
-            var mbps = ((dlBytes * 8) / elapsed / 1000000);
-            if (downEl) downEl.textContent = mbps.toFixed(2);
-            if (progEl) progEl.value = Math.min(60, 15 + Math.round((elapsed / (durationMs / 1000)) * 45));
-        }, 150);
-
-        async function dlWorker() {
-            while (speedRunning && (performance.now() - dlStart < durationMs)) {
-                try {
-                    var r = await fetch('https://speed.cloudflare.com/__down?bytes=25000000&ts=' + Date.now() + Math.random(), {
-                        cache: 'no-store',
-                        mode: 'cors',
-                        signal: speedAbort.signal
-                    });
-                    if (!r.body) break;
-                    var reader = r.body.getReader();
-                    while (speedRunning) {
-                        var chunk = await reader.read();
-                        if (chunk.done) break;
-                        if (chunk.value) dlBytes += chunk.value.byteLength;
-                        if (performance.now() - dlStart >= durationMs) break;
-                    }
-                } catch(e) {
-                    break;
-                }
-            }
-        }
-
-        await Promise.all([dlWorker(), dlWorker(), dlWorker(), dlWorker()]);
-        clearInterval(dlTimer);
-        var finalElapsed = Math.max(0.2, (performance.now() - dlStart) / 1000);
-        var finalDl = ((dlBytes * 8) / finalElapsed / 1000000);
-        if (downEl) downEl.textContent = finalDl.toFixed(2);
-        if (!speedRunning) return;
-
-        // 3. 测上传 (分块并发推流)
-        if (stateEl) stateEl.textContent = '正在测上传...';
-        if (progEl) progEl.value = 65;
-
-        var ulStart = performance.now();
-        var ulBytes = 0;
-        var ulDurationMs = 6000;
-        var payload = new Uint8Array(256 * 1024); // 256KB 切片
-        for (var i = 0; i < payload.length; i += 4096) payload[i] = 42;
-        var blob = new Blob([payload]);
-
-        var ulTimer = setInterval(function() {
-            var elapsed = Math.max(0.2, (performance.now() - ulStart) / 1000);
-            var mbps = ((ulBytes * 8) / elapsed / 1000000);
-            if (upEl) upEl.textContent = mbps.toFixed(2);
-            if (progEl) progEl.value = Math.min(98, 65 + Math.round((elapsed / (ulDurationMs / 1000)) * 33));
-        }, 150);
-
-        async function ulWorker() {
-            while (speedRunning && (performance.now() - ulStart < ulDurationMs)) {
-                try {
-                    await fetch('https://speed.cloudflare.com/__up', {
-                        method: 'POST',
-                        body: blob,
-                        cache: 'no-store',
-                        mode: 'cors',
-                        signal: speedAbort.signal
-                    });
-                    ulBytes += blob.size;
-                } catch(e) {
-                    break;
-                }
-            }
-        }
-
-        await Promise.all([ulWorker(), ulWorker(), ulWorker()]);
-        clearInterval(ulTimer);
-        var finalUlElapsed = Math.max(0.2, (performance.now() - ulStart) / 1000);
-        var finalUl = ((ulBytes * 8) / finalUlElapsed / 1000000);
-        if (upEl) upEl.textContent = finalUl.toFixed(2);
-
-        // 完成
-        if (progEl) progEl.value = 100;
-        if (stateEl) stateEl.textContent = '测速完成';
-        if (btnStart) btnStart.disabled = false;
-        if (btnStop) btnStop.disabled = true;
-        speedRunning = false;
-    }
-
-    function stopIpi6SpeedTest() {
-        speedRunning = false;
-        if (speedAbort) {
-            try { speedAbort.abort(); } catch(_) {}
-        }
-        var stateEl = $('atc-speed-state');
-        if (stateEl) stateEl.textContent = '已停止';
-        var btnStart = $('atc-sp-start');
-        var btnStop = $('atc-sp-stop');
-        if (btnStart) btnStart.disabled = false;
-        if (btnStop) btnStop.disabled = true;
-    }
-
     /* ---------- 轮询与生命周期 ---------- */
     function isAtcVisible() {
         var sec = $('atweb-section');
@@ -753,7 +587,6 @@
     document.addEventListener('visibilitychange', function () {
         if (document.hidden) {
             stopNetPoll();
-            clearTimeout(speedTimer);
         } else if (isAtcVisible()) {
             startNetPoll();
             loadBand();

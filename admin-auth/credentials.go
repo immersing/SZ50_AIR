@@ -102,14 +102,22 @@ func credentialsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// 验证当前密码
+	ip := clientIP(r)
+	if blocked, _ := isAuthBlocked(ip); blocked {
+		w.WriteHeader(http.StatusTooManyRequests)
+		_, _ = w.Write([]byte(`{"error":"尝试过于频繁，请稍后再试"}`))
+		return
+	}
 	gotOld := sha256.Sum256([]byte(in.OldPassword))
 	_, wantP := credHashes()
 	if subtle.ConstantTimeCompare(gotOld[:], wantP[:]) != 1 {
+		recordAuthFailure(ip)
 		time.Sleep(150 * time.Millisecond) // 与登录失败一致的延迟，避免爆破
 		w.WriteHeader(http.StatusForbidden)
 		_, _ = w.Write([]byte(`{"error":"当前密码不正确"}`))
 		return
 	}
+	resetAuthFailure(ip)
 
 	// 校验新凭据
 	newPwd := in.NewPassword

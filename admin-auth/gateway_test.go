@@ -1,5 +1,5 @@
 package main
-import("io";"net/http";"net/http/httptest";"strings";"testing")
+import("io";"net/http";"net/http/httptest";"strings";"testing";"time")
 func TestAuthenticationBoundary(t *testing.T){
  calls:=0
  upstream:=httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){calls++;if r.Header.Get("Authorization")!="" {t.Error("credentials forwarded")};w.Write([]byte("backend"))}));defer upstream.Close()
@@ -60,5 +60,91 @@ func TestProxyPortPassThrough(t *testing.T){
  h.ServeHTTP(w,r)
  if w.Code!=200 || w.Body.String()!="ttyd-terminal-content"{
   t.Fatalf("expected ttyd-terminal-content from upstream, got %d %s", w.Code, w.Body.String())
+ }
+}
+
+func TestRateLimiterAndTokenRevocation(t *testing.T){
+ h:=portalHandler(credentials{"admin","test-password"},"http://127.0.0.1:1","")
+ // 测试单个令牌登出即失效
+ tok:=sessionToken(time.Now().Add(time.Hour),roleAdmin)
+ r1:=httptest.NewRequest("GET","/air-api/whoami",nil)
+ r1.AddCookie(&http.Cookie{Name:sessionName,Value:tok})
+ w1:=httptest.NewRecorder();h.ServeHTTP(w1,r1)
+ if w1.Code!=200{t.Fatalf("expected 200 before logout, got %d",w1.Code)}
+
+ rOut:=httptest.NewRequest("POST","/air-logout",nil)
+ rOut.AddCookie(&http.Cookie{Name:sessionName,Value:tok})
+ wOut:=httptest.NewRecorder();h.ServeHTTP(wOut,rOut)
+ if wOut.Code!=204{t.Fatalf("expected 204 on logout, got %d",wOut.Code)}
+
+ r2:=httptest.NewRequest("GET","/air-api/whoami",nil)
+ r2.AddCookie(&http.Cookie{Name:sessionName,Value:tok})
+ w2:=httptest.NewRecorder();h.ServeHTTP(w2,r2)
+ if w2.Code!=401{t.Fatalf("expected 401 after token revoked, got %d",w2.Code)}
+
+ // 测试同一 IP 连续错误 5 次后触发 429 锁定，且不误伤未携带凭据的请求
+ ip:="192.0.2.99:12345"
+ resetAuthFailure("192.0.2.99")
+ defer resetAuthFailure("192.0.2.99")
+ for i:=0;i<5;i++{
+  rb:=httptest.NewRequest("GET","/air-api/whoami",nil)
+  rb.RemoteAddr=ip
+  rb.SetBasicAuth("admin","bad-pass")
+  wb:=httptest.NewRecorder();h.ServeHTTP(wb,rb)
+  if wb.Code!=401{t.Fatalf("expected 401 before lock at #%d, got %d",i,wb.Code)}
+ }
+ rLock:=httptest.NewRequest("GET","/air-api/whoami",nil)
+ rLock.RemoteAddr=ip
+ rLock.SetBasicAuth("admin","test-password")
+ wLock:=httptest.NewRecorder();h.ServeHTTP(wLock,rLock)
+ if wLock.Code!=429{t.Fatalf("expected 429 when locked, got %d",wLock.Code)}
+}
+
+func TestATEngineValidationAndXrayIPv4Only(t *testing.T){
+ h:=portalHandler(credentials{"admin","test-password"},"http://127.0.0.1:1","")
+ // 空频段集合应被拦截（400）
+ rBand:=httptest.NewRequest("POST","/api/set/band/lock",strings.NewReader(`{"N41":false}`))
+ rBand.SetBasicAuth("admin","test-password")
+ wBand:=httptest.NewRecorder();h.ServeHTTP(wBand,rBand)
+ if wBand.Code!=200 || !strings.Contains(wBand.Body.String(),`"Code":400`){
+  t.Fatalf("expected Code 400 for empty band lock, got %d %s",wBand.Code,wBand.Body.String())
+ }
+ // 非数字锁小区参数应被拦截（400）
+ rSt:=httptest.NewRequest("POST","/api/set/station/lock",strings.NewReader(`{"Technology":"nr","ARFCN":"abc","PCI":"12"}`))
+ rSt.SetBasicAuth("admin","test-password")
+ wSt:=httptest.NewRecorder();h.ServeHTTP(wSt,rSt)
+ if wSt.Code!=200 || !strings.Contains(wSt.Body.String(),`"Code":400`){
+  t.Fatalf("expected Code 400 for invalid ARFCN, got %d %s",wSt.Code,wSt.Body.String())
+ }
+ // 验证 Xray transparent-tcp 与 dns-in 显式绑定 0.0.0.0 避免 IPv6 公网暴露
+ cfg:=buildXrayConfig(&ParsedOutbound{Config:map[string]interface{}{"tag":"proxy","protocol":"freedom"}},"bypass_cn",nil,false)
+ inbounds,ok:=cfg["inbounds"].([]map[string]interface{})
+ if !ok || len(inbounds)<2{t.Fatalf("unexpected inbounds")}
+ for _,inb:=range inbounds{
+  if inb["tag"]=="transparent-tcp" || inb["tag"]=="dns-in"{
+   if inb["listen"]!="0.0.0.0"{t.Fatalf("%v listen expected 0.0.0.0, got %v",inb["tag"],inb["listen"])}
+  }
+ }
+}
+
+func TestBandMaskCodecMatchesOfficial8080(t *testing.T){
+ nums,ok:=parseSplbandNums("+SPLBAND: 0,482,0,149,0\r\nOK\r\n")
+ if !ok || len(nums)<4 || nums[1]!=482 || nums[3]!=149{
+  t.Fatalf("unexpected parseSplbandNums: %v %v",nums,ok)
+ }
+ bands:=map[string]bool{}
+ decodeLteMask(nums[1],nums[3],bands)
+ if !bands["TDD_41"] || !bands["TDD_34"] || !bands["FDD_01"] || !bands["FDD_08"] || bands["FDD_28"] || bands["FDD_02"]{
+  t.Fatalf("unexpected lte decode: %+v",bands)
+ }
+ decodeNrMask(0x201,0x110,bands)
+ if !bands["N28"] || !bands["N01"] || !bands["N41"] || !bands["N78"] || bands["N77"] || bands["N79"]{
+  t.Fatalf("unexpected nr decode: %+v",bands)
+ }
+ body:=make(map[string]interface{},len(bands))
+ for k,v:=range bands{body[k]=v}
+ tdd,fdd,nr0,nr2,enabled:=encodeBandMasks(body)
+ if tdd!=482 || fdd!=149 || nr0!=0x201 || nr2!=0x110 || enabled==0{
+  t.Fatalf("roundtrip mismatch: tdd=%d fdd=%d nr0=%#x nr2=%#x enabled=%d",tdd,fdd,nr0,nr2,enabled)
  }
 }

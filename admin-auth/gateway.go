@@ -32,11 +32,153 @@ const (
 	roleAdmin   = "admin"
 	roleVisitor = "visitor"
 )
-// Shared across ports; a process restart（或修改密码）invalidates previous sessions.
+// sessionKey 与吊销表、登录防爆破限流器共享于所有网关端口
 var (
  sessionKeyMu sync.RWMutex
  sessionKey = newSessionKey()
+
+ revokedMu     sync.Mutex
+ revokedTokens = make(map[[32]byte]int64)
 )
+
+const (
+ maxAuthFailures   = 5
+ authFailWindow    = 5 * time.Minute
+ authLockDuration  = 60 * time.Second
+ maxRevokedEntries = 256
+)
+
+type authFailRecord struct {
+ count       int
+ windowStart time.Time
+ lockedUntil time.Time
+}
+
+var authLimiter = struct {
+ mu      sync.Mutex
+ records map[string]*authFailRecord
+}{
+ records: make(map[string]*authFailRecord),
+}
+
+func clientIP(r *http.Request) string {
+ host, _, err := net.SplitHostPort(strings.TrimSpace(r.RemoteAddr))
+ if err == nil && host != "" {
+  return host
+ }
+ if r.RemoteAddr != "" {
+  return r.RemoteAddr
+ }
+ return "unknown"
+}
+
+func isAuthBlocked(ip string) (bool, time.Duration) {
+ now := time.Now()
+ authLimiter.mu.Lock()
+ defer authLimiter.mu.Unlock()
+ rec, ok := authLimiter.records[ip]
+ if !ok {
+  return false, 0
+ }
+ if !rec.lockedUntil.IsZero() && now.Before(rec.lockedUntil) {
+  return true, time.Until(rec.lockedUntil)
+ }
+ if now.Sub(rec.windowStart) > authFailWindow {
+  delete(authLimiter.records, ip)
+ }
+ return false, 0
+}
+
+func recordAuthFailure(ip string) {
+ now := time.Now()
+ authLimiter.mu.Lock()
+ defer authLimiter.mu.Unlock()
+ if len(authLimiter.records) > 256 {
+  for k, v := range authLimiter.records {
+   if now.After(v.lockedUntil) && now.Sub(v.windowStart) > authFailWindow {
+    delete(authLimiter.records, k)
+   }
+  }
+ }
+ rec, ok := authLimiter.records[ip]
+ if !ok || now.Sub(rec.windowStart) > authFailWindow {
+  authLimiter.records[ip] = &authFailRecord{count: 1, windowStart: now}
+  return
+ }
+ rec.count++
+ if rec.count >= maxAuthFailures {
+  rec.lockedUntil = now.Add(authLockDuration)
+ }
+}
+
+func resetAuthFailure(ip string) {
+ authLimiter.mu.Lock()
+ delete(authLimiter.records, ip)
+ authLimiter.mu.Unlock()
+}
+
+func revokeSessionToken(token string) {
+ if token == "" {
+  return
+ }
+ parts := strings.Split(token, ".")
+ if len(parts) != 2 {
+  return
+ }
+ raw, err := base64.RawURLEncoding.DecodeString(parts[0])
+ if err != nil {
+  return
+ }
+ _, stamp, found := strings.Cut(string(raw), "|")
+ if !found {
+  return
+ }
+ exp, err := strconv.ParseInt(stamp, 10, 64)
+ if err != nil {
+  return
+ }
+ nowUnix := time.Now().Unix()
+ if exp <= nowUnix {
+  return
+ }
+ sum := sha256.Sum256([]byte(token))
+ revokedMu.Lock()
+ defer revokedMu.Unlock()
+ for k, v := range revokedTokens {
+  if v <= nowUnix {
+   delete(revokedTokens, k)
+  }
+ }
+ if len(revokedTokens) >= maxRevokedEntries {
+  // 容量上限时清理最早到期的条目
+  var oldestKey [32]byte
+  var oldestExp int64 = 1<<62 - 1
+  for k, v := range revokedTokens {
+   if v < oldestExp {
+    oldestExp = v
+    oldestKey = k
+   }
+  }
+  delete(revokedTokens, oldestKey)
+ }
+ revokedTokens[sum] = exp
+}
+
+func isTokenRevoked(token string) bool {
+ sum := sha256.Sum256([]byte(token))
+ nowUnix := time.Now().Unix()
+ revokedMu.Lock()
+ defer revokedMu.Unlock()
+ exp, ok := revokedTokens[sum]
+ if !ok {
+  return false
+ }
+ if exp <= nowUnix {
+  delete(revokedTokens, sum)
+  return false
+ }
+ return true
+}
 func newSessionKey() []byte {
  key := make([]byte, 32)
  // 优先读 /dev/urandom：这类设备冷启动时内核熵池尚未初始化，
@@ -82,6 +224,7 @@ func sessionRole(r *http.Request) (string,bool) {
  remaining:=time.Until(expires)
  if remaining<=0 || remaining>sessionDuration+time.Minute{return "",false}
  if !hmac.Equal([]byte(cookie.Value),[]byte(sessionToken(expires,role))){return "",false}
+ if isTokenRevoked(cookie.Value) { return "", false }
  return role,true
 }
 func validSession(r *http.Request) bool { _,ok:=sessionRole(r);return ok }
@@ -142,8 +285,22 @@ func createAuthHandler(c credentials, upstream, api string, isWebPortal bool) ht
   match := subtle.ConstantTimeCompare(wantU[:],gotU[:]) & subtle.ConstantTimeCompare(wantP[:],gotP[:])
   hasSession:=validSession(r)
   role,_:=sessionRole(r)
-  if !hasSession && ok && match == 1 { role = roleAdmin } // Basic 凭据（API / 命令行客户端）等同管理员
+  ip := clientIP(r)
+  if !hasSession && ok {
+   if blocked, wait := isAuthBlocked(ip); blocked {
+    w.Header().Set("Retry-After", strconv.Itoa(int(wait.Seconds())+1))
+    http.Error(w, "Too many failed login attempts", http.StatusTooManyRequests)
+    return
+   }
+  }
+  if !hasSession && ok && match == 1 {
+   resetAuthFailure(ip)
+   role = roleAdmin // Basic 凭据（API / 命令行客户端）等同管理员
+  }
   if !hasSession && (!ok || match != 1) {
+   if ok && match != 1 {
+    recordAuthFailure(ip)
+   }
    // 浏览器导航/iframe：跳到自建登录页，输错时页面上能给提示（原生弹框做不到）
    if wantsHTML(r) { http.Redirect(w,r,loginPath+"?next="+url.QueryEscape(r.URL.RequestURI()),http.StatusFound); return }
    time.Sleep(150*time.Millisecond)

@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f5f7fb"><title>网络概览 · SZ50 AIR</title><script>(function(){var t=localStorage.getItem('air-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.setAttribute('data-theme','dark');}})();</script><link rel="stylesheet" href="/layui/css/layui.css"><link rel="stylesheet" href="/air-ui.css?v=2.71"><link rel="stylesheet" href="/air-overview.css?v=2.26"><link rel="stylesheet" href="/air-monitor.css?v=2.28"><link rel="stylesheet" href="/air-trend.css?v=2.27"><script src="/layui/layui.js"></script><link rel="stylesheet" href="/air-devices.css?v=2.28"><link rel="stylesheet" href="/air-proxy.css?v=3.9"><link rel="stylesheet" href="/air-charge.css?v=2.6"><link rel="stylesheet" href="/air-inner.css?v=2.31"><link rel="stylesheet" href="/air-system.css?v=1.17"><link rel="stylesheet" href="/air-page-sim.css?v=2.0"><link rel="stylesheet" href="/air-page-wifi.css?v=2.1"><link rel="stylesheet" href="/air-page-liuliang.css?v=2.10"><link rel="stylesheet" href="/air-wifi-radar.css?v=2.30"><link rel="stylesheet" href="/air-cell-radar.css?v=1.1"><link rel="stylesheet" href="/air-consistency.css?v=3.7"><link rel="stylesheet" href="/air-atconsole.css?v=3.0"><link rel="stylesheet" href="/air-vps.css?v=1.0"><link rel="stylesheet" href="/air-dark.css?v=1.35"><link rel="stylesheet" href="/air-role.css?v=1.2"></head><body><canvas id="air-bg"></canvas><svg class="symbol-library" aria-hidden="true"><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 8.5a15 15 0 0 1 18 0M6 12a10 10 0 0 1 12 0M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r=".7"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></symbol><symbol id="i-brand-logo" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 7.5 7.5 12 2 12C7.5 12 12 16.5 12 22C12 16.5 16.5 12 22 12C16.5 12 12 7.5 12 2Z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol><symbol id="i-sim" viewBox="0 0 24 24"><path d="M8 3h9a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6z"/><rect x="8" y="10" width="8" height="7" rx="1"/><path d="M12 10v7M8 13.5h8"/></symbol><symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="3"/><path d="M23 10v4M6 10v4M9 10v4M12 10v4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-5 4 2 4-7"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m7 0h4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="currentColor" stroke="none"/><circle cx="16" cy="17" r="3" fill="currentColor" stroke="none"/></symbol><symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 19v-3m5 3v-7m5 7V8m5 11V4"/></symbol><symbol id="i-temp" viewBox="0 0 24 24"><path d="M9 14.5V5a3 3 0 0 1 6 0v9.5a5 5 0 1 1-6 0Z"/><path d="M12 7v10"/><circle cx="12" cy="18" r="1.5"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6m-5 5a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5c0 6 9 11 9 11s9-5 9-11V6Z"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r=".8" fill="currentColor" stroke="none"/><circle cx="7" cy="16.5" r=".8" fill="currentColor" stroke="none"/><path d="M11 7.5h6M11 16.5h6"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.5 5.6h3"/><circle cx="12" cy="18.2" r=".75"/></symbol><symbol id="i-tower" viewBox="0 0 24 24"><circle cx="12" cy="7" r="2"/><path d="m12 9-4 12m4-12 4 12M9 17h6M6 3a8 8 0 0 0 0 8m12-8a8 8 0 0 1 0 8"/></symbol><symbol id="i-chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></symbol><symbol id="i-compress" viewBox="0 0 24 24"><path d="M20 10h-6V4M20 10l-7-7M4 14h6v6M4 14l7 7"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7m2.3 5.9a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m-1 0v14a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V6"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 7V2m6 5V2M6 7h12v4a6 6 0 0 1-12 0V7Z"/></symbol><symbol id="i-laptop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></symbol><symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M12 19h4.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H12"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5m5 5H9"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M15.1 14c.2-.8.9-1.7 1.5-2.5A5.5 5.5 0 1 0 7.4 11.5c.6.8 1.3 1.7 1.5 2.5"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol></svg>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f5f7fb"><title>网络概览 · SZ50 AIR</title><script>(function(){var t=localStorage.getItem('air-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.setAttribute('data-theme','dark');}})();</script><link rel="stylesheet" href="/layui/css/layui.css"><link rel="stylesheet" href="/air-ui.css?v=2.71"><link rel="stylesheet" href="/air-overview.css?v=2.26"><link rel="stylesheet" href="/air-monitor.css?v=2.28"><link rel="stylesheet" href="/air-trend.css?v=2.27"><script src="/layui/layui.js"></script><link rel="stylesheet" href="/air-devices.css?v=2.28"><link rel="stylesheet" href="/air-proxy.css?v=3.9"><link rel="stylesheet" href="/air-charge.css?v=2.6"><link rel="stylesheet" href="/air-inner.css?v=2.31"><link rel="stylesheet" href="/air-system.css?v=1.18"><link rel="stylesheet" href="/air-page-sim.css?v=2.0"><link rel="stylesheet" href="/air-page-wifi.css?v=2.1"><link rel="stylesheet" href="/air-page-liuliang.css?v=2.10"><link rel="stylesheet" href="/air-wifi-radar.css?v=2.30"><link rel="stylesheet" href="/air-cell-radar.css?v=1.1"><link rel="stylesheet" href="/air-consistency.css?v=3.7"><link rel="stylesheet" href="/air-atconsole.css?v=3.0"><link rel="stylesheet" href="/air-vps.css?v=1.0"><link rel="stylesheet" href="/air-dark.css?v=1.35"><link rel="stylesheet" href="/air-role.css?v=1.2"></head><body><canvas id="air-bg"></canvas><svg class="symbol-library" aria-hidden="true"><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 8.5a15 15 0 0 1 18 0M6 12a10 10 0 0 1 12 0M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r=".7"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></symbol><symbol id="i-brand-logo" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 7.5 7.5 12 2 12C7.5 12 12 16.5 12 22C12 16.5 16.5 12 22 12C16.5 12 12 7.5 12 2Z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol><symbol id="i-sim" viewBox="0 0 24 24"><path d="M8 3h9a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6z"/><rect x="8" y="10" width="8" height="7" rx="1"/><path d="M12 10v7M8 13.5h8"/></symbol><symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="3"/><path d="M23 10v4M6 10v4M9 10v4M12 10v4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-5 4 2 4-7"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m7 0h4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="currentColor" stroke="none"/><circle cx="16" cy="17" r="3" fill="currentColor" stroke="none"/></symbol><symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 19v-3m5 3v-7m5 7V8m5 11V4"/></symbol><symbol id="i-temp" viewBox="0 0 24 24"><path d="M9 14.5V5a3 3 0 0 1 6 0v9.5a5 5 0 1 1-6 0Z"/><path d="M12 7v10"/><circle cx="12" cy="18" r="1.5"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6m-5 5a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5c0 6 9 11 9 11s9-5 9-11V6Z"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r=".8" fill="currentColor" stroke="none"/><circle cx="7" cy="16.5" r=".8" fill="currentColor" stroke="none"/><path d="M11 7.5h6M11 16.5h6"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.5 5.6h3"/><circle cx="12" cy="18.2" r=".75"/></symbol><symbol id="i-tower" viewBox="0 0 24 24"><circle cx="12" cy="7" r="2"/><path d="m12 9-4 12m4-12 4 12M9 17h6M6 3a8 8 0 0 0 0 8m12-8a8 8 0 0 1 0 8"/></symbol><symbol id="i-chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></symbol><symbol id="i-compress" viewBox="0 0 24 24"><path d="M20 10h-6V4M20 10l-7-7M4 14h6v6M4 14l7 7"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7m2.3 5.9a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m-1 0v14a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V6"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 7V2m6 5V2M6 7h12v4a6 6 0 0 1-12 0V7Z"/></symbol><symbol id="i-laptop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></symbol><symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M12 19h4.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H12"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5m5 5H9"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M15.1 14c.2-.8.9-1.7 1.5-2.5A5.5 5.5 0 1 0 7.4 11.5c.6.8 1.3 1.7 1.5 2.5"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol></svg>
 
 
 
@@ -22,7 +22,7 @@
 
 
 
- <ul class="nav-menu"><li class="nav-caption">工作台</li><li><a href="#dashboard" data-section="dashboard"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>网络概览</span></a></li><li><a href="#monitor" data-section="monitor"><svg class="icon" aria-hidden="true"><use href="#i-temp"/></svg><span>状态监测</span></a></li><li><a href="#clashweb" data-section="clashweb"><svg class="icon" aria-hidden="true"><use href="#i-sim"/></svg><span>网络与 SIM</span></a></li><li><a href="#usbmodeweb" data-section="usbmodeweb"><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg><span>Wi-Fi 设置</span></a></li><li><a href="#devices" data-section="devices"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span>连接设备</span></a></li><li><a href="#tfcweb" data-section="tfcweb"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span>流量管理</span></a></li><li class="nav-caption">设备工具</li><li><a href="#proxyweb" data-section="proxyweb"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>代理设置</span></a></li><li><a href="#vpsweb" data-section="vpsweb"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg><span>VPS 运维</span></a></li><li><a href="#chargeweb" data-section="chargeweb"><svg class="icon" aria-hidden="true"><use href="#i-battery"/></svg><span>电池设置</span></a></li><li><a href="#atweb" data-section="atweb"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>AT 控制台</span></a></li><li><a href="#terminalweb" data-section="terminalweb"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><span>网页终端</span></a></li><li><a href="#atcommand" data-section="atcommand"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span>快捷调试</span></a></li><li><a href="#clashui" data-section="clashui"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg><span>系统设置</span></a></li></ul>
+ <ul class="nav-menu"><li class="nav-caption">工作台</li><li><a href="#dashboard" data-section="dashboard"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>网络概览</span></a></li><li><a href="#monitor" data-section="monitor"><svg class="icon" aria-hidden="true"><use href="#i-temp"/></svg><span>状态监测</span></a></li><li><a href="#clashweb" data-section="clashweb"><svg class="icon" aria-hidden="true"><use href="#i-sim"/></svg><span>网络与 SIM</span></a></li><li><a href="#usbmodeweb" data-section="usbmodeweb"><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg><span>Wi-Fi 设置</span></a></li><li><a href="#devices" data-section="devices"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span>连接设备</span></a></li><li><a href="#tfcweb" data-section="tfcweb"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span>流量管理</span></a></li><li class="nav-caption">设备工具</li><li><a href="#proxyweb" data-section="proxyweb"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>代理设置</span></a></li><li><a href="#vpsweb" data-section="vpsweb"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg><span>VPS 运维</span></a></li><li><a href="#chargeweb" data-section="chargeweb"><svg class="icon" aria-hidden="true"><use href="#i-battery"/></svg><span>电池设置</span></a></li><li><a href="#atweb" data-section="atweb"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>AT 控制台</span></a></li><li><a href="#terminalweb" data-section="terminalweb"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><span>网页终端</span></a></li><li><a href="#clashui" data-section="clashui"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg><span>系统设置</span></a></li></ul>
 
 
 
@@ -103,11 +103,6 @@
 
 
    <article class="info-card"><div class="card-header"><div class="card-heading"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg><div><div class="card-title">蜂窝网络与基站</div></div></div><button class="text-link" data-section="clashweb">网络设置<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div><div class="signal-metrics"><div><small>频段 BAND</small><b id="Band">--</b></div><div><small>小区 PCI</small><b id="PCI">--</b></div><div><small>频道 ARFCN</small><b id="ARFCN">--</b></div></div>
-   <div class="quick-lock-toolbar">
-       <button type="button" class="quick-lock-btn" id="btn-quick-lock-5g" title="仅锁定 5G NR 高速频段 (N78/N41)，杜绝回退 4G 拥堵频段"><svg class="ui-ico"><use href="#i-bolt"/></svg> 锁 5G 极速</button>
-       <button type="button" class="quick-lock-btn" id="btn-quick-lock-cell" title="锁定当前连接的物理小区 PCI 与频点，防止跳基站"><svg class="ui-ico"><use href="#i-lock"/></svg> 锁定当前小区</button>
-       <button type="button" class="quick-lock-btn" id="btn-quick-unlock-all" title="恢复全频段自动驻网与基站自选"><svg class="ui-ico"><use href="#i-globe"/></svg> 恢复全网自动</button>
-   </div>
 
 
 
@@ -4378,7 +4373,7 @@ apple.com
                     <svg class="ui-ico"><use href="#i-bolt"/></svg> NCM 模式
                 </div>
                 <div class="usb-mode-desc">
-                    现代网络控制模型，macOS / Linux / Win11 高速
+                    Win11 / macOS / Linux 免驱高速（Win10 需手动装驱动）
                 </div>
             </button>
             <button type="button" class="usb-mode-btn" id="sys-usb-ecm" onclick="switchSysUsbMode('ecm')">
@@ -4386,12 +4381,94 @@ apple.com
                     <svg class="ui-ico"><use href="#i-globe"/></svg> ECM 模式
                 </div>
                 <div class="usb-mode-desc">
-                    标准以太网模型，通用免驱兼容协议
+                    仅限 macOS / Linux 免驱兼容（Windows 不支持）
+                </div>
+            </button>
+            <button type="button" class="usb-mode-btn" id="sys-usb-mbim" onclick="switchSysUsbMode('mbim')">
+                <div class="usb-mode-name">
+                    <svg class="ui-ico"><use href="#i-signal"/></svg> MBIM 模式
+                </div>
+                <div class="usb-mode-desc">
+                    标准 5G 宽带接口，Win11 / OpenWrt 原生高速直通
                 </div>
             </button>
         </div>
         <div class="card-note" style="margin-top:14px;">
             <p><strong>说明：</strong>切换模式后，系统后台会自动执行网卡重构与网桥自愈（耗时约 2 秒），以太网将自动刷新重新获得 IP，保持全网畅通。</p>
+        </div>
+    </div>
+
+    <div class="setting-card">
+        <div class="card-header">
+            <div class="card-title-group">
+                <span class="card-icon"><svg class="ui-ico"><use href="#i-shield"/></svg></span>
+                <div>
+                    <h2 class="card-title">Wi-Fi 连接上限与访客隔离</h2>
+                    <p class="card-desc">调整最大可接入设备数量，并支持一键隔离无线访客对管理后台及内网设备的访问</p>
+                </div>
+            </div>
+        </div>
+        <div class="sys-ext-box">
+            <div class="sys-ext-row">
+                <div class="sys-ext-group">
+                    <label class="sys-ext-label">最大连接数：
+                        <select id="sys-wifi-max" class="sys-ext-select">
+                            <option value="8">8 台（默认）</option>
+                            <option value="12">12 台</option>
+                            <option value="16">16 台（最大）</option>
+                        </select>
+                    </label>
+                    <label class="sys-ext-label">
+                        <input type="checkbox" id="sys-wifi-isolate"> 开启无线访客隔离（禁访后台与无线互访）
+                    </label>
+                </div>
+                <button type="button" class="sys-ext-save-btn" onclick="saveSysWifiAdvanced()">保存生效</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="setting-card">
+        <div class="card-header">
+            <div class="card-title-group">
+                <span class="card-icon"><svg class="ui-ico"><use href="#i-bulb"/></svg></span>
+                <div>
+                    <h2 class="card-title">LED 灯语、夜间熄灯与物理按键</h2>
+                    <p class="card-desc">由网关全面接管 13 路指示灯（含代理黄灯常亮、夜间静默熄灯）及按键单按休眠 / 三击代理 / 长按关机</p>
+                </div>
+            </div>
+        </div>
+        <div class="sys-ext-box">
+            <div class="sys-ext-row">
+                <div class="sys-ext-group">
+                    <label class="sys-ext-label">
+                        <input type="checkbox" id="sys-led-off"> 立即全熄所有指示灯
+                    </label>
+                    <label class="sys-ext-label">
+                        <input type="checkbox" id="sys-led-proxy"> 开启代理时 Wi-Fi 黄灯常亮
+                    </label>
+                    <label class="sys-ext-label">
+                        <input type="checkbox" id="sys-led-night"> 夜间定时熄灯
+                    </label>
+                    <span class="sys-ext-time-range">
+                        <input type="text" id="sys-led-start" class="sys-ext-input is-time" value="23:00" maxlength="5" title="开始时间">
+                        <span>-</span>
+                        <input type="text" id="sys-led-end" class="sys-ext-input is-time" value="07:00" maxlength="5" title="结束时间">
+                    </span>
+                </div>
+            </div>
+            <div class="sys-ext-row">
+                <div class="sys-ext-group">
+                    <label class="sys-ext-label">按键交互：
+                        <select id="sys-btn-action" class="sys-ext-select">
+                            <option value="triple_proxy">短按三下开/关代理 + 单按休眠（推荐）</option>
+                            <option value="toggle_proxy">短按一下开/关代理</option>
+                            <option value="toggle_wifi">短按一下开/关 Wi-Fi 热点</option>
+                            <option value="none">保持原厂默认</option>
+                        </select>
+                    </label>
+                </div>
+                <button type="button" class="sys-ext-save-btn" onclick="saveSysLedAndKey()">保存设置</button>
+            </div>
         </div>
     </div>
 
@@ -7895,7 +7972,8 @@ function getISP(iccid) {
     }
 
     window.switchSysUsbMode = function(targetMode) {
-        if (!confirm('确定切换 USB 虚拟网卡为 ' + targetMode.toUpperCase() + ' 模式吗？\n切换过程中设备将重新枚举并在 2 秒内自动接入网桥自愈。')) return;
+        var warn = window.__sysAdbActive ? '\n⚠️ 检测到设备正启用 ADB，切换过程中 USB 会短暂重枚举断开重连。' : '';
+        if (!confirm('确定切换 USB 虚拟网卡为 ' + targetMode.toUpperCase() + ' 模式吗？\n切换过程中设备将重新枚举并在 2 秒内自动接入网桥自愈。' + warn)) return;
         var badge = document.getElementById('sys-usb-mode-badge');
         if (badge) badge.textContent = '切换中…';
         fetch('/air-api/system/usb-mode', {
@@ -7917,7 +7995,7 @@ function getISP(iccid) {
     function applySysUsbUI(curMode) {
         var badge = document.getElementById('sys-usb-mode-badge');
         if (badge) badge.textContent = curMode.toUpperCase();
-        ['rndis', 'ncm', 'ecm'].forEach(function(m){
+        ['rndis', 'ncm', 'ecm', 'mbim'].forEach(function(m){
             var btn = document.getElementById('sys-usb-' + m);
             if (btn) {
                 btn.removeAttribute('style');
@@ -7932,151 +8010,56 @@ function getISP(iccid) {
 
     function fetchSysUsbMode() {
         fetch('/air-api/system/usb-mode', {cache: 'no-store'}).then(function(r){ return r.json(); }).then(function(d){
-            if (d && d.ok && d.mode) applySysUsbUI(d.mode);
-        }).catch(function(){});
-    }
-    fetchSysUsbMode();
-})();
-
-/* 首页蜂窝网络与基站快捷锁频/锁基站控制 */
-(function initQuickLock() {
-    function apiReq(method, path, body) {
-        var opt = { method: method, headers: {'Content-Type': 'application/json'}, cache: 'no-store' };
-        if (body) opt.body = JSON.stringify(body);
-        return fetch(path, opt).then(function(r) { return r.json(); });
-    }
-
-    var btn5g = document.getElementById('btn-quick-lock-5g');
-    if (btn5g) {
-        btn5g.addEventListener('click', function() {
-            if (!confirm('确定锁定 5G 极速频段 (N78/N41) 吗？\n设备将仅在高质量 5G 频段驻网，禁止回退 4G。')) return;
-            btn5g.disabled = true;
-            btn5g.textContent = '锁定中…';
-            apiReq('GET', '/api/get/band/info').then(function(res) {
-                if (!res || res.Code !== 0 || !res.Data) throw new Error(res.Error || '获取频段失败');
-                var allBands = res.Data;
-                var payload = {};
-                for (var k in allBands) {
-                    if (k === 'NR_BAND_78' || k === 'NR_BAND_41') {
-                        payload[k] = true;
-                    } else {
-                        payload[k] = false;
-                    }
-                }
-                return apiReq('POST', '/api/set/band', payload);
-            }).then(function(res) {
-                if (res && res.Code === 0) {
-                    alert('已成功锁定 5G 极速频段 (N78/N41)！网络正在重新驻网');
-                } else {
-                    alert('锁定失败: ' + (res ? res.Error : '未知错误'));
-                }
-            }).catch(function(err) {
-                alert('请求异常: ' + err.message);
-            }).finally(function() {
-                btn5g.disabled = false;
-                btn5g.innerHTML = '<svg class="ui-ico"><use href="#i-bolt"/></svg> 锁 5G 极速';
-            });
-        });
-    }
-
-    var btnCell = document.getElementById('btn-quick-lock-cell');
-    if (btnCell) {
-        btnCell.addEventListener('click', function() {
-            var bandEl = document.getElementById('Band');
-            var arfcnEl = document.getElementById('ARFCN');
-            var pciEl = document.getElementById('PCI');
-            var band = bandEl ? bandEl.textContent.trim() : '';
-            var arfcn = arfcnEl ? arfcnEl.textContent.trim() : '';
-            var pci = pciEl ? pciEl.textContent.trim() : '';
-
-            if (!arfcn || arfcn === '--' || !pci || pci === '--') {
-                alert('当前未获取到有效的小区频点与 PCI，请稍后网络就绪后再试');
-                return;
+            if (d && d.ok && d.mode) {
+                window.__sysAdbActive = !!d.adb_active;
+                applySysUsbUI(d.mode);
             }
-
-            var tech = (band && band.toUpperCase().indexOf('N') === 0) ? 'nr' : 'lte';
-            if (!confirm('确定锁定当前小区吗？\n制式: ' + tech.toUpperCase() + '，频点: ' + arfcn + '，物理小区 PCI: ' + pci)) return;
-
-            btnCell.disabled = true;
-            btnCell.textContent = '锁定中…';
-            apiReq('POST', '/api/set/station', {
-                Technology: tech,
-                ARFCN: arfcn,
-                PCI: pci
-            }).then(function(res) {
-                if (res && res.Code === 0) {
-                    alert('已成功锁定当前物理小区！基站连接已锚定');
-                } else {
-                    alert('锁定失败: ' + (res ? res.Error : '未知错误'));
-                }
-            }).catch(function(err) {
-                alert('请求异常: ' + err.message);
-            }).finally(function() {
-                btnCell.disabled = false;
-                btnCell.innerHTML = '<svg class="ui-ico"><use href="#i-lock"/></svg> 锁定当前小区';
-            });
-        });
-    }
-
-    var btnUnlock = document.getElementById('btn-quick-unlock-all');
-    if (btnUnlock) {
-        btnUnlock.addEventListener('click', function() {
-            if (!confirm('确定解除全部锁频与锁基站，恢复全频段自动漫游吗？')) return;
-            btnUnlock.disabled = true;
-            btnUnlock.textContent = '解除中…';
-            Promise.all([
-                apiReq('POST', '/api/set/band/clear', {}).catch(function(){}),
-                apiReq('POST', '/api/set/station/clear', {}).catch(function(){})
-            ]).then(function() {
-                alert('已恢复全频段自动驻网与基站自选！');
-            }).finally(function() {
-                btnUnlock.disabled = false;
-                btnUnlock.innerHTML = '<svg class="ui-ico"><use href="#i-globe"/></svg> 恢复全网自动';
-            });
-        });
-    }
-
-    window.switchSysUsbMode = function(targetMode) {
-        if (!confirm('确定切换 USB 虚拟网卡为 ' + targetMode.toUpperCase() + ' 模式吗？\n切换过程中设备将重新枚举并在 2 秒内自动接入网桥自愈。')) return;
-        var badge = document.getElementById('sys-usb-mode-badge');
-        if (badge) badge.textContent = '切换中…';
-        fetch('/air-api/system/usb-mode', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({mode: targetMode})
-        }).then(function(r){ return r.json(); }).then(function(d){
+        }).catch(function(){});
+        fetch('/air-api/system/wifi-advanced', {cache: 'no-store'}).then(function(r){ return r.json(); }).then(function(d){
             if (d && d.ok) {
-                applySysUsbUI(targetMode);
-                alert('已切换至 ' + targetMode.toUpperCase() + ' 模式！后台已自动完成网桥自愈。');
-            } else {
-                alert('切换失败: ' + ((d && d.error) || '未知错误'));
+                var sel = document.getElementById('sys-wifi-max');
+                var iso = document.getElementById('sys-wifi-isolate');
+                if (sel && d.max_stations) sel.value = String(d.max_stations);
+                if (iso) iso.checked = !!d.guest_isolate;
             }
-        }).catch(function(err){
-            alert('请求异常: ' + err.message);
-        });
-    };
-
-    function applySysUsbUI(curMode) {
-        var badge = document.getElementById('sys-usb-mode-badge');
-        if (badge) badge.textContent = curMode.toUpperCase();
-        ['rndis', 'ncm', 'ecm'].forEach(function(m){
-            var btn = document.getElementById('sys-usb-' + m);
-            if (btn) {
-                btn.removeAttribute('style');
-                if (m === curMode) {
-                    btn.classList.add('active');
-                } else {
-                    btn.classList.remove('active');
-                }
+        }).catch(function(){});
+        fetch('/air-api/system/led', {cache: 'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+            if (d && d.ok) {
+                if (document.getElementById('sys-led-off')) document.getElementById('sys-led-off').checked = !!d.all_led_off;
+                if (document.getElementById('sys-led-night')) document.getElementById('sys-led-night').checked = !!d.night_quiet;
+                if (document.getElementById('sys-led-start') && d.night_start) document.getElementById('sys-led-start').value = d.night_start;
+                if (document.getElementById('sys-led-end') && d.night_end) document.getElementById('sys-led-end').value = d.night_end;
+                if (document.getElementById('sys-led-proxy')) document.getElementById('sys-led-proxy').checked = !!d.proxy_indicator;
+                if (document.getElementById('sys-btn-action') && d.button_action) document.getElementById('sys-btn-action').value = d.button_action;
             }
-        });
-    }
-
-    function fetchSysUsbMode() {
-        fetch('/air-api/system/usb-mode', {cache: 'no-store'}).then(function(r){ return r.json(); }).then(function(d){
-            if (d && d.ok && d.mode) applySysUsbUI(d.mode);
         }).catch(function(){});
     }
+    window.saveSysWifiAdvanced = function() {
+        var maxS = parseInt((document.getElementById('sys-wifi-max') || {}).value || '8', 10);
+        var iso = !!(document.getElementById('sys-wifi-isolate') || {}).checked;
+        fetch('/air-api/system/wifi-advanced', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({max_stations: maxS, guest_isolate: iso})
+        }).then(function(r){ return r.json(); }).then(function(d){
+            alert((d && d.ok) ? 'Wi-Fi 高级共享与隔离设置已生效！' : ('保存失败: ' + ((d && d.error) || '未知错误')));
+        }).catch(function(e){ alert('请求异常: ' + e.message); });
+    };
+    window.saveSysLedAndKey = function() {
+        var payload = {
+            all_led_off: !!(document.getElementById('sys-led-off') || {}).checked,
+            night_quiet: !!(document.getElementById('sys-led-night') || {}).checked,
+            night_start: ((document.getElementById('sys-led-start') || {}).value || '23:00').trim(),
+            night_end: ((document.getElementById('sys-led-end') || {}).value || '07:00').trim(),
+            proxy_indicator: !!(document.getElementById('sys-led-proxy') || {}).checked,
+            button_action: (document.getElementById('sys-btn-action') || {}).value || 'none'
+        };
+        fetch('/air-api/system/led', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(payload)
+        }).then(function(r){ return r.json(); }).then(function(d){
+            alert((d && d.ok) ? 'LED 灯语与按键设置已保存生效！' : ('保存失败: ' + ((d && d.error) || '未知错误')));
+        }).catch(function(e){ alert('请求异常: ' + e.message); });
+    };
     fetchSysUsbMode();
 })();
 </script><script src="/air-security.js?v=2.14"></script><script src="/air-wifi-radar.js?v=2.19"></script><script src="/air-cell-radar.js?v=1.1"></script><script src="/air-role.js?v=1.3"></script></body></html>

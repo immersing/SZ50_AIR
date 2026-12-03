@@ -1332,16 +1332,16 @@ func buildXrayConfigWithChain(outbound *ParsedOutbound, chainOutbound *ParsedOut
 		// 设为 UseIPv4 屏蔽境外 AAAA 返回，客户端直接以 IPv4 发起连接，零回退等待，瞬间秒开！
 		"dns": map[string]interface{}{
 			"queryStrategy": "UseIPv4",
-			"cacheTTL":      3600,
+			"cacheTTL":      900,
 			"servers":       dnsServers,
 		},
-		// 限制并发缓冲与空闲连接：缓冲区调至 128KB 满足 300Mbps 极速跑满，长连接空闲保持 60 秒
+		// 限制并发缓冲与空闲连接：缓冲区调至 64KB 兼顾高吞吐与 209MB 内存安全，长连接空闲保持 45 秒
 		"policy": map[string]interface{}{
 			"levels": map[string]interface{}{
 				"0": map[string]interface{}{
 					"handshake": 4,
-					"connIdle":  60,
-					"buffer":    128,
+					"connIdle":  45,
+					"buffer":    64,
 				},
 			},
 			"system": map[string]interface{}{
@@ -1352,6 +1352,7 @@ func buildXrayConfigWithChain(outbound *ParsedOutbound, chainOutbound *ParsedOut
 		"inbounds": []map[string]interface{}{
 			{
 				"tag":      "transparent-tcp",
+				"listen":   "0.0.0.0",
 				"port":     proxyTCPPort,
 				"protocol": "dokodemo-door",
 				"settings": map[string]interface{}{
@@ -1367,6 +1368,7 @@ func buildXrayConfigWithChain(outbound *ParsedOutbound, chainOutbound *ParsedOut
 			// （nonIPQuery=skip）按下面的固定目标转发到境外解析器；关隧道时这里就是统一上游。
 			{
 				"tag":      "dns-in",
+				"listen":   "0.0.0.0",
 				"port":     proxyDNSPort,
 				"protocol": "dokodemo-door",
 				"settings": map[string]interface{}{
@@ -1554,14 +1556,14 @@ func (m *proxyManager) applyLocked() error {
 		// Start proxy core in background with start-stop-daemon and memory/CPU limits
 		startCmd := exec.Command("/sbin/start-stop-daemon", "-S", "-b", "-m", "-p", m.xrayPID, "-x", binPath, "--", "run", "-c", m.configPath)
 		startCmd.Env = append(os.Environ(),
-			"GOGC=10",                // 均衡垃圾回收
-			"GOMEMLIMIT=20MiB",       // 软上限设为 20MiB，保障 300Mbps 吞吐同时严控常驻内存在 38MB 以下
+			"GOGC=8",                 // 积极垃圾回收，压低 209MB 设备的 RSS 峰值
+			"GOMEMLIMIT=16MiB",       // 软上限设为 16MiB，严控常驻物理内存远离 60MB 强杀线
 			"GOMAXPROCS=1",           // 单核并发
 			"GODEBUG=madvdontneed=1", // 关键：释放堆内存时强制向 Linux 内核立即归还物理页，避免 RSS 虚高停留
-			"xray.ray.buffer.size=4", // 射线流控缓冲 4KB（满足 300Mbps 极速吞吐）
+			"xray.ray.buffer.size=4", // 射线流控缓冲 4KB
 			"XRAY_RAY_BUFFER_SIZE=4",
-			"xray.buf.pool.size=64",
-			"XRAY_BUF_POOL_SIZE=64",
+			"xray.buf.pool.size=32",
+			"XRAY_BUF_POOL_SIZE=32",
 		)
 		if err := startCmd.Run(); err != nil {
 			return fmt.Errorf("启动 Xray 进程失败: %v", err)
@@ -1601,18 +1603,32 @@ func (m *proxyManager) applyLocked() error {
 	m.lastBypassIPs = serverIP
 	m.lastIPSync = time.Now()
 	go trafficStats.refresh()
+	if extrasManager != nil {
+		go extrasManager.syncLED()
+	}
 
 	m.lastError = ""
 	return nil
 }
 
 func resolveServerIPs(server string) string {
-	if net.ParseIP(server) != nil {
-		return server
+	server = strings.TrimSpace(server)
+	if server == "" {
+		return ""
 	}
-	ips, err := net.LookupIP(server)
+	if ip := net.ParseIP(server); ip != nil {
+		if v4 := ip.To4(); v4 != nil {
+			return v4.String()
+		}
+		// 纯 IPv6 地址不能传给 IPv4 iptables -d，否则会报 exit status 2
+		return ""
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	ips, err := (&net.Resolver{}).LookupIP(ctx, "ip4", server)
 	if err != nil || len(ips) == 0 {
-		return server
+		// 断网或解析超时时绝不返回原域名字符串，防止 iptables 卡死或报 exit status 2
+		return ""
 	}
 	seen := make(map[string]bool)
 	var ipStrs []string
@@ -1626,7 +1642,7 @@ func resolveServerIPs(server string) string {
 		}
 	}
 	if len(ipStrs) == 0 {
-		return server
+		return ""
 	}
 	return strings.Join(ipStrs, " ")
 }
@@ -1875,6 +1891,8 @@ func (m *proxyManager) checkAutoRecover() {
 		if err := m.applyLocked(); err != nil {
 			log.Printf("[Proxy-Watchdog] 代理自愈拉起失败: %v", err)
 			m.lastError = err.Error()
+			// 拉起失败后拉长冷却至 60s，避免在无网状态下高频抢占 m.mu 锁拖死后台
+			m.lastAutoRecover = time.Now().Add(35 * time.Second)
 		} else {
 			log.Printf("[Proxy-Watchdog] 代理自愈拉起成功！")
 			m.lastError = ""

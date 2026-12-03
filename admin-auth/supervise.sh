@@ -4,7 +4,7 @@
 # 限制软上限 GOMEMLIMIT=20MiB，适配 300Mbps 极速吞吐，强制归还物理页 GODEBUG=madvdontneed=1，严控在 38MB 以下。
 export GOGC=10
 export GOMEMLIMIT=20MiB
-export GOMAXPROCS=1
+export GOMAXPROCS=2
 export GODEBUG=madvdontneed=1
 export XRAY_RAY_BUFFER_SIZE=4
 export XRAY_BUF_POOL_SIZE=64

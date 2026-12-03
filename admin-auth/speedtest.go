@@ -20,6 +20,17 @@ const speedUploadBytes int64 = 16 << 20
 const speedConnections = 4
 const speedNodeName = "南航·南京"
 
+type speedNode struct {
+	Name string
+	Base string
+}
+
+var defaultSpeedNodes = []speedNode{
+	{Name: speedNodeName, Base: "http://speed.nuaa.edu.cn"},
+	{Name: "南大·南京", Base: "https://test.nju.edu.cn"},
+	{Name: "中科大·合肥", Base: "https://test.ustc.edu.cn"},
+}
+
 type speedResult struct {
 	DownloadSeconds float64   `json:"download_seconds"`
 	DownloadLimited bool      `json:"download_limited"`
@@ -42,6 +53,7 @@ type speedService struct {
 	cancel             context.CancelFunc
 	client             *http.Client
 	base               string
+	nodeName           string
 	downBytes, upBytes int64
 	warmupBytes        int64
 	downloadDuration   time.Duration
@@ -49,7 +61,7 @@ type speedService struct {
 }
 
 func newSpeedService() *speedService {
-	return &speedService{result: speedResult{State: "idle", Budget: speedDownloadBytes + speedUploadBytes}, base: "http://speed.nuaa.edu.cn", downBytes: speedDownloadBytes, warmupBytes: speedWarmupBytes, downloadDuration: speedDownloadDuration, upBytes: speedUploadBytes, conns: speedConnections, client: &http.Client{Transport: &http.Transport{Proxy: nil, DialContext: (&net.Dialer{Timeout: 5 * time.Second}).DialContext, TLSHandshakeTimeout: 8 * time.Second, ResponseHeaderTimeout: 12 * time.Second, DisableCompression: true, MaxIdleConns: speedConnections + 2, MaxConnsPerHost: speedConnections + 2, IdleConnTimeout: 15 * time.Second}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	return &speedService{result: speedResult{State: "idle", Budget: speedDownloadBytes + speedUploadBytes}, base: "http://speed.nuaa.edu.cn", nodeName: speedNodeName, downBytes: speedDownloadBytes, warmupBytes: speedWarmupBytes, downloadDuration: speedDownloadDuration, upBytes: speedUploadBytes, conns: speedConnections, client: &http.Client{Transport: &http.Transport{Proxy: nil, DialContext: (&net.Dialer{Timeout: 5 * time.Second}).DialContext, TLSHandshakeTimeout: 8 * time.Second, ResponseHeaderTimeout: 12 * time.Second, DisableCompression: true, MaxIdleConns: speedConnections + 2, MaxConnsPerHost: speedConnections + 2, IdleConnTimeout: 15 * time.Second}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 }
 func jsonReply(w http.ResponseWriter, status int, value any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -85,12 +97,14 @@ func (s *speedService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		jsonReply(w, 200, s.snapshot())
 	case "POST":
 		var input struct {
-			Confirm bool `json:"confirm"`
+			Confirm bool   `json:"confirm"`
+			Node    string `json:"node"`
 		}
 		if readJSON(w, r, &input) != nil || !input.Confirm {
 			jsonReply(w, 400, map[string]string{"error": "请确认测速流量"})
 			return
 		}
+		selectedNode := input.Node
 		s.mu.Lock()
 		if s.result.State == "running" {
 			s.mu.Unlock()
@@ -105,6 +119,15 @@ func (s *speedService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(context.Background(), 75*time.Second)
 		s.cancel = cancel
 		s.count.Store(0)
+		if selectedNode != "" {
+			for _, n := range defaultSpeedNodes {
+				if n.Name == selectedNode || n.Base == selectedNode {
+					s.base = n.Base
+					s.nodeName = n.Name
+					break
+				}
+			}
+		}
 		s.result = speedResult{State: "running", Phase: "latency", Started: time.Now(), Budget: s.downBytes + s.upBytes}
 		s.mu.Unlock()
 		go s.run(ctx)
@@ -209,7 +232,11 @@ func (s *speedService) measure(ctx context.Context, phase string, size int64) (f
 	if e == nil && n != 0 {
 		e = fmt.Errorf("unexpected latency response")
 	}
-	return float64(time.Since(start).Microseconds()) / 1000, speedNodeName, e
+	nodeLabel := s.nodeName
+	if nodeLabel == "" {
+		nodeLabel = speedNodeName
+	}
+	return float64(time.Since(start).Microseconds()) / 1000, nodeLabel, e
 }
 
 // 多连接并发上传。单连接上传在移动网络下更容易被限速，且设备 CPU 弱、HTTPS 加密吃满一个核，
@@ -408,14 +435,39 @@ func (s *speedService) measureDownload(parent context.Context, size int64) (floa
 	return float64(measured) * 8 / seconds / 1e6, speedNodeName, nil
 }
 
+func (s *speedService) activeNodeName() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.nodeName != "" {
+		return s.nodeName
+	}
+	return speedNodeName
+}
+
 func (s *speedService) run(ctx context.Context) {
 	var failure error
-	// Establish TLS before taking the displayed HTTP latency measurement.
+	// 若使用默认节点列表且首个节点建连失败，自动尝试备用测速节点
 	_, _, failure = s.measure(ctx, "latency", 0)
+	if failure != nil && s.base == defaultSpeedNodes[0].Base {
+		for _, cand := range defaultSpeedNodes[1:] {
+			if ctx.Err() != nil {
+				break
+			}
+			s.mu.Lock()
+			s.base = cand.Base
+			s.nodeName = cand.Name
+			s.mu.Unlock()
+			if _, _, err := s.measure(ctx, "latency", 0); err == nil {
+				failure = nil
+				break
+			}
+		}
+	}
 	if failure == nil {
-		v, node, e := s.measure(ctx, "latency", 0)
+		v, _, e := s.measure(ctx, "latency", 0)
 		failure = e
 		if e == nil {
+			node := s.activeNodeName()
 			s.mu.Lock()
 			s.result.Latency = &v
 			s.result.Node = node
@@ -430,9 +482,10 @@ func (s *speedService) run(ctx context.Context) {
 		if phase == "upload" {
 			size = s.upBytes
 		}
-		v, node, e := s.measure(ctx, phase, size)
+		v, _, e := s.measure(ctx, phase, size)
 		failure = e
 		if e == nil {
+			node := s.activeNodeName()
 			s.mu.Lock()
 			if phase == "download" {
 				s.result.Download = &v

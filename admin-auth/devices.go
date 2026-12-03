@@ -32,7 +32,7 @@ type wifiDevice struct {
 	LastSeen  time.Time `json:"last_seen"`
 }
 
-// defaultUSBMAC 随身 Wi-Fi 物理 USB 宿主电脑的全局唯一规范物理标识（方案二：物理 USB 独占单例）
+// defaultUSBMAC 保留作备注表历史数据兼容参考，不再用于强行覆写实机检测到的真实 USB 宿主机 MAC
 const defaultUSBMAC = "fa:73:4d:6b:7b:f7"
 
 // inferDeviceName 根据物理介质、IP 与 MAC 特征推导友好设备名称
@@ -447,47 +447,52 @@ func (s *deviceService) refresh() {
 			break // 物理硬件只有一个 USB 口，最多允许 1 个活跃 USB 宿主
 		}
 
-		// 决定收敛的目标主 USB MAC（默认以固化规范 defaultUSBMAC 为主）
-		targetUSBMAC := defaultUSBMAC
+		// 仅使用实机检测到的真实 USB 宿主机 MAC，不再强行收敛到硬编码 MAC
+		targetUSBMAC := activeUSBMAC
 		var detectedAddrs []string
-		if activeUSBMAC != "" {
-			detectedAddrs = addresses[activeUSBMAC]
-			// 如果实际探测到的 MAC 与规范不一致，但均来自 USB，将临时记录的流量合并给规范主记录
-			if activeUSBMAC != defaultUSBMAC {
-				toMerge = append(toMerge, [2]string{activeUSBMAC, defaultUSBMAC})
+		if targetUSBMAC != "" {
+			detectedAddrs = addresses[targetUSBMAC]
+		} else {
+			// 若桥接表暂未老化出当前帧，尝试匹配已有 USB 设备中仍在 ARP 表内的地址
+			for mac, existing := range s.devices {
+				if existing.Source == "usb" && len(addresses[mac]) > 0 && firstIPv4(addresses[mac]) != "" {
+					targetUSBMAC = mac
+					detectedAddrs = addresses[mac]
+					break
+				}
 			}
-		} else if len(addresses[defaultUSBMAC]) > 0 {
-			detectedAddrs = addresses[defaultUSBMAC]
 		}
 
-		seenMACs[targetUSBMAC] = true
-		d := s.devices[targetUSBMAC]
-		d.MAC = targetUSBMAC
-		d.Online = true
-		d.Source = "usb"
-		d.Connected = nil
-		if len(detectedAddrs) > 0 {
-			d.Addresses = detectedAddrs
-		}
-		d.LastSeen = now
-		d.Name = "USB 宿主电脑"
+		if targetUSBMAC != "" {
+			seenMACs[targetUSBMAC] = true
+			d := s.devices[targetUSBMAC]
+			d.MAC = targetUSBMAC
+			d.Online = true
+			d.Source = "usb"
+			d.Connected = nil
+			if len(detectedAddrs) > 0 {
+				d.Addresses = detectedAddrs
+			}
+			d.LastSeen = now
+			d.Name = "USB 宿主电脑"
 
-		// 备注严格来源于权威独立备注表
-		if n, ok := s.notes[targetUSBMAC]; ok && n != "" {
-			d.Note = n
-		} else if strings.TrimSpace(d.Note) != "" {
-			d.Note = strings.TrimSpace(d.Note)
-			s.notes[targetUSBMAC] = d.Note
-		}
+			// 备注严格来源于权威独立备注表
+			if n, ok := s.notes[targetUSBMAC]; ok && n != "" {
+				d.Note = n
+			} else if strings.TrimSpace(d.Note) != "" {
+				d.Note = strings.TrimSpace(d.Note)
+				s.notes[targetUSBMAC] = d.Note
+			}
 
-		s.devices[targetUSBMAC] = d
+			s.devices[targetUSBMAC] = d
 
-		// 彻底清理并合并其他所有历史遗留的废弃 USB 记录
-		for oldMAC, old := range s.devices {
-			if old.Source == "usb" && oldMAC != targetUSBMAC {
-				toMerge = append(toMerge, [2]string{oldMAC, targetUSBMAC})
-				delete(s.devices, oldMAC)
-				delete(s.notes, oldMAC)
+			// 彻底清理并合并其他所有历史遗留的废弃 USB 记录
+			for oldMAC, old := range s.devices {
+				if old.Source == "usb" && oldMAC != targetUSBMAC {
+					toMerge = append(toMerge, [2]string{oldMAC, targetUSBMAC})
+					delete(s.devices, oldMAC)
+					delete(s.notes, oldMAC)
+				}
 			}
 		}
 	}

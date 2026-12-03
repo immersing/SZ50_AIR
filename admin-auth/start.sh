@@ -6,16 +6,26 @@ ROOT=/home/root/admin-auth
 if ! lsmod | grep -q sprdwl_ng; then
     modprobe sprdwl_ng 2>/dev/null || true
 fi
+(connmanctl disable offline; connmanctl enable wifi; connmanctl enable cellular) </dev/null >/dev/null 2>&1 &
 
-MANAGED_PORTS=80,8080,7681,9998,5555,18080,18081,17681,19998
+MANAGED_PORTS=80,8080,7681,9998,5555,18080,18081,17681,19998,1054,12345
 # Filter originals even if redirection or the authentication process fails.
 for FW in iptables ip6tables; do
     for PORT in 80 8080 7681 9998 5555; do
         $FW -C INPUT ! -i lo -p tcp --dport "$PORT" -j DROP 2>/dev/null ||
             $FW -I INPUT 1 ! -i lo -p tcp --dport "$PORT" -j DROP
     done
-    $FW -t mangle -C PREROUTING -i sipa_eth0 -p tcp -m addrtype --dst-type LOCAL -m multiport --dports "$MANAGED_PORTS" -j DROP 2>/dev/null ||
-        $FW -t mangle -I PREROUTING 1 -i sipa_eth0 -p tcp -m addrtype --dst-type LOCAL -m multiport --dports "$MANAGED_PORTS" -j DROP
+    # 透明代理与 DNS 入口仅允许本地回环与内网网桥 tether 访问
+    $FW -C INPUT ! -i lo ! -i tether -p tcp --dport 12345 -j DROP 2>/dev/null ||
+        $FW -I INPUT 1 ! -i lo ! -i tether -p tcp --dport 12345 -j DROP
+    for PROTO in tcp udp; do
+        $FW -C INPUT ! -i lo ! -i tether -p "$PROTO" --dport 1054 -j DROP 2>/dev/null ||
+            $FW -I INPUT 1 ! -i lo ! -i tether -p "$PROTO" --dport 1054 -j DROP
+    done
+    $FW -t mangle -C PREROUTING -i sipa_eth+ -p tcp -m addrtype --dst-type LOCAL -m multiport --dports "$MANAGED_PORTS" -j DROP 2>/dev/null ||
+        $FW -t mangle -I PREROUTING 1 -i sipa_eth+ -p tcp -m addrtype --dst-type LOCAL -m multiport --dports "$MANAGED_PORTS" -j DROP
+    $FW -t mangle -C PREROUTING -i sipa_eth+ -p udp -m addrtype --dst-type LOCAL --dport 1054 -j DROP 2>/dev/null ||
+        $FW -t mangle -I PREROUTING 1 -i sipa_eth+ -p udp -m addrtype --dst-type LOCAL --dport 1054 -j DROP
     for PAIR in 80:18080 8080:18081 7681:17681 9998:19998; do
         PORT=${PAIR%:*}
         TARGET=${PAIR#*:}

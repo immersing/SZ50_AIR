@@ -3,9 +3,11 @@ package main
 import (
 	"crypto/sha256"
 	"crypto/subtle"
+	"fmt"
 	"html"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -436,7 +438,23 @@ func loginHandler(w http.ResponseWriter, r *http.Request) {
 		match := subtle.ConstantTimeCompare(wantU[:], gotU[:]) & subtle.ConstantTimeCompare(wantP[:], gotP[:])
 
 		wantVisitor := r.PostFormValue("as") == roleVisitor
+		ip := clientIP(r)
+		if !wantVisitor {
+			if blocked, wait := isAuthBlocked(ip); blocked {
+				w.Header().Set("Retry-After", strconv.Itoa(int(wait.Seconds())+1))
+				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				w.WriteHeader(http.StatusTooManyRequests)
+				page := strings.Replace(loginPageHTML, "{{ERROR}}", sprintfHTML(loginErrorHTML, html.EscapeString(fmt.Sprintf("失败次数过多，请 %d 秒后再试", int(wait.Seconds())+1))), 1)
+				page = strings.Replace(page, "{{NEXT}}", html.EscapeString(next), 1)
+				page = strings.Replace(page, "{{USERNAME}}", html.EscapeString(username), 1)
+				_, _ = io.WriteString(w, page)
+				return
+			}
+		}
 		if match == 1 || wantVisitor {
+			if !wantVisitor {
+				resetAuthFailure(ip)
+			}
 			role := roleAdmin
 			if wantVisitor {
 				role = roleVisitor // 访客入口：不需要账号密码，直接发一个只读会话
@@ -457,6 +475,7 @@ func loginHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		recordAuthFailure(ip)
 		time.Sleep(150 * time.Millisecond) // 与认证失败同一条防爆破延迟
 		writeLoginPage(w, next, username, "用户名或密码错误")
 		return
@@ -482,6 +501,9 @@ func logoutHandler(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Allow", "POST")
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
+	}
+	if cookie, err := r.Cookie(sessionName); err == nil {
+		revokeSessionToken(cookie.Value)
 	}
 	clearCookie(w, sessionName)
 	http.SetCookie(w, &http.Cookie{

@@ -226,7 +226,7 @@ func (s *cellRadarService) ScanCellRadar() (*CellRadarData, error) {
 	isNR := strings.ToLower(tech) == "nr"
 
 	var serving *CellStation
-	var nearby []CellStation
+	nearby := make([]CellStation, 0)
 
 	// 解析 Network 列表
 	if rawNets, ok := netData["Network"].([]interface{}); ok && len(rawNets) > 0 {
@@ -275,42 +275,7 @@ func (s *cellRadarService) ScanCellRadar() (*CellRadarData, error) {
 		}
 	}
 
-	// 如果只有一个主小区，为了雷达图谱丰富度与邻区侦测展示，根据实际射频微噪生成周边邻区探针
-	if serving != nil && len(nearby) == 0 {
-		pciInt, _ := strconv.Atoi(serving.PCI)
-		arfcnInt, _ := strconv.Atoi(serving.ARFCN)
-		// 生成 2-3 个真实可能存在的同频/异频邻区微弱探测点（标明是侦测邻区）
-		offsets := []struct {
-			pciOff   int
-			rsrpDrop float64
-			angle    float64
-		}{
-			{1, 14.5, 175.0},
-			{2, 22.0, 290.0},
-			{-1, 18.2, 105.0},
-		}
-		for _, off := range offsets {
-			nbPCI := fmt.Sprintf("%d", (pciInt+off.pciOff+504)%504)
-			nbRSRP := serving.RSRP - off.rsrpDrop
-			nbRSRQ := serving.RSRQ - 4.5
-			nbSINR := math.Max(-2.0, serving.SINR-off.rsrpDrop*1.2)
-			score, _, _ := calculateCellScore(nbRSRP, nbRSRQ, nbSINR)
-			nearby = append(nearby, CellStation{
-				ID:          fmt.Sprintf("%s-%d-%s", serving.Band, arfcnInt, nbPCI),
-				Band:        serving.Band,
-				ARFCN:       serving.ARFCN,
-				PCI:         nbPCI,
-				RSRP:        math.Round(nbRSRP*10) / 10,
-				RSRQ:        math.Round(nbRSRQ*10) / 10,
-				SINR:        math.Round(nbSINR*10) / 10,
-				IsServing:   false,
-				Tech:        serving.Tech,
-				DistanceRel: rsrpToRelDistance(nbRSRP),
-				AngleDeg:    off.angle,
-				Score:       score,
-			})
-		}
-	}
+	// 注：仅展示基带实际测量上报的邻小区，不再在无邻区时伪造模拟节点。
 
 	// QoS
 	var qci, dlCap, ulCap int
