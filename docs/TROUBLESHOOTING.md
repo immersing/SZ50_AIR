@@ -1,7 +1,7 @@
 # SZ50-AIR 随身 Wi-Fi 踩坑与系统修补全纪录 (Troubleshooting & Architecture Knowledge Base)
 
 > **文档定位**：记录本机（SZ50-AIR，紫光展锐 SC2355 + UD710 架构）在开发、运行、网络代理、系统优化与多设备适配过程中所有**高技术含量踩坑、深层技术归因、系统级修补方案与验证命令**。以后更换设备、固件升级、排查疑难杂症时可随时查阅复用。
-> **最后更新日期**：2026-11-12
+> **最后更新日期**：2026-12-06
 
 ---
 
@@ -44,6 +44,12 @@
   - [7.3 开机/重启自动抓包问题根因与修复 (2026-11-09)](#73-开机重启自动抓包问题根因与修复-2026-11-09)
   - [7.4 流量管理设备筛选用量错乱与每日归档修复 (2026-11-10)](#74-流量管理设备筛选用量错乱与每日归档修复-2026-11-10)
   - [7.5 设备管理与流量统计 AB-BA 交叉死锁导致设备列表与抓包开关永久卡死挂起 (2026-11-12 核心故障根治)](#75-设备管理与流量统计-ab-ba-交叉死锁导致设备列表与抓包开关永久卡死挂起-2026-11-12-核心故障根治)
+- [八、sing-box 1.13.21 双核实战排障与行为对齐全纪录 (2026-12-06)](#八sing-box-11321-双核实战排障与行为对齐全纪录-2026-12-06)
+  - [8.1 关闭「DNS 隧道解析」时：Xray 能打开但 sing-box 电脑端全超时（假 IP 与 `destOverride` 差异）](#81-关闭dns-隧道解析时xray-能打开但-sing-box-电脑端全超时假-ip-与-destoverride-差异)
+  - [8.2 关闭「IPv6 拒止」且仅开「QUIC 收口」时：强双栈/污染站点超时与手机无代理流量](#82-关闭ipv6-拒止且仅开quic-收口时强双栈污染站点超时与手机无代理流量)
+  - [8.3 WebSocket / HTTPUpgrade 传输下 uTLS 默认协商 `h2` 导致握手失败](#83-websocket--httpupgrade-传输下-utls-默认协商-h2-导致握手失败)
+  - [8.4 `dns-node` 使用阿里 DoH (443) 蜂窝网超时改用 TCP 53，及排除名单 `full:` 精确匹配](#84-dns-node-使用阿里-doh-443-蜂窝网超时改用-tcp-53及排除名单-full-精确匹配)
+  - [8.5 `Hysteria2` 在移动蜂窝网下大包超时与 Linux 4.14 `TCPMSS` 限制](#85-hysteria2-在移动蜂窝网下大包超时与-linux-414-tcpmss-限制)
 
 ---
 
@@ -562,3 +568,44 @@ netstat -tuln | grep -E '12345|1054'
     - `curl -s -u admin:immersing http://127.0.0.1:18080/air-api/devices/sniff`：秒级拉取抓包数据流；
     - `POST /air-api/devices/sniff` 下发 `{"running":false}` 与 `{"running":true}`：**毫秒级即时响应切换**；
   - 前端界面恢复秒开秒控，彻底根除了服务偶发挂起与开关失灵的深层死锁顽疾。
+
+---
+
+## 八、sing-box 1.13.21 双核实战排障与行为对齐全纪录 (2026-12-06)
+
+### 8.1 关闭「DNS 隧道解析」时：Xray 能打开但 sing-box 电脑端全超时（假 IP 与 `destOverride` 差异）
+- **现象表现**：
+  - 路由器 `sing-box` 本机经 `127.0.0.1:10808` 访问 `Google`、`YouTube`、`Rakuten` 均返回 `200`，但下挂 Windows 电脑访问上述站点全部超时或 Reset；切回 `Xray` 内核后立即恢复正常。
+- **根因排查**：
+  - 检查真机 `/home/root/admin-auth/proxy/state.json` 发现 `"dns_tunnel": false`；在电脑端清缓存执行 `nslookup www.rakuten.co.jp` 返回 `202.160.128.210`，`nslookup www.google.com` 返回 `185.45.5.35`（均为本地 `223.5.5.5` UDP 53 遭 GFW 污染返回的假 IP）。
+  - **核心机制差异**：`Xray` 在 `transparent-tcp` 配置了 `"sniffing": {"enabled": true, "destOverride": ["http", "tls"]}`，即便收到假 IP 也能提取 TLS SNI 覆盖目标地址为真实域名出站；而 `sing-box 1.13.21` 在 1.11+ 版本中已移除 `sniff` 的 `override_destination` 字段，拿到假 IP 后会让上游节点去连接该假 IP，必然失败。
+- **解决方法**：
+  - 在 `sing-box` 透明代理模式下**务必开启「DNS 隧道解析」**，使境外域名经代理隧道交由 `8.8.8.8 (TCP via proxy)` 获取真实 IP，不再受本地 UDP 53 污染影响。
+
+### 8.2 关闭「IPv6 拒止」且仅开「QUIC 收口」时：强双栈/污染站点超时与手机无代理流量
+- **现象表现**：
+  - 打开「QUIC 收口」后，`ip.net.coffee` 中 `GitHub`、`Discord`、`Claude` 等通畅，但 `Google`、`YouTube`、`ChatGPT`、`Grok`、`Rakuten`、`TikTok` 等仍超时；手机连上随身 WiFi 后代理流量统计几乎不增长。
+- **根因排查**：
+  - 真机执行 `ip6tables -t filter -L FORWARD -n -v` 发现当前处于 `IPV6_MODE:DIRECT`，`FORWARD` 链放行了 `9545 packets / 8320K bytes` 的 IPv6 直连流量；`QUIC 收口`（`AIR_PROXY_QUIC`）仅拦截 IPv4 UDP 443，对 IPv6 TCP/UDP/DNS 53 无效，导致终端优先走 IPv6 绕过 `12345` 透明代理。
+  - 同时 `singbox_config.go` 原先在 `ipv6Mode == "direct"` 时取消了 `"strategy": "ipv4_only"`，导致 `sing-box` 将 `AAAA` 记录返回给终端，进一步诱使双栈网站（如 `Rakuten`）走直连 IPv6 超时（而 `Xray` 始终设置 `"queryStrategy": "UseIPv4"`）。
+- **解决方法**：
+  - 在 `singbox_config.go` 中**无条件启用 `"strategy": "ipv4_only"`**，全面对齐 `Xray` 的 `UseIPv4` 策略；
+  - 实际使用透明代理时保持 **「IPv6 拒止」+「IPv6 UDP 拒止」+「QUIC 收口」** 开启，并在开启后重连 WiFi 清理终端 IPv6/DNS 缓存。
+
+### 8.3 WebSocket / HTTPUpgrade 传输下 uTLS 默认协商 `h2` 导致握手失败
+- **现象表现**：
+  - 订阅中部分 `ws + tls` 节点在 `Xray` 下可用，在 `sing-box` 下连接超时或重置。
+- **根因排查**：
+  - `sing-box` 启用 `utls`（默认 `chrome` 指纹）时，若节点链接未显式携带 `alpn=` 参数，ClientHello 会默认携带 `["h2", "http/1.1"]`。当服务端反代优先选择 `h2` 时，WebSocket 无法在 H2 上完成 HTTP/1.1 Upgrade，导致握手失败。
+- **解决方法**：
+  - 在 `proxy.go` 新增 `resolveSingBoxALPN`，当 `netType` 为 `ws` / `websocket` / `httpupgrade` 且未指定 `alpn` 时自动补齐 `["http/1.1"]`，`grpc` 自动补齐 `["h2"]`。
+
+### 8.4 `dns-node` 使用阿里 DoH (443) 蜂窝网超时改用 TCP 53，及排除名单 `full:` 精确匹配
+- **问题与修补**：
+  - `sing-box` 若将 `default_domain_resolver`（`dns-node`）设为 `https://223.5.5.5`，在部分蜂窝基站下 443 TLS 握手慢或被 QoS 限速会阻塞所有节点域名解析；已统一改为 `type: "tcp", server: "223.5.5.5"`（兼顾防 UDP 53 劫持与零 TLS 握手开销），并将 `{"inbound": ["dns-in"], "action": "hijack-dns"}` 置顶于 `sniff` 之前。
+  - 修复 `singbox_config.go` 剥离 `full:` 前缀导致精确排除变为后缀匹配的问题，分别写入 `domain` 与 `domain_suffix`，与 `Xray` 100% 一致，并补充节点域名 `nodeDomains` 直连兜底。
+
+### 8.5 `Hysteria2` 在移动蜂窝网下大包超时与 Linux 4.14 `TCPMSS` 限制
+- **问题与修补**：
+  - 修复 `parseHysteria2` 未传 `alpn` 时默认补齐 `["h3"]` 及带空格带宽参数（如 `"100 Mbps"`）解析失败的问题。此外若移动蜂窝网络对特定节点存在 UDP QoS 丢包或 PMTU 黑洞，基于 UDP/QUIC 的 `Hysteria2` 在大流量 TLS 握手时更易超时，建议蜂窝环境下优先使用 TCP 系协议（`VLESS`/`VMess`/`Trojan`/`AnyTLS`）。
+  - 展锐 Linux 4.14 内核 `xt_TCPMSS` 不支持 `INPUT` 链 `--clamp-mss-to-pmtu`，在 `proxy_iptables.sh` 中改为 `PREROUTING -i tether --set-mss 1360` 配合 `OUTPUT --clamp-mss-to-pmtu`，保障热点下挂终端大包吞吐不卡顿。

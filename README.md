@@ -9,10 +9,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/immersing/SZ50_AIR/releases/tag/v2.4.0-20261203"><img src="https://img.shields.io/badge/Release-v2.4.0-blue.svg?style=flat-square" alt="Latest Release"/></a>
+  <a href="https://github.com/immersing/SZ50_AIR/releases/tag/v2.5.0-20261206"><img src="https://img.shields.io/badge/Release-v2.5.0-blue.svg?style=flat-square" alt="Latest Release"/></a>
   <img src="https://img.shields.io/badge/Platform-Unisoc%20UDX710-orange.svg?style=flat-square" alt="Platform"/>
   <img src="https://img.shields.io/badge/Arch-ARM64%20(A55%20Dual--Core)-green.svg?style=flat-square" alt="Architecture"/>
-  <img src="https://img.shields.io/badge/Engine-Xray%20Core%20(Stable)-brightgreen.svg?style=flat-square" alt="Xray Core Stable"/>
+  <img src="https://img.shields.io/badge/Engine-Xray%20%2B%20sing--box-brightgreen.svg?style=flat-square" alt="Dual Core Engine"/>
   <img src="https://img.shields.io/badge/Memory-209MB%20RAM%20Optimized-red.svg?style=flat-square" alt="RAM Optimized"/>
   <img src="https://img.shields.io/badge/License-MIT-lightgrey.svg?style=flat-square" alt="License"/>
 </p>
@@ -23,9 +23,9 @@
 
 **SZ50 AIR** 是一款基于紫光展锐（Unisoc）芯片方案的 4G/5G 随身 WiFi。本项目对其原厂复杂割裂的后台管理系统进行了**全方位深度重构与性能重铸**：
 - **单进程服务收敛**：通过统一认证网关（`admin-gateway`）收纳原厂 4 个割裂服务，提供统一安全鉴权；
-- **全机透明代理**：无需客户端配置，连入 Wi-Fi 自动享有智能分流、高速 DNS 劫持代答与双栈直通能力；
-- **坚守成熟 Xray 核心**：全面坚守经实机长期检验成熟稳健的 **Xray Core**（早前探索的 Sing-box 嵌入式裁剪方案因在真实蜂窝场景下稳定性不足，已被正式否定并全量归档），保障 100% 生产零故障；
-- **全站现代 UI**：重构具有科技感的磨砂玻璃拟态交互界面，配备平滑流动折线看板、基站设置雷达与 USB 网卡模式热切换。
+- **全机透明代理**：无需客户端配置，连入 Wi-Fi / USB 共享网络即可享有智能分流、DNS 隧道防污染与独立策略控制；
+- **Xray + sing-box 双引擎热切**：同页一键切换 **Xray-core**（稳定低内存、多 IP 排序去重防漂移）与 **sing-box 1.13.21**（原生支持 `AnyTLS`、`Hysteria2`、`URLTest` 自动容灾及 Clash API 并发测速）；
+- **工程化监控与全站现代 UI**：配备流量运行拓扑监控、TCP / 204 穿透双测速、核心 RSS 内存条、平滑流动折线看板、基站设置雷达与 USB 网卡模式热切换。
 
 ---
 
@@ -33,8 +33,8 @@
 
 | 模块 | 特性亮点 | 技术说明 |
 | :--- | :--- | :--- |
-| 🚀 **透明代理与分流** | **免配置入网翻墙**<br>国内直连 / 境外代理智能分流 | 基于 iptables PREROUTING 劫持 TCP 12345 端口；内置纯内存中国域名与 CIDR 路由裁决，防火墙封堵 `sipa_eth+` 公网 IPv6 暴露，3s IPv4 DNS 防断网死锁，0 磁盘开销。 |
-| 🛡️ **成熟稳定的 Xray 基石** | **高可靠生产级核心**<br>深度内存守护与进程看门狗 | 全面运行成熟的 **Xray Core**；收紧 64KB 缓冲与 `GOMEMLIMIT=16MiB` + `madvdontneed=1` 将常驻 RSS 压稳至 ~37MB，远离 60MB 强杀线。 |
+| 🚀 **透明代理与分流** | **免配置入网代理**<br>5 模块分页 + 流量运行拓扑 | 基于 iptables PREROUTING 劫持 TCP 12345 端口与 1054 DNS；支持排除名单、`bypass_cn`、局域网混合入口（`:10808`）、QUIC 收口与 TCP / HTTP 204 穿透双测速。 |
+| 🛡️ **双核心协同调度** | **Xray-core + sing-box 1.13.21**<br>单页热切与 RSS 内存守卫 | 支持 **Xray-core**（60MB 阈值、多 IP 排序防漂移）与 **sing-box**（70MB 阈值、AnyTLS/Hy2、`URLTest` 自动容灾）；Linux 4.14 `TCPMSS` 钳制保障满速吞吐。 |
 | 🌐 **智能 IPv6 优化** | **终结双栈超时卡顿**<br>保留完整 IPv6 协议栈 | FORWARD 链对失效蜂窝 IPv6 DNS 秒级回退（0.01ms ICMPv6 快速拒止），彻底消灭移动终端 7.2 秒超时死锁，B站/淘宝 0.4s 秒开。 |
 | 🔌 **USB 多模式热切换** | **多平台即插即用**<br>免重启快速切换 + ADB 提醒 | 适配 **RNDIS**（Windows 极速免驱）、**NCM**（Win11/macOS/Linux）、**ECM**（macOS/Linux）及 **MBIM** 直通，切回自动自愈 `sprdrild` 与网桥。 |
 | 📡 **射频重构与 SIM 接管** | **官方序列锁频/切卡**<br>彻底消除切卡红灯断网 | 逆向原厂 `8080` 与 `traffic.cgi`，由 `at_engine` + `oFono` 接管锁频/锁小区/切卡/4G5G 切换，自动重激活数据上下文；去除虚假邻区上报。 |
@@ -72,8 +72,9 @@
  │                         ├── chargeManager (智能电池防鼓包保护)
  │                         └── systemManager (USB 模式热加载与系统切换)
  │
- └── 代理核心 (由 admin-gateway 按需拉起)
-       └── 🟢 Xray Core (成熟稳健，经实机长期运行验证的唯一生产级代理核心)
+ └── 代理核心 (由 admin-gateway 按需互斥拉起，严守单实例驻留)
+       ├── 🟢 Xray Core (VLESS/VMess/Trojan/SS，低内存稳健运行)
+       └── 🟣 sing-box 1.13.21 (AnyTLS/Hy2/URLTest 自动容灾，Clash API 测速)
 ```
 
 ---
@@ -84,7 +85,9 @@
 SZ50_AIR/
 ├── admin-auth/                 # 后端核心源码 (Go 静态交叉编译)
 │   ├── gateway.go              # 网关主入口与统一端口反代
-│   ├── proxy.go                # 透明代理控制器与状态机 (驱动 Xray + DNS 漂移同步)
+│   ├── proxy.go                # 双引擎透明代理控制器、状态机与 DNS 漂移同步
+│   ├── xray_config.go          # Xray-core 配置生成与批量 HTTP 204 穿透测速
+│   ├── singbox_config.go       # sing-box 1.13.21 配置生成、AnyTLS/Hy2/Clash YAML 解析
 │   ├── proxy_rules.go          # 内嵌轻量中国域名与 CIDR 路由规则
 │   ├── at_engine.go            # 自研轻量 AT 调度中枢 (接管底层 /api/ 请求)
 │   ├── netlink_bridge*.go      # Linux Netlink 网卡事件监听与网桥/规则自愈

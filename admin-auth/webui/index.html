@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f5f7fb"><title>网络概览 · SZ50 AIR</title><script>(function(){var t=localStorage.getItem('air-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.setAttribute('data-theme','dark');}})();</script><link rel="stylesheet" href="/layui/css/layui.css"><link rel="stylesheet" href="/air-ui.css?v=2.71"><link rel="stylesheet" href="/air-overview.css?v=2.26"><link rel="stylesheet" href="/air-monitor.css?v=2.28"><link rel="stylesheet" href="/air-trend.css?v=2.27"><script src="/layui/layui.js"></script><link rel="stylesheet" href="/air-devices.css?v=2.28"><link rel="stylesheet" href="/air-proxy.css?v=3.9"><link rel="stylesheet" href="/air-charge.css?v=2.6"><link rel="stylesheet" href="/air-inner.css?v=2.31"><link rel="stylesheet" href="/air-system.css?v=1.18"><link rel="stylesheet" href="/air-page-sim.css?v=2.0"><link rel="stylesheet" href="/air-page-wifi.css?v=2.1"><link rel="stylesheet" href="/air-page-liuliang.css?v=2.10"><link rel="stylesheet" href="/air-wifi-radar.css?v=2.30"><link rel="stylesheet" href="/air-cell-radar.css?v=1.1"><link rel="stylesheet" href="/air-consistency.css?v=3.7"><link rel="stylesheet" href="/air-atconsole.css?v=3.0"><link rel="stylesheet" href="/air-vps.css?v=1.0"><link rel="stylesheet" href="/air-dark.css?v=1.35"><link rel="stylesheet" href="/air-role.css?v=1.2"></head><body><canvas id="air-bg"></canvas><svg class="symbol-library" aria-hidden="true"><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 8.5a15 15 0 0 1 18 0M6 12a10 10 0 0 1 12 0M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r=".7"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></symbol><symbol id="i-brand-logo" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 7.5 7.5 12 2 12C7.5 12 12 16.5 12 22C12 16.5 16.5 12 22 12C16.5 12 12 7.5 12 2Z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol><symbol id="i-sim" viewBox="0 0 24 24"><path d="M8 3h9a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6z"/><rect x="8" y="10" width="8" height="7" rx="1"/><path d="M12 10v7M8 13.5h8"/></symbol><symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="3"/><path d="M23 10v4M6 10v4M9 10v4M12 10v4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-5 4 2 4-7"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m7 0h4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="currentColor" stroke="none"/><circle cx="16" cy="17" r="3" fill="currentColor" stroke="none"/></symbol><symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 19v-3m5 3v-7m5 7V8m5 11V4"/></symbol><symbol id="i-temp" viewBox="0 0 24 24"><path d="M9 14.5V5a3 3 0 0 1 6 0v9.5a5 5 0 1 1-6 0Z"/><path d="M12 7v10"/><circle cx="12" cy="18" r="1.5"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6m-5 5a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5c0 6 9 11 9 11s9-5 9-11V6Z"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r=".8" fill="currentColor" stroke="none"/><circle cx="7" cy="16.5" r=".8" fill="currentColor" stroke="none"/><path d="M11 7.5h6M11 16.5h6"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.5 5.6h3"/><circle cx="12" cy="18.2" r=".75"/></symbol><symbol id="i-tower" viewBox="0 0 24 24"><circle cx="12" cy="7" r="2"/><path d="m12 9-4 12m4-12 4 12M9 17h6M6 3a8 8 0 0 0 0 8m12-8a8 8 0 0 1 0 8"/></symbol><symbol id="i-chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></symbol><symbol id="i-compress" viewBox="0 0 24 24"><path d="M20 10h-6V4M20 10l-7-7M4 14h6v6M4 14l7 7"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7m2.3 5.9a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m-1 0v14a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V6"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 7V2m6 5V2M6 7h12v4a6 6 0 0 1-12 0V7Z"/></symbol><symbol id="i-laptop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></symbol><symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M12 19h4.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H12"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5m5 5H9"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M15.1 14c.2-.8.9-1.7 1.5-2.5A5.5 5.5 0 1 0 7.4 11.5c.6.8 1.3 1.7 1.5 2.5"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol></svg>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f5f7fb"><title>网络概览 · SZ50 AIR</title><script>(function(){var t=localStorage.getItem('air-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.setAttribute('data-theme','dark');}})();</script><link rel="stylesheet" href="/layui/css/layui.css"><link rel="stylesheet" href="/air-ui.css?v=2.71"><link rel="stylesheet" href="/air-overview.css?v=2.26"><link rel="stylesheet" href="/air-monitor.css?v=2.28"><link rel="stylesheet" href="/air-trend.css?v=2.27"><script src="/layui/layui.js"></script><link rel="stylesheet" href="/air-devices.css?v=2.28"><link rel="stylesheet" href="/air-proxy.css?v=6.5"><link rel="stylesheet" href="/air-charge.css?v=2.6"><link rel="stylesheet" href="/air-inner.css?v=2.31"><link rel="stylesheet" href="/air-system.css?v=1.18"><link rel="stylesheet" href="/air-page-sim.css?v=2.0"><link rel="stylesheet" href="/air-page-wifi.css?v=2.1"><link rel="stylesheet" href="/air-page-liuliang.css?v=2.10"><link rel="stylesheet" href="/air-wifi-radar.css?v=2.30"><link rel="stylesheet" href="/air-cell-radar.css?v=1.1"><link rel="stylesheet" href="/air-consistency.css?v=3.7"><link rel="stylesheet" href="/air-atconsole.css?v=3.0"><link rel="stylesheet" href="/air-vps.css?v=1.0"><link rel="stylesheet" href="/air-dark.css?v=1.35"><link rel="stylesheet" href="/air-role.css?v=1.2"></head><body><canvas id="air-bg"></canvas><svg class="symbol-library" aria-hidden="true"><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 8.5a15 15 0 0 1 18 0M6 12a10 10 0 0 1 12 0M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r=".7"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></symbol><symbol id="i-brand-logo" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 7.5 7.5 12 2 12C7.5 12 12 16.5 12 22C12 16.5 16.5 12 22 12C16.5 12 12 7.5 12 2Z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol><symbol id="i-sim" viewBox="0 0 24 24"><path d="M8 3h9a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6z"/><rect x="8" y="10" width="8" height="7" rx="1"/><path d="M12 10v7M8 13.5h8"/></symbol><symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="3"/><path d="M23 10v4M6 10v4M9 10v4M12 10v4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-5 4 2 4-7"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m7 0h4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="currentColor" stroke="none"/><circle cx="16" cy="17" r="3" fill="currentColor" stroke="none"/></symbol><symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 19v-3m5 3v-7m5 7V8m5 11V4"/></symbol><symbol id="i-temp" viewBox="0 0 24 24"><path d="M9 14.5V5a3 3 0 0 1 6 0v9.5a5 5 0 1 1-6 0Z"/><path d="M12 7v10"/><circle cx="12" cy="18" r="1.5"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6m-5 5a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5c0 6 9 11 9 11s9-5 9-11V6Z"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r=".8" fill="currentColor" stroke="none"/><circle cx="7" cy="16.5" r=".8" fill="currentColor" stroke="none"/><path d="M11 7.5h6M11 16.5h6"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.5 5.6h3"/><circle cx="12" cy="18.2" r=".75"/></symbol><symbol id="i-tower" viewBox="0 0 24 24"><circle cx="12" cy="7" r="2"/><path d="m12 9-4 12m4-12 4 12M9 17h6M6 3a8 8 0 0 0 0 8m12-8a8 8 0 0 1 0 8"/></symbol><symbol id="i-chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></symbol><symbol id="i-compress" viewBox="0 0 24 24"><path d="M20 10h-6V4M20 10l-7-7M4 14h6v6M4 14l7 7"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7m2.3 5.9a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m-1 0v14a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V6"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 7V2m6 5V2M6 7h12v4a6 6 0 0 1-12 0V7Z"/></symbol><symbol id="i-laptop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></symbol><symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M12 19h4.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H12"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5m5 5H9"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M15.1 14c.2-.8.9-1.7 1.5-2.5A5.5 5.5 0 1 0 7.4 11.5c.6.8 1.3 1.7 1.5 2.5"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol></svg>
 
 
 
@@ -981,56 +981,74 @@
 
 
 
-<section id="proxyweb-section" hidden><div class="panel-heading"><h2>代理设置</h2><p>透明代理与节点管理</p></div><div class="proxy-actions"><div class="hero-actions">
+<section id="proxyweb-section" hidden>
+  <div class="panel-heading">
+    <h2 id="proxy-panel-title">代理设置</h2>
+    <p id="proxy-panel-subtitle">透明代理与节点管理</p>
+  </div>
+  <div class="proxy-actions">
+    <div class="hero-actions">
+      <a href="https://ip.net.coffee/link" target="_blank" rel="noopener noreferrer" class="action-button ext-tool-btn" title="在新标签页打开 ip.net.coffee 检测 IP 连通性与分流">
+        <span class="btn-icon"><svg class="ui-ico"><use href="#i-globe"/></svg></span> IP Connectivity ↗
+      </a>
+      <a href="https://ipi6.com/" target="_blank" rel="noopener noreferrer" class="action-button ext-tool-btn" title="在新标签页打开 ipi6.com 检测 IP 质量与网络指标">
+        <span class="btn-icon"><svg class="ui-ico"><use href="#i-shield"/></svg></span> IP Quality ↗
+      </a>
+    </div>
+  </div>
+  <div id="proxy-toast" class="proxy-toast"><span id="proxy-toast-text"></span></div>
 
-
-
-
-
-
-
-                <a href="https://ip.net.coffee/link" target="_blank" rel="noopener noreferrer" class="action-button ext-tool-btn" style="text-decoration:none;" title="在新标签页打开 ip.net.coffee 检测 IP 连通性与分流">
-          <span class="btn-icon"><svg class="ui-ico"><use href="#i-globe"/></svg></span> IP Connectivity ↗
-        </a>
-        <a href="https://ipi6.com/" target="_blank" rel="noopener noreferrer" class="action-button ext-tool-btn" style="text-decoration:none;" title="在新标签页打开 ipi6.com 检测 IP 质量与网络指标">
-          <span class="btn-icon"><svg class="ui-ico"><use href="#i-shield"/></svg></span> IP Quality ↗
-        </a>
-        <button id="btn-test-latency" class="action-button" type="button">
-          <span class="btn-icon"><svg class="ui-ico"><use href="#i-bolt"/></svg></span> 测试当前节点
-        </button>
-
-
-
-
-
-
-
-      </div></div><div id="proxy-toast" class="proxy-toast"><span id="proxy-toast-text"></span></div>
-    <main class="proxy-shell air-inner">
-<!-- 主状态卡片 -->
-    <section class="proxy-card status-card">
-      <div class="card-title-row">
+  <main class="proxy-shell air-inner">
+    <!-- 1. 主状态总控卡片 -->
+    <section class="proxy-card status-card" id="proxy-status-card">
+      <div class="card-title-row cockpit-top-row">
         <div class="title-with-icon">
           <span class="card-badge-icon"><svg class="ui-ico"><use href="#i-globe"/></svg></span>
           <div>
-            <h2>透明代理总控</h2>
-            <p class="card-subtitle">控制全机流量转发状态</p>
+            <div class="proxy-title-inline">
+              <h2>透明代理总控</h2>
+              <span id="proxy-core-badge" class="core-ver-pill">Xray-core</span>
+              <span id="proxy-status-text" class="status-pill status-off">已停用</span>
+            </div>
+            <p id="cockpit-card-subtitle" class="card-subtitle">控制全机流量转发状态</p>
           </div>
         </div>
-        <div class="switch-container">
+        <div class="cockpit-power-box">
+          <span class="cockpit-power-label">代理总开关</span>
           <label class="toggle-switch">
             <input type="checkbox" id="proxy-toggle">
             <span class="slider"></span>
           </label>
-          <span id="proxy-status-text" class="status-pill status-off">已停用</span>
         </div>
       </div>
 
-      <div class="metrics-grid">
+      <!-- 独立的内核引擎选择条（与总开关彻底分离） -->
+      <div class="engine-selector-bar">
+        <div class="engine-bar-info">
+          <span class="engine-bar-title">代理内核引擎</span>
+          <span class="engine-bar-desc">Xray-core 稳定省内存 · sing-box 支持 AnyTLS / Hy2 与自动容灾</span>
+        </div>
+        <div class="engine-seg-group" role="group" aria-label="代理内核引擎切换">
+          <input type="checkbox" id="engine-switch-toggle" hidden aria-hidden="true">
+          <button type="button" class="engine-seg-btn is-active" id="btn-eng-xray" data-engine="xray">
+            <span class="engine-dot-live"></span>
+            <span id="lbl-engine-xray">Xray-core</span>
+          </button>
+          <button type="button" class="engine-seg-btn" id="btn-eng-singbox" data-engine="singbox">
+            <span class="engine-dot-live"></span>
+            <span id="lbl-engine-singbox">sing-box</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="metrics-grid metrics-grid-cockpit">
         <div class="metric-box">
           <span class="metric-label">当前节点</span>
           <strong id="metric-node" class="metric-value">未配置</strong>
-          <span id="metric-proto" class="metric-sub">--</span>
+          <div class="metric-sub-row">
+            <span id="metric-proto" class="proto-badge metric-proto-pill">--</span>
+            <span id="metric-endpoint-sub" class="metric-sub-inline">--</span>
+          </div>
         </div>
         <div class="metric-box">
           <span class="metric-label">分流模式</span>
@@ -1042,22 +1060,246 @@
           <strong id="metric-latency" class="metric-value">--</strong>
           <span id="metric-latency-status" class="metric-sub">点击测试</span>
         </div>
-        <div class="metric-box">
-          <span class="metric-label">内存开销</span>
-          <strong id="metric-memory" class="metric-value">--</strong>
-          <span class="metric-sub">物理内存 (RSS)</span>
+        <div class="metric-box metric-box-mem">
+          <span class="metric-label">核心内存 (RSS)</span>
+          <strong id="metric-memory" class="metric-value metric-mono">--</strong>
+          <div id="metric-memory-bar" class="mem-progress-track">
+            <div id="metric-memory-fill" class="mem-progress-fill" style="width:0%"></div>
+          </div>
+          <span id="metric-memory-sub" class="metric-sub metric-mono">-- / -- MB</span>
         </div>
       </div>
 
-      <!-- 兼容隐藏元素 -->
       <span id="metric-server" style="display:none;"></span>
       <span id="metric-port" style="display:none;"></span>
-
-      
     </section>
 
-    <!-- 智能分流规则设置 -->
-    <section class="proxy-card">
+    <!-- 2. 流量运行拓扑监控（工程控制台风格） -->
+    <section class="proxy-card pipeline-card" id="proxy-pipeline-card" aria-label="流量运行拓扑">
+      <div class="pipeline-header">
+        <div class="pipeline-title-wrap">
+          <span class="pipeline-head-icon"><svg class="ui-ico"><use href="#i-route"/></svg></span>
+          <div>
+            <div class="pipeline-title-line">
+              <strong>流量运行拓扑</strong>
+              <span id="pipeline-overall-badge" class="status-pill status-off">已停用</span>
+            </div>
+            <span class="pipeline-tip">PREROUTING → DNS / 协议栈 → 路由裁决 → 出站链路 · 点击节点直达配置</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topo-flow" id="pipeline-track">
+        <!-- 01 · 接入层 -->
+        <div class="topo-stage">
+          <div class="topo-stage-head">
+            <span class="topo-stage-tag">01 · 接入层</span>
+            <span class="topo-stage-title">INBOUND · 透明劫持与混合入口</span>
+          </div>
+          <div class="topo-nodes-row topo-cols-3">
+            <button type="button" class="topo-node" id="topo-entry-power" data-jump-target="proxy-status-card">
+              <div class="topo-node-top">
+                <span class="topo-name"><span class="topo-dot"></span>代理总开关</span>
+                <span class="topo-state-pill" id="topo-pill-power">OFF</span>
+              </div>
+              <div class="topo-meta" id="topo-meta-power">直连旁路</div>
+            </button>
+            <button type="button" class="topo-node" id="topo-entry-tproxy" data-jump-target="proxy-status-card">
+              <div class="topo-node-top">
+                <span class="topo-name"><span class="topo-dot"></span>TPROXY 劫持</span>
+                <span class="topo-state-pill" id="topo-pill-tproxy">OFF</span>
+              </div>
+              <div class="topo-meta" id="topo-meta-tproxy">-i tether → :12345 (MSS 1360)</div>
+            </button>
+            <button type="button" class="topo-node" id="topo-entry-lan" data-jump-target="proxy-routing-card">
+              <div class="topo-node-top">
+                <span class="topo-name"><span class="topo-dot"></span>LAN 混合入口</span>
+                <span class="topo-state-pill" id="topo-pill-lan">127.0.0.1</span>
+              </div>
+              <div class="topo-meta" id="topo-meta-lan">127.0.0.1:10808 (SOCKS5 / HTTP)</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="topo-connector" aria-hidden="true">
+          <span class="topo-conn-line"></span>
+          <span class="topo-conn-label">DNS 解析与协议栈清洗</span>
+          <span class="topo-conn-line"></span>
+        </div>
+
+        <!-- 02 · 并行层：DNS 解析与 L3/L4 协议栈 -->
+        <div class="topo-split-2">
+          <div class="topo-stage topo-substage">
+            <div class="topo-stage-head">
+              <span class="topo-stage-tag topo-tag-dns">DNS · :1054</span>
+              <span class="topo-stage-title">域名解析路径</span>
+            </div>
+            <button type="button" class="topo-node topo-node-tall" id="topo-sw-dnstunnel" data-jump-target="proxy-udp-card">
+              <div class="topo-node-top">
+                <span class="topo-name"><span class="topo-dot"></span>DNS 隧道解析</span>
+                <span class="topo-state-pill" id="topo-pill-dnstunnel">ON</span>
+              </div>
+              <div class="topo-branch-list">
+                <div class="topo-branch-item">
+                  <span class="topo-b-key">国内域名</span>
+                  <span class="topo-b-val" id="topo-dns-cn">223.5.5.5 (UDP 53 直连)</span>
+                </div>
+                <div class="topo-branch-item">
+                  <span class="topo-b-key">境外域名</span>
+                  <span class="topo-b-val" id="topo-dns-overseas">8.8.8.8 (TCP via 代理)</span>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <div class="topo-stage topo-substage">
+            <div class="topo-stage-head">
+              <span class="topo-stage-tag topo-tag-proto">L3 / L4</span>
+              <span class="topo-stage-title">IP 协议栈与传输层策略</span>
+            </div>
+            <div class="topo-proto-grid">
+              <div class="topo-proto-col">
+                <div class="topo-col-caption">IPv4 / IPv6</div>
+                <button type="button" class="topo-node is-active" id="topo-ip-v4" data-jump-target="proxy-routing-card">
+                  <div class="topo-node-top">
+                    <span class="topo-name"><span class="topo-dot"></span>IPv4 链路</span>
+                    <span class="topo-state-pill is-on" id="topo-pill-v4">接管</span>
+                  </div>
+                  <div class="topo-meta" id="topo-meta-v4">REDIRECT :12345 → 路由裁决</div>
+                </button>
+                <button type="button" class="topo-node" id="topo-sw-v6reject" data-jump-target="proxy-udp-card">
+                  <div class="topo-node-top">
+                    <span class="topo-name"><span class="topo-dot"></span>IPv6 拒止</span>
+                    <span class="topo-state-pill" id="topo-pill-v6reject">ON</span>
+                  </div>
+                  <div class="topo-meta" id="topo-meta-v6reject">FORWARD REJECT → 回退 IPv4</div>
+                </button>
+                <button type="button" class="topo-node" id="topo-sw-v6udp" data-jump-target="proxy-udp-card">
+                  <div class="topo-node-top">
+                    <span class="topo-name"><span class="topo-dot"></span>IPv6 UDP 拒止</span>
+                    <span class="topo-state-pill" id="topo-pill-v6udp">ON</span>
+                  </div>
+                  <div class="topo-meta" id="topo-meta-v6udp">icmp6-port-unreach</div>
+                </button>
+              </div>
+
+              <div class="topo-proto-col">
+                <div class="topo-col-caption">TCP / UDP</div>
+                <button type="button" class="topo-node is-active" id="topo-proto-tcp" data-jump-target="proxy-status-card">
+                  <div class="topo-node-top">
+                    <span class="topo-name"><span class="topo-dot"></span>TCP 通道</span>
+                    <span class="topo-state-pill is-on" id="topo-pill-tcp">接管</span>
+                  </div>
+                  <div class="topo-meta" id="topo-meta-tcp">TPROXY → 核心转发</div>
+                </button>
+                <button type="button" class="topo-node" id="topo-sw-quic" data-jump-target="proxy-udp-card">
+                  <div class="topo-node-top">
+                    <span class="topo-name"><span class="topo-dot"></span>QUIC (UDP 443)</span>
+                    <span class="topo-state-pill" id="topo-pill-quic">OFF</span>
+                  </div>
+                  <div class="topo-meta" id="topo-meta-quic">FORWARD ACCEPT</div>
+                </button>
+                <button type="button" class="topo-node" id="topo-sw-udpstrict" data-jump-target="proxy-udp-card">
+                  <div class="topo-node-top">
+                    <span class="topo-name"><span class="topo-dot"></span>全量 UDP 拒止</span>
+                    <span class="topo-state-pill" id="topo-pill-udpstrict">OFF</span>
+                  </div>
+                  <div class="topo-meta" id="topo-meta-udpstrict">常规 UDP 放行</div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="topo-connector" aria-hidden="true">
+          <span class="topo-conn-line"></span>
+          <span class="topo-conn-label">路由优先级 ① → ②</span>
+          <span class="topo-conn-line"></span>
+        </div>
+
+        <!-- 03 · 路由裁决 -->
+        <div class="topo-stage">
+          <div class="topo-stage-head">
+            <span class="topo-stage-tag topo-tag-route">03 · 路由裁决</span>
+            <span class="topo-stage-title">ROUTING · 规则优先级匹配</span>
+          </div>
+          <div class="topo-nodes-row topo-cols-3">
+            <button type="button" class="topo-node" id="topo-bypass-custom" data-jump-target="proxy-bypass-card">
+              <div class="topo-node-top">
+                <span class="topo-name"><span class="topo-dot"></span>① 排除名单</span>
+                <span class="topo-state-pill" id="topo-pill-bypass">ON</span>
+              </div>
+              <div class="topo-meta" id="topo-meta-bypass">0 条规则 · 命中直连</div>
+            </button>
+            <button type="button" class="topo-node is-active" id="topo-bypass-cidr" data-jump-target="proxy-routing-card">
+              <div class="topo-node-top">
+                <span class="topo-name"><span class="topo-dot"></span>① 保留网段</span>
+                <span class="topo-state-pill is-on">DIRECT</span>
+              </div>
+              <div class="topo-meta">192.168.0.0/16 · 10.0.0.0/8 · 127.0.0.0/8</div>
+            </button>
+            <button type="button" class="topo-node" id="topo-route-mode" data-jump-target="proxy-routing-card">
+              <div class="topo-node-top">
+                <span class="topo-name"><span class="topo-dot"></span>② 分流模式</span>
+                <span class="topo-state-pill" id="topo-pill-routemode">智能分流</span>
+              </div>
+              <div class="topo-meta" id="topo-meta-routemode">GeoIP / GeoSite:CN → direct</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="topo-connector" aria-hidden="true">
+          <span class="topo-conn-line"></span>
+          <span class="topo-conn-label">核心封装与上游出站</span>
+          <span class="topo-conn-line"></span>
+        </div>
+
+        <!-- 04 · 内核与出站 -->
+        <div class="topo-stage topo-stage-upstream">
+          <div class="topo-stage-head">
+            <span class="topo-stage-tag topo-tag-up">04 · 内核与出站</span>
+            <span class="topo-stage-title">CORE &amp; OUTBOUND</span>
+          </div>
+          <div class="topo-nodes-row topo-cols-3">
+            <button type="button" class="topo-node" id="topo-core-active" data-jump-target="proxy-status-card">
+              <div class="topo-node-top">
+                <span class="topo-name"><span class="topo-dot"></span>运行内核</span>
+                <span class="topo-state-pill" id="topo-pill-core">Xray-core</span>
+              </div>
+              <div class="topo-meta" id="topo-meta-core">RSS -- / -- MB</div>
+            </button>
+            <button type="button" class="topo-node" id="topo-sched-path" data-jump-target="proxy-chain-card">
+              <div class="topo-node-top">
+                <span class="topo-name"><span class="topo-dot"></span>调度路径</span>
+                <span class="topo-state-pill" id="topo-pill-sched">单跳直出</span>
+              </div>
+              <div class="topo-meta" id="topo-meta-sched">local → outbound</div>
+            </button>
+            <button type="button" class="topo-node" id="topo-out-endpoint" data-jump-target="proxy-nodes-card">
+              <div class="topo-node-top">
+                <span class="topo-name"><span class="topo-dot"></span>出站节点</span>
+                <span class="topo-state-pill" id="topo-pill-outproto">--</span>
+              </div>
+              <div class="topo-meta" id="topo-meta-outbound">未选择 · 可用 0/0</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 工作区视图分页栏（5个独立模块精准切换，告别长页面） -->
+    <div class="proxy-view-bar" id="proxy-view-tabs" role="tablist" aria-label="代理配置视图切换">
+      <button type="button" class="proxy-view-btn active" data-view="nodes" role="tab" aria-selected="true">节点管理与导入</button>
+      <button type="button" class="proxy-view-btn" data-view="chain" role="tab" aria-selected="false">链式代理</button>
+      <button type="button" class="proxy-view-btn" data-view="routing" role="tab" aria-selected="false">路由分流模式</button>
+      <button type="button" class="proxy-view-btn" data-view="udp" role="tab" aria-selected="false">UDP 与 IPv6 策略</button>
+      <button type="button" class="proxy-view-btn" data-view="bypass" role="tab" aria-selected="false">代理排除名单</button>
+    </div>
+
+    <div class="proxy-view-stage">
+
+    <!-- 3. 路由分流模式 -->
+    <section class="proxy-card" id="proxy-routing-card" data-view-group="routing">
       <div class="card-title-row">
         <div class="title-with-icon">
           <span class="card-badge-icon"><svg class="ui-ico"><use href="#i-route"/></svg></span>
@@ -1093,10 +1335,59 @@
           <p class="mode-desc">除本地内网私有网段（192.168.0.0/16 等）直连外，其余所有外网流量全部强制经由代理节点转发。</p>
         </label>
       </div>
+
+      <div class="advanced-engine-box">
+        <div class="udp-policy-row" id="row-auto-failover">
+          <div class="udp-policy-info">
+            <div class="policy-name-line">
+              <span class="udp-policy-name">自动容灾（URLTest）</span>
+              <span id="failover-badge-pill" class="mini-status-tag">关闭</span>
+            </div>
+            <span class="udp-policy-desc">仅 sing-box 支持；主节点超时或断流时，自动切至同订阅低延迟备用节点（与链式代理互斥）</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="proxy-auto-failover">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="udp-policy-row" id="row-lan-proxy">
+          <div class="udp-policy-info">
+            <div class="policy-name-line">
+              <span class="udp-policy-name">局域网代理入口（:10808）</span>
+              <span id="lan-badge-pill" class="mini-status-tag">仅本机</span>
+            </div>
+            <span class="udp-policy-desc">开放 0.0.0.0:10808（SOCKS5 / HTTP），下挂设备直连该端口可绕过透明代理 TCP 限制走原生 UDP</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="proxy-lan-proxy">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div id="lan-proxy-card-info" class="lan-proxy-info-panel" hidden>
+          <div class="lan-endpoints-grid">
+            <div class="lan-ep-item">
+              <span class="lan-ep-label">SOCKS5</span>
+              <div class="lan-ep-copy-row">
+                <code id="lan-proxy-socks-val">192.168.0.1:10808</code>
+                <button type="button" id="btn-copy-lan-socks" class="small-btn">复制</button>
+              </div>
+            </div>
+            <div class="lan-ep-item">
+              <span class="lan-ep-label">HTTP</span>
+              <div class="lan-ep-copy-row">
+                <code id="lan-proxy-http-val">http://192.168.0.1:10808</code>
+                <button type="button" id="btn-copy-lan-http" class="small-btn">复制</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- 节点管理与导入卡片（按需移至分流模式之后、UDP/IPv6策略之前） -->
-    <section class="proxy-card" id="proxy-nodes-card">
+    <!-- 4. 节点管理与导入卡片 -->
+    <section class="proxy-card" id="proxy-nodes-card" data-view-group="nodes">
       <div class="card-title-row">
         <div class="title-with-icon">
           <span class="card-badge-icon"><svg class="ui-ico"><use href="#i-list"/></svg></span>
@@ -1105,41 +1396,37 @@
             <p class="card-subtitle">支持多订阅源并列、二级目录折叠、测速与快速切换</p>
           </div>
         </div>
+        <span id="nodes-fold-badge" class="status-pill status-off">0 节点</span>
       </div>
 
-      <!-- 导入选项卡 -->
       <div class="import-tabs">
         <button type="button" class="tab-btn active" id="tab-btn-sub">订阅链接拉取</button>
         <button type="button" class="tab-btn" id="tab-btn-link">单节点 / 批量链接导入</button>
       </div>
 
-      <!-- 订阅拉取面板（默认展示） -->
       <div id="import-pane-sub" class="import-pane">
-        <label for="sub-url-input" class="input-label">机场订阅 URL（HTTP/HTTPS，导入节点将归入专属订阅池）：</label>
+        <label for="sub-url-input" class="input-label">机场订阅 URL（支持 Clash YAML / Base64 / 原始链接，导入节点将归入专属订阅池）：</label>
         <div class="sub-input-row">
           <input type="url" id="sub-url-input" class="sub-url-input" placeholder="https://example.com/api/v1/client/subscribe?token=...">
           <button id="btn-fetch-sub" class="primary-button" type="button">拉取订阅</button>
         </div>
       </div>
 
-      <!-- 节点链接导入面 -->
       <div id="import-pane-link" class="import-pane" style="display:none;">
-        <label for="node-link-input" class="input-label">粘贴分享链接（导入节点将归入自定义单节点，支持多行或 Base64）：</label>
+        <label for="node-link-input" class="input-label">粘贴分享链接（导入节点将归入自定义单节点，支持多行、Base64 或 Clash YAML）：</label>
         <textarea id="node-link-input" class="node-textarea" rows="3" placeholder="支持格式：
 vless://uuid@host:port?security=tls&type=ws&sni=...#名称
 vmess://eyadd...
 trojan://password@host:port?security=tls&sni=...#名称
-ss://base64@host:port#名称"></textarea>
-        
+ss://base64@host:port#名称
+anytls://... 或 hy2://...（sing-box 内核）"></textarea>
         <div class="button-row">
           <button id="btn-save-node" class="primary-button" type="button">添加自定义节点</button>
           <button id="btn-clear-node" class="secondary-button" type="button">清空输入</button>
         </div>
       </div>
 
-      <!-- 节点分类与列表展示区 -->
       <div class="nodes-list-section">
-                        <!-- 类别筛选控制栏 -->
         <div class="node-category-bar">
           <div class="category-tabs">
             <button type="button" class="cat-tab-btn active" id="cat-tab-sub"><svg class="ui-ico"><use href="#i-signal"/></svg> 订阅节点 (<span id="sub-node-count">0</span>)</button>
@@ -1147,12 +1434,27 @@ ss://base64@host:port#名称"></textarea>
             <button type="button" class="cat-tab-btn" id="cat-tab-all">全部 (<span id="node-count">0</span>)</button>
           </div>
           <div class="category-bar-actions">
-            <button id="btn-sub-ping-all" class="action-btn small-btn" type="button" title="对所有订阅节点并发测速（只测速，不切换活动节点）"><svg class="ui-ico"><use href="#i-bolt"/></svg> 全部测速</button>
+            <button id="btn-sub-ping-tcp" class="action-btn small-btn" type="button" title="对所有订阅节点并发 TCP 握手测速（只测速，不切换活动节点）"><svg class="ui-ico"><use href="#i-bolt"/></svg> TCP 测速</button>
+            <button id="btn-sub-ping-all" class="action-btn small-btn" type="button" title="经当前内核对所有订阅节点执行真实 HTTP 204 穿透测速"><svg class="ui-ico"><use href="#i-target"/></svg> 穿透测速</button>
             <button id="btn-sub-update" class="action-btn small-btn" type="button" title="依次全量更新所有订阅的最新节点"><svg class="ui-ico"><use href="#i-refresh"/></svg> 全部更新</button>
           </div>
         </div>
 
-<!-- 订阅节点专属板块（支持多链接并列 + 二级目录） -->
+        <div class="node-filter-bar" id="node-filter-bar">
+          <div id="proto-filter-chips" class="proto-filter-chips"></div>
+          <div class="node-search-group">
+            <label class="healthy-chip-toggle">
+              <input type="checkbox" id="filter-healthy-only">
+              <span>仅可用</span>
+            </label>
+            <div class="node-search-box">
+              <svg class="ui-ico search-ico"><use href="#i-search"/></svg>
+              <input type="search" id="node-search-input" class="node-search-input" placeholder="搜索节点…">
+              <button type="button" id="btn-clear-node-search" class="node-search-clear" hidden>×</button>
+            </div>
+          </div>
+        </div>
+
         <div id="sub-group-block" class="node-group-block">
           <span id="subs-count" style="display:none;">0</span>
           <span id="subs-summary-meta" style="display:none;"></span>
@@ -1162,19 +1464,15 @@ ss://base64@host:port#名称"></textarea>
           <div id="sub-nodes-container" style="display:none;"></div>
         </div>
 
-<!-- 自定义节点专属板块 -->
         <div id="custom-group-block" class="node-group-block" style="display:none;">
-          
           <div id="custom-nodes-container" class="nodes-container">
             <div class="empty-nodes">暂无自定义节点，可在上方粘贴单节点分享链接导入</div>
           </div>
         </div>
 
-        <!-- 兼容原隐藏容器 -->
         <div id="nodes-container" style="display:none;"></div>
       </div>
 
-      <!-- 解析结果详情兼容 -->
       <div id="parsed-details" class="parsed-details" hidden>
         <div class="details-header">当前生效节点参数</div>
         <div class="details-grid">
@@ -1186,8 +1484,8 @@ ss://base64@host:port#名称"></textarea>
       </div>
     </section>
 
-    <!-- UDP 策略（独立开关） -->
-    <section class="proxy-card is-collapsible" id="proxy-udp-card">
+    <!-- 5. UDP 与 IPv6 策略 -->
+    <section class="proxy-card" id="proxy-udp-card" data-view-group="udp">
       <div class="card-title-row">
         <div class="title-with-icon">
           <span class="card-badge-icon"><svg class="ui-ico"><use href="#i-signal"/></svg></span>
@@ -1196,72 +1494,64 @@ ss://base64@host:port#名称"></textarea>
             <p class="card-subtitle">控制 UDP 与 IPv6 走向，减少真实 IP 暴露</p>
           </div>
         </div>
-        <div class="proxy-fold-right">
-          <span id="udp-policy-status" class="status-pill status-off">已停用</span>
-          <span class="proxy-fold-chevron" aria-hidden="true"><svg class="ui-ico"><use href="#i-chevron"/></svg></span>
-        </div>
+        <span id="udp-policy-status" class="status-pill status-off">已停用</span>
       </div>
-      <div class="proxy-card-body">
-      <div class="proxy-card-body-inner">
-      <div class="udp-policy-list">
-        <div class="udp-policy-row" id="udp-row-dns-tunnel">
-          <div class="udp-policy-info">
-            <span class="udp-policy-name">DNS 隧道解析</span>
-            <span class="udp-policy-desc">境外域名的解析经代理隧道发出（解析器出口与网站出口一致）；国内域名仍走本地直连解析。关闭后所有域名都由本地直连解析</span>
+        <div class="udp-policy-list">
+          <div class="udp-policy-row" id="udp-row-dns-tunnel">
+            <div class="udp-policy-info">
+              <span class="udp-policy-name">DNS 隧道解析</span>
+              <span class="udp-policy-desc">境外域名的解析经代理隧道发出（解析器出口与网站出口一致）；国内域名仍走本地直连解析。关闭后所有域名都由本地直连解析</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="proxy-dns-tunnel">
+              <span class="slider"></span>
+            </label>
           </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="proxy-dns-tunnel">
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="udp-policy-row" id="udp-row-ipv6-reject">
-          <div class="udp-policy-info">
-            <span class="udp-policy-name">IPv6 拒止</span>
-            <span class="udp-policy-desc">拒止下游 IPv6 直连，迫使客户端回退 IPv4 走代理；开启后国内 IPv6 直连也一并回退 IPv4</span>
+          <div class="udp-policy-row" id="udp-row-ipv6-reject">
+            <div class="udp-policy-info">
+              <span class="udp-policy-name">IPv6 拒止</span>
+              <span class="udp-policy-desc">拒止下游 IPv6 直连，迫使客户端回退 IPv4 走代理；开启后国内 IPv6 直连也一并回退 IPv4</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="proxy-ipv6-reject">
+              <span class="slider"></span>
+            </label>
           </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="proxy-ipv6-reject">
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="udp-policy-row" id="udp-row-ipv6-udp-block">
-          <div class="udp-policy-info">
-            <span class="udp-policy-name">IPv6 UDP 拒止 (须先开启 IPv6 拒止)</span>
-            <span class="udp-policy-desc">连同 IPv6 的 UDP 一起拒止；关闭则放行 IPv6 QUIC 直连</span>
+          <div class="udp-policy-row" id="udp-row-ipv6-udp-block">
+            <div class="udp-policy-info">
+              <span class="udp-policy-name">IPv6 UDP 拒止 (须先开启 IPv6 拒止)</span>
+              <span class="udp-policy-desc">连同 IPv6 的 UDP 一起拒止；关闭则放行 IPv6 QUIC 直连</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="proxy-ipv6-udp-block">
+              <span class="slider"></span>
+            </label>
           </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="proxy-ipv6-udp-block">
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="udp-policy-row" id="udp-row-quic-block">
-          <div class="udp-policy-info">
-            <span class="udp-policy-name">QUIC 收口</span>
-            <span class="udp-policy-desc">拒止下游 UDP 443，迫使 QUIC 回退 TCP 走代理；国内网站的 HTTP/3 会一并回退</span>
+          <div class="udp-policy-row" id="udp-row-quic-block">
+            <div class="udp-policy-info">
+              <span class="udp-policy-name">QUIC 收口</span>
+              <span class="udp-policy-desc">拒止下游 UDP 443，迫使 QUIC 回退 TCP 走代理；国内网站的 HTTP/3 会一并回退</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="proxy-quic-block">
+              <span class="slider"></span>
+            </label>
           </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="proxy-quic-block">
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="udp-policy-row" id="udp-row-udp-strict">
-          <div class="udp-policy-info">
-            <span class="udp-policy-name">UDP 全量拒止 (须先开启 QUIC 收口)</span>
-            <span class="udp-policy-desc">拒止下游全部 UDP（WebRTC、联机游戏、QUIC），客户端只能回退 TCP</span>
+          <div class="udp-policy-row" id="udp-row-udp-strict">
+            <div class="udp-policy-info">
+              <span class="udp-policy-name">UDP 全量拒止 (须先开启 QUIC 收口)</span>
+              <span class="udp-policy-desc">拒止下游全部 UDP（WebRTC、联机游戏、QUIC），客户端只能回退 TCP</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="proxy-udp-strict">
+              <span class="slider"></span>
+            </label>
           </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="proxy-udp-strict">
-            <span class="slider"></span>
-          </label>
         </div>
-
-      </div>
-      </div>
-      </div>
     </section>
 
-    <!-- 链式代理（前置中转 -> 当前落地） -->
-    <section class="proxy-card is-collapsible" id="proxy-chain-card">
+    <!-- 6. 链式代理 -->
+    <section class="proxy-card" id="proxy-chain-card" data-view-group="chain">
       <div class="card-title-row">
         <div class="title-with-icon">
           <span class="card-badge-icon"><svg class="ui-ico"><use href="#i-link"/></svg></span>
@@ -1270,38 +1560,30 @@ ss://base64@host:port#名称"></textarea>
             <p class="card-subtitle">流量先经前置中转节点，再转发至当前选中的落地节点出口</p>
           </div>
         </div>
-        <div class="proxy-fold-right">
-          <span id="proxy-chain-status" class="status-pill status-off">未启用</span>
-          <span class="proxy-fold-chevron" aria-hidden="true"><svg class="ui-ico"><use href="#i-chevron"/></svg></span>
-        </div>
+        <span id="proxy-chain-status" class="status-pill status-off">未启用</span>
       </div>
-      <div class="proxy-card-body">
-      <div class="proxy-card-body-inner">
+        <div class="udp-policy-row" id="chain-row-enabled">
+          <div class="udp-policy-info">
+            <span class="udp-policy-name">启用链式代理</span>
+            <span class="udp-policy-desc">链路：本机 → 前置中转 → 当前落地（<span id="chain-exit-name">未选择</span>）</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="proxy-chain-toggle">
+            <span class="slider"></span>
+          </label>
+        </div>
 
-      <div class="udp-policy-row" id="chain-row-enabled">
-        <div class="udp-policy-info">
-          <span class="udp-policy-name">启用链式代理</span>
-          <span class="udp-policy-desc">链路：本机 → 前置中转 → 当前落地（<span id="chain-exit-name">未选择</span>）</span>
+        <div class="chain-select-row">
+          <label for="proxy-chain-node" class="input-label">前置中转节点</label>
+          <div class="chain-select-controls">
+            <select id="proxy-chain-node" class="chain-node-select"></select>
+            <button id="btn-save-chain" class="primary-button small-btn" type="button">应用配置</button>
+          </div>
         </div>
-        <label class="toggle-switch">
-          <input type="checkbox" id="proxy-chain-toggle">
-          <span class="slider"></span>
-        </label>
-      </div>
-
-      <div class="chain-select-row">
-        <label for="proxy-chain-node" class="input-label">前置中转节点</label>
-        <div class="chain-select-controls">
-          <select id="proxy-chain-node" class="chain-node-select"></select>
-          <button id="btn-save-chain" class="primary-button small-btn" type="button">应用配置</button>
-        </div>
-      </div>
-      </div>
-      </div>
     </section>
 
-    <!-- 代理排除名单（强制直连） -->
-    <section class="proxy-card is-collapsible" id="proxy-bypass-card">
+    <!-- 7. 代理排除名单 -->
+    <section class="proxy-card" id="proxy-bypass-card" data-view-group="bypass">
       <div class="card-title-row">
         <div class="title-with-icon">
           <span class="card-badge-icon"><svg class="ui-ico"><use href="#i-ban"/></svg></span>
@@ -1310,51 +1592,43 @@ ss://base64@host:port#名称"></textarea>
             <p class="card-subtitle">名单内的域名或 IP 无论是全局代理还是智能分流，均强制走蜂窝原生直连，绝不走代理</p>
           </div>
         </div>
-        <div class="proxy-fold-right">
-          <button id="btn-save-bypass" class="primary-button small-btn" type="button"><svg class="ui-ico"><use href="#i-save"/></svg> 保存排除名单</button>
-          <span class="proxy-fold-chevron" aria-hidden="true"><svg class="ui-ico"><use href="#i-chevron"/></svg></span>
-        </div>
+        <button id="btn-save-bypass" class="primary-button small-btn" type="button"><svg class="ui-ico"><use href="#i-save"/></svg> 保存排除名单</button>
       </div>
-      <div class="proxy-card-body">
-      <div class="proxy-card-body-inner">
-
-      <div class="udp-policy-row" id="bypass-row-enabled">
-        <div class="udp-policy-info">
-          <span class="udp-policy-name">启用排除名单</span>
-          <span class="udp-policy-desc">关闭后名单保留但不再生效，所有流量按当前分流模式处理</span>
+        <div class="udp-policy-row" id="bypass-row-enabled">
+          <div class="udp-policy-info">
+            <span class="udp-policy-name">启用排除名单</span>
+            <span class="udp-policy-desc">关闭后名单保留但不再生效，所有流量按当前分流模式处理</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="bypass-enabled">
+            <span class="slider"></span>
+          </label>
         </div>
-        <label class="toggle-switch">
-          <input type="checkbox" id="bypass-enabled">
-          <span class="slider"></span>
-        </label>
-      </div>
-      <div class="bypass-edit-section">
-        <label for="bypass-textarea" class="input-label">配置直连域名或 IP（每行一个，例如 <code>www.bing.com</code> 或 <code>bing.com</code>）：</label>
-        <textarea id="bypass-textarea" class="node-textarea" rows="3" placeholder="例如：
+        <div class="bypass-edit-section">
+          <label for="bypass-textarea" class="input-label">配置直连域名或 IP（每行一个，例如 <code>www.bing.com</code> 或 <code>bing.com</code>）：</label>
+          <textarea id="bypass-textarea" class="node-textarea" rows="3" placeholder="例如：
 www.bing.com
 bing.com
 apple.com
 204.79.197.200"></textarea>
+          <div class="bypass-quick-actions">
+            <button id="btn-clear-bypass" class="secondary-button small-btn" type="button">清空输入</button>
+          </div>
+        </div>
 
-        <div class="bypass-quick-actions">
-          <button id="btn-clear-bypass" class="secondary-button small-btn" type="button">清空输入</button>
+        <div class="bypass-active-section">
+          <div class="nodes-list-header">
+            <strong>当前已生效的排除名单 (<span id="bypass-count">0</span>)</strong>
+            <span class="nodes-hint">点击标签上的 × 即可快速移除</span>
+          </div>
+          <div id="bypass-tags-container" class="bypass-tags-container">
+            <span class="empty-hint">暂未配置排除项，所有非大陆流量（智能分流）或全部流量（全局）将走代理</span>
+          </div>
         </div>
-      </div>
-
-      <!-- 当前生效的排除标签展示 -->
-      <div class="bypass-active-section">
-        <div class="nodes-list-header">
-          <strong>当前已生效的排除名单 (<span id="bypass-count">0</span>)</strong>
-          <span class="nodes-hint">点击标签上的 × 即可快速移除</span>
-        </div>
-        <div id="bypass-tags-container" class="bypass-tags-container">
-          <span class="empty-hint">暂未配置排除项，所有非大陆流量（智能分流）或全部流量（全局）将走代理</span>
-        </div>
-      </div>
-      </div>
-      </div>
     </section>
-    </main></section>
+    </div>
+  </main>
+</section>
 
 
 

@@ -311,11 +311,13 @@ func (s *systemService) applyModeLocked(targetMode SystemMode) {
 		}, "128", true)
 		setIRQAfinity(map[string]string{"24": "1", "30": "2", "32": "2", "40": "2", "52": "2", "53": "2", "103": "2"})
 
-		// 5. 提升网关与 Xray 代理核心进程调度优先级，并暂停抓包与非必要后台轮询
+		// 5. 提升网关与 sing-box 代理核心进程调度优先级，并暂停抓包与非必要后台轮询
 		_, _ = s.runCmd("/usr/bin/renice", "-n", "-10", "-p", fmt.Sprintf("%d", os.Getpid()))
-		if pidBytes, err := os.ReadFile("/var/run/xray.pid"); err == nil {
-			if xpid := strings.TrimSpace(string(pidBytes)); xpid != "" {
-				_, _ = s.runCmd("/usr/bin/renice", "-n", "-5", "-p", xpid)
+		for _, pidFile := range []string{"/var/run/sing-box.pid", "/var/run/xray.pid"} {
+			if pidBytes, err := os.ReadFile(pidFile); err == nil {
+				if xpid := strings.TrimSpace(string(pidBytes)); xpid != "" {
+					_, _ = s.runCmd("/usr/bin/renice", "-n", "-5", "-p", xpid)
+				}
 			}
 		}
 		pauseSnifferIfRunning()
@@ -381,9 +383,11 @@ func (s *systemService) applyModeLocked(targetMode SystemMode) {
 
 		// 4. 恢复常规调度优先级
 		_, _ = s.runCmd("/usr/bin/renice", "-n", "0", "-p", fmt.Sprintf("%d", os.Getpid()))
-		if pidBytes, err := os.ReadFile("/var/run/xray.pid"); err == nil {
-			if xpid := strings.TrimSpace(string(pidBytes)); xpid != "" {
-				_, _ = s.runCmd("/usr/bin/renice", "-n", "0", "-p", xpid)
+		for _, pidFile := range []string{"/var/run/sing-box.pid", "/var/run/xray.pid"} {
+			if pidBytes, err := os.ReadFile(pidFile); err == nil {
+				if xpid := strings.TrimSpace(string(pidBytes)); xpid != "" {
+					_, _ = s.runCmd("/usr/bin/renice", "-n", "0", "-p", xpid)
+				}
 			}
 		}
 

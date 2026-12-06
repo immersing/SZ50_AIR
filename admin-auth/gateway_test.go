@@ -116,12 +116,12 @@ func TestATEngineValidationAndXrayIPv4Only(t *testing.T){
  if wSt.Code!=200 || !strings.Contains(wSt.Body.String(),`"Code":400`){
   t.Fatalf("expected Code 400 for invalid ARFCN, got %d %s",wSt.Code,wSt.Body.String())
  }
- // 验证 Xray transparent-tcp 与 dns-in 显式绑定 0.0.0.0 避免 IPv6 公网暴露
- cfg:=buildXrayConfig(&ParsedOutbound{Config:map[string]interface{}{"tag":"proxy","protocol":"freedom"}},"bypass_cn",nil,false)
+ // 验证 sing-box redirect-in 与 dns-in 在默认 reject 模式下显式绑定 0.0.0.0 避免 IPv6 公网暴露
+ cfg:=buildSingBoxConfig(&ParsedOutbound{Config:map[string]interface{}{"tag":"proxy","type":"direct"}},"bypass_cn",nil,false)
  inbounds,ok:=cfg["inbounds"].([]map[string]interface{})
  if !ok || len(inbounds)<2{t.Fatalf("unexpected inbounds")}
  for _,inb:=range inbounds{
-  if inb["tag"]=="transparent-tcp" || inb["tag"]=="dns-in"{
+  if inb["tag"]=="redirect-in" || inb["tag"]=="dns-in"{
    if inb["listen"]!="0.0.0.0"{t.Fatalf("%v listen expected 0.0.0.0, got %v",inb["tag"],inb["listen"])}
   }
  }

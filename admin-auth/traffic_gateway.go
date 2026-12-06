@@ -269,7 +269,7 @@ func (m *trafficGatewayManager) updateOnce() {
 	}
 
 	svcStatus := "未运行"
-	if checkProcessRunning("xray") {
+	if checkProcessRunning("sing-box") || checkProcessRunning("xray") {
 		svcStatus = "运行中"
 	}
 	vnStatus := "未运行"

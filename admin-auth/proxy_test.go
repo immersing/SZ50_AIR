@@ -2,16 +2,21 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestParseVLESS(t *testing.T) {
@@ -33,125 +38,122 @@ func TestParseVLESS(t *testing.T) {
 		t.Errorf("expected HongKong-01, got %s", out.Name)
 	}
 
-	cfg := buildXrayConfig(out, "bypass_cn", nil, true)
+	cfg := buildSingBoxConfig(out, "bypass_cn", nil, true)
 	inbounds := cfg["inbounds"].([]map[string]interface{})
 	if len(inbounds) != 3 {
-		t.Errorf("expected 3 inbounds (tcp-redirect, dns, socks), got %d", len(inbounds))
+		t.Errorf("expected 3 inbounds (redirect-in, dns-in, mixed-in), got %d", len(inbounds))
 	}
 
-	// DNS 走内置 DNS 模块：国内域名本地直连解析，其余经隧道到境外解析器
 	inboundPort := map[string]int{}
 	for _, ib := range inbounds {
 		if tag, ok := ib["tag"].(string); ok {
-			if p, ok := ib["port"].(int); ok {
+			if p, ok := ib["listen_port"].(int); ok {
 				inboundPort[tag] = p
 			}
 		}
 	}
-	if inboundPort["transparent-tcp"] != proxyTCPPort {
-		t.Errorf("expected transparent-tcp on port %d, got %d", proxyTCPPort, inboundPort["transparent-tcp"])
+	if inboundPort["redirect-in"] != proxyTCPPort {
+		t.Errorf("expected redirect-in on port %d, got %d", proxyTCPPort, inboundPort["redirect-in"])
 	}
 	if inboundPort["dns-in"] != proxyDNSPort {
 		t.Errorf("expected dns-in on port %d, got %d", proxyDNSPort, inboundPort["dns-in"])
 	}
-
-	routing := cfg["routing"].(map[string]interface{})
-	rules := routing["rules"].([]map[string]interface{})
-	// bypass_cn: dns-in→dns-out, cn/intl upstream, private CIDR, china domains, china CIDRs, catch-all
-	if len(rules) < 7 {
-		t.Errorf("expected at least 7 routing rules in bypass_cn mode, got %d", len(rules))
+	if inboundPort["mixed-in"] != proxySOCKSPort {
+		t.Errorf("expected mixed-in on port %d, got %d", proxySOCKSPort, inboundPort["mixed-in"])
 	}
-	// DNS 入口必须交给内置 DNS 模块
-	dnsToModule := false
+
+	routeCfg := cfg["route"].(map[string]interface{})
+	rules := routeCfg["rules"].([]map[string]interface{})
+	if len(rules) < 7 {
+		t.Errorf("expected at least 7 route rules in bypass_cn mode, got %d", len(rules))
+	}
+	// 嗅探与 DNS 劫持必须在 route.rules 顶部（v1.13+ 规范）
+	hasSniff, dnsToHijack := false, false
 	for _, r := range rules {
-		if tags, ok := r["inboundTag"].([]string); ok && len(tags) == 1 && tags[0] == "dns-in" {
-			if r["outboundTag"] == "dns-out" {
-				dnsToModule = true
-			}
+		if r["action"] == "sniff" {
+			hasSniff = true
+		}
+		if r["action"] == "hijack-dns" {
+			dnsToHijack = true
 		}
 	}
-	if !dnsToModule {
-		t.Errorf("expected dns-in inbound to route to dns-out")
+	if !hasSniff || !dnsToHijack {
+		t.Errorf("expected sniff (%v) and hijack-dns (%v) route actions", hasSniff, dnsToHijack)
 	}
-	// 内置 DNS 模块的上游查询：国内解析器直连、境外解析器走隧道
 	cnDirect, intlProxy := false, false
 	for _, r := range rules {
-		if ips, ok := r["ip"].([]string); ok && len(ips) == 1 {
-			if ips[0] == proxyDNSCNUpstream+"/32" && r["outboundTag"] == "direct" {
-				cnDirect = true
-			}
-			if ips[0] == proxyDNSIntlUpstream+"/32" && r["outboundTag"] == "proxy" {
-				intlProxy = true
+		if ips, ok := r["ip_cidr"].([]string); ok {
+			for _, ip := range ips {
+				if ip == proxyDNSCNUpstream+"/32" && r["outbound"] == "direct" {
+					cnDirect = true
+				}
+				if ip == proxyDNSIntlUpstream+"/32" && r["outbound"] == "proxy" {
+					intlProxy = true
+				}
 			}
 		}
 	}
 	if !cnDirect || !intlProxy {
-		t.Errorf("expected DNS upstream routing (cn→direct, intl→proxy), got cn=%v intl=%v", cnDirect, intlProxy)
+		t.Errorf("expected DNS upstream routing (cn->direct, intl->proxy), got cn=%v intl=%v", cnDirect, intlProxy)
 	}
-	// dns 配置块与 dns 出站必须存在
+
 	dnsCfg, ok := cfg["dns"].(map[string]interface{})
 	if !ok {
 		t.Fatalf("expected dns config block")
 	}
 	srvList, ok := dnsCfg["servers"].([]map[string]interface{})
-	if !ok || len(srvList) != 2 {
-		t.Fatalf("expected 2 dns servers, got %v", dnsCfg["servers"])
+	if !ok || len(srvList) != 4 {
+		t.Fatalf("expected 4 dns servers (dns-cn, dns-cn-backup, dns-node, dns-remote), got %v", dnsCfg["servers"])
 	}
-	if srvList[0]["address"] != proxyDNSCNUpstream || srvList[0]["skipFallback"] != true {
-		t.Errorf("expected first dns server %s with skipFallback, got %v", proxyDNSCNUpstream, srvList[0])
+	if srvList[0]["server"] != proxyDNSCNUpstream || srvList[0]["type"] != "udp" {
+		t.Errorf("expected first dns server udp %s, got %v", proxyDNSCNUpstream, srvList[0])
 	}
-	expectedIntlDNS := "tcp://" + proxyDNSIntlUpstream
-	if srvList[1]["address"] != expectedIntlDNS {
-		t.Errorf("expected second dns server %s, got %v", expectedIntlDNS, srvList[1])
+	if srvList[2]["tag"] != "dns-node" || srvList[2]["type"] != "tcp" {
+		t.Errorf("expected third dns server tcp dns-node, got %v", srvList[2])
 	}
-	dnsOutbound := false
-	for _, ob := range cfg["outbounds"].([]map[string]interface{}) {
-		if ob["tag"] == "dns-out" && ob["protocol"] == "dns" {
-			dnsOutbound = true
-		}
-	}
-	if !dnsOutbound {
-		t.Errorf("expected a dns-out outbound with protocol dns")
+	if srvList[3]["server"] != proxyDNSIntlUpstream || srvList[3]["type"] != "tcp" || srvList[3]["detour"] != "proxy" {
+		t.Errorf("expected fourth dns server tcp %s detour proxy, got %v", proxyDNSIntlUpstream, srvList[3])
 	}
 
-	// 关闭 DNS 隧道：只保留国内解析器，且不再下发境外解析器的出站规则
-	cfgNoTunnel := buildXrayConfig(out, "bypass_cn", nil, false)
-	srvNoTunnel, ok := cfgNoTunnel["dns"].(map[string]interface{})["servers"].([]map[string]interface{})
-	if !ok || len(srvNoTunnel) < 1 || srvNoTunnel[0]["address"] != proxyDNSCNUpstream {
-		t.Errorf("expected cn dns servers when dns tunnel off, got %v", cfgNoTunnel["dns"])
+	// 关闭 DNS 隧道：保留国内解析器与 dns-node DoH，final=dns-cn，且不再下发境外解析器路由规则
+	cfgNoTunnel := buildSingBoxConfig(out, "bypass_cn", nil, false)
+	dnsNoTunnel := cfgNoTunnel["dns"].(map[string]interface{})
+	srvNoTunnel, ok := dnsNoTunnel["servers"].([]map[string]interface{})
+	if !ok || len(srvNoTunnel) != 3 || srvNoTunnel[0]["server"] != proxyDNSCNUpstream {
+		t.Errorf("expected 3 cn/node dns servers when dns tunnel off, got %v", dnsNoTunnel["servers"])
 	}
-	if _, hasDomains := srvNoTunnel[0]["domains"]; hasDomains {
-		t.Errorf("expected no domain restriction when dns tunnel off")
+	if dnsNoTunnel["final"] != "dns-cn" {
+		t.Errorf("expected dns final=dns-cn when tunnel off, got %v", dnsNoTunnel["final"])
 	}
-	for _, r := range cfgNoTunnel["routing"].(map[string]interface{})["rules"].([]map[string]interface{}) {
-		if ips, ok := r["ip"].([]string); ok && len(ips) == 1 && ips[0] == proxyDNSIntlUpstream+"/32" {
+	for _, r := range cfgNoTunnel["route"].(map[string]interface{})["rules"].([]map[string]interface{}) {
+		if ips, ok := r["ip_cidr"].([]string); ok && len(ips) == 1 && ips[0] == proxyDNSIntlUpstream+"/32" {
 			t.Errorf("expected no intl dns upstream route when dns tunnel off")
 		}
 	}
 
 	// Test global mode
-	cfgGlobal := buildXrayConfig(out, "global", nil, true)
-	rulesGlobal := cfgGlobal["routing"].(map[string]interface{})["rules"].([]map[string]interface{})
+	cfgGlobal := buildSingBoxConfig(out, "global", nil, true)
+	rulesGlobal := cfgGlobal["route"].(map[string]interface{})["rules"].([]map[string]interface{})
 	if len(rulesGlobal) >= len(rules) {
 		t.Errorf("global mode should have fewer rules than bypass_cn mode")
 	}
 
-	// Test custom bypass list in both global and bypass_cn modes
+	// Test custom bypass list in global mode
 	customList := []string{"www.bing.com", "bing.com", "204.79.197.200"}
-	cfgBypassGlobal := buildXrayConfig(out, "global", customList, true)
-	rulesBypassGlobal := cfgBypassGlobal["routing"].(map[string]interface{})["rules"].([]map[string]interface{})
+	cfgBypassGlobal := buildSingBoxConfig(out, "global", customList, true)
+	rulesBypassGlobal := cfgBypassGlobal["route"].(map[string]interface{})["rules"].([]map[string]interface{})
 	foundBing := false
 	foundIP := false
 	for _, r := range rulesBypassGlobal {
-		if r["outboundTag"] == "direct" {
-			if doms, ok := r["domain"].([]string); ok {
+		if r["outbound"] == "direct" {
+			if doms, ok := r["domain_suffix"].([]string); ok {
 				for _, d := range doms {
-					if d == "domain:www.bing.com" || d == "domain:bing.com" {
+					if d == "www.bing.com" || d == "bing.com" {
 						foundBing = true
 					}
 				}
 			}
-			if ips, ok := r["ip"].([]string); ok {
+			if ips, ok := r["ip_cidr"].([]string); ok {
 				for _, ip := range ips {
 					if ip == "204.79.197.200" {
 						foundIP = true
@@ -868,10 +870,10 @@ func TestParseProxyLinkFingerprint(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse vless reality failed: %v", err)
 	}
-	ss := out.Config["streamSettings"].(map[string]interface{})
-	rs := ss["realitySettings"].(map[string]interface{})
-	if rs["fingerprint"] != "ios" {
-		t.Errorf("expected reality fingerprint=ios, got %v", rs["fingerprint"])
+	tlsCfg := out.Config["tls"].(map[string]interface{})
+	utlsCfg := tlsCfg["utls"].(map[string]interface{})
+	if utlsCfg["fingerprint"] != "ios" {
+		t.Errorf("expected reality fingerprint=ios, got %v", utlsCfg["fingerprint"])
 	}
 
 	// 2. VLESS + Reality default fp=chrome when omitted
@@ -879,10 +881,10 @@ func TestParseProxyLinkFingerprint(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse vless reality without fp failed: %v", err)
 	}
-	ss = out.Config["streamSettings"].(map[string]interface{})
-	rs = ss["realitySettings"].(map[string]interface{})
-	if rs["fingerprint"] != "chrome" {
-		t.Errorf("expected default reality fingerprint=chrome, got %v", rs["fingerprint"])
+	tlsCfg = out.Config["tls"].(map[string]interface{})
+	utlsCfg = tlsCfg["utls"].(map[string]interface{})
+	if utlsCfg["fingerprint"] != "chrome" {
+		t.Errorf("expected default reality fingerprint=chrome, got %v", utlsCfg["fingerprint"])
 	}
 
 	// 3. VLESS + TLS explicit fp=firefox
@@ -890,10 +892,10 @@ func TestParseProxyLinkFingerprint(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse vless tls failed: %v", err)
 	}
-	ss = out.Config["streamSettings"].(map[string]interface{})
-	ts := ss["tlsSettings"].(map[string]interface{})
-	if ts["fingerprint"] != "firefox" {
-		t.Errorf("expected tls fingerprint=firefox, got %v", ts["fingerprint"])
+	tlsCfg = out.Config["tls"].(map[string]interface{})
+	utlsCfg = tlsCfg["utls"].(map[string]interface{})
+	if utlsCfg["fingerprint"] != "firefox" {
+		t.Errorf("expected tls fingerprint=firefox, got %v", utlsCfg["fingerprint"])
 	}
 
 	// 4. Trojan + TLS explicit fp=safari
@@ -901,10 +903,10 @@ func TestParseProxyLinkFingerprint(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse trojan failed: %v", err)
 	}
-	ss = out.Config["streamSettings"].(map[string]interface{})
-	ts = ss["tlsSettings"].(map[string]interface{})
-	if ts["fingerprint"] != "safari" {
-		t.Errorf("expected trojan fingerprint=safari, got %v", ts["fingerprint"])
+	tlsCfg = out.Config["tls"].(map[string]interface{})
+	utlsCfg = tlsCfg["utls"].(map[string]interface{})
+	if utlsCfg["fingerprint"] != "safari" {
+		t.Errorf("expected trojan fingerprint=safari, got %v", utlsCfg["fingerprint"])
 	}
 }
 
@@ -918,23 +920,21 @@ func TestProxyChainConfig(t *testing.T) {
 		t.Fatalf("parse exit failed: %v", err)
 	}
 
-	cfg := buildXrayConfigWithChain(exitOut, hopOut, "bypass_cn", nil, true)
+	cfg := buildSingBoxConfigWithChain(exitOut, hopOut, "bypass_cn", nil, true)
 	outbounds := cfg["outbounds"].([]map[string]interface{})
 
 	var foundProxy, foundHop bool
 	for _, ob := range outbounds {
 		if ob["tag"] == "proxy" {
 			foundProxy = true
-			ss, _ := ob["streamSettings"].(map[string]interface{})
-			sock, _ := ss["sockopt"].(map[string]interface{})
-			if sock["dialerProxy"] != "proxy-hop" {
-				t.Errorf("expected proxy outbound sockopt.dialerProxy=proxy-hop, got %v", sock)
+			if ob["detour"] != "proxy-hop" {
+				t.Errorf("expected proxy outbound detour=proxy-hop, got %v", ob["detour"])
 			}
 		}
 		if ob["tag"] == "proxy-hop" {
 			foundHop = true
-			if ob["protocol"] != "trojan" {
-				t.Errorf("expected proxy-hop protocol trojan, got %v", ob["protocol"])
+			if ob["type"] != "trojan" {
+				t.Errorf("expected proxy-hop type trojan, got %v", ob["type"])
 			}
 		}
 	}
@@ -943,9 +943,8 @@ func TestProxyChainConfig(t *testing.T) {
 	}
 
 	// Ensure original exitOut.Config wasn't mutated
-	origSS, _ := exitOut.Config["streamSettings"].(map[string]interface{})
-	if _, hasSock := origSS["sockopt"]; hasSock {
-		t.Errorf("expected original outbound streamSettings not to be mutated with sockopt")
+	if _, hasDetour := exitOut.Config["detour"]; hasDetour {
+		t.Errorf("expected original outbound config not to be mutated with detour")
 	}
 
 	// Test HTTP /air-api/proxy/chain API
@@ -1114,5 +1113,618 @@ func TestProxySubAutoBestSkipsInfoNodes(t *testing.T) {
 	_ = json.Unmarshal(w.Body.Bytes(), &resp)
 	if !resp.OK || !resp.Selected || resp.BestID != "real-1" {
 		t.Errorf("expected real-1 selected instead of info node, got %+v", resp)
+	}
+}
+
+func TestParseAnyTLS(t *testing.T) {
+	out, err := parseProxyLink("anytls://secretPass@any.example.com:8443?sni=cdn.example.com&alpn=h2,http/1.1&insecure=1&fp=safari#Mojie-AnyTLS")
+	if err != nil {
+		t.Fatalf("parse AnyTLS failed: %v", err)
+	}
+	if out.Protocol != "anytls" || out.Name != "Mojie-AnyTLS" || out.Server != "any.example.com" || out.Port != 8443 || !out.Insecure {
+		t.Fatalf("unexpected ParsedOutbound fields: %+v", out)
+	}
+	if out.Config["type"] != "anytls" || out.Config["password"] != "secretPass" {
+		t.Errorf("unexpected anytls config: %+v", out.Config)
+	}
+	tlsCfg, ok := out.Config["tls"].(map[string]interface{})
+	if !ok || tlsCfg["insecure"] != true || tlsCfg["server_name"] != "cdn.example.com" {
+		t.Errorf("unexpected anytls tls config: %+v", out.Config["tls"])
+	}
+	utlsCfg, ok := tlsCfg["utls"].(map[string]interface{})
+	if !ok || utlsCfg["fingerprint"] != "safari" {
+		t.Errorf("unexpected anytls utls config: %+v", tlsCfg["utls"])
+	}
+}
+
+func TestParseHysteria2AndHy2(t *testing.T) {
+	raw := "hy2://hyPass123@hy.example.com:443?sni=hy.cdn.net&obfs=salamander&obfs-password=obfsKey&mport=10000-20000,30000-35000&upmbps=50&downmbps=150&insecure=1&alpn=h3#Mojie-Hy2"
+	out, err := parseProxyLink(raw)
+	if err != nil {
+		t.Fatalf("parse hy2 failed: %v", err)
+	}
+	if out.Protocol != "hysteria2" || out.Name != "Mojie-Hy2" || !out.Insecure {
+		t.Fatalf("unexpected hy2 ParsedOutbound: %+v", out)
+	}
+	if out.Config["type"] != "hysteria2" || out.Config["up_mbps"] != 50 || out.Config["down_mbps"] != 150 {
+		t.Errorf("unexpected hy2 config: %+v", out.Config)
+	}
+	ports, ok := out.Config["server_ports"].([]string)
+	if !ok || len(ports) != 2 || ports[0] != "10000:20000" || ports[1] != "30000:35000" {
+		t.Errorf("expected normalized server_ports [10000:20000 30000:35000], got %+v", out.Config["server_ports"])
+	}
+	obfs, ok := out.Config["obfs"].(map[string]interface{})
+	if !ok || obfs["type"] != "salamander" || obfs["password"] != "obfsKey" {
+		t.Errorf("unexpected hy2 obfs: %+v", out.Config["obfs"])
+	}
+	tlsCfg, ok := out.Config["tls"].(map[string]interface{})
+	if !ok || tlsCfg["insecure"] != true {
+		t.Errorf("unexpected hy2 tls: %+v", out.Config["tls"])
+	}
+	if _, hasUTLS := tlsCfg["utls"]; hasUTLS {
+		t.Errorf("hysteria2 tls must not include utls")
+	}
+}
+
+func TestParseVlessTransportsAndInsecure(t *testing.T) {
+	// httpupgrade + insecure + alpn
+	out, err := parseProxyLink("vless://2298af9d-cfed-4135-b26d-cfa06b95ffdd@hu.example.com:443?security=tls&type=httpupgrade&host=up.cdn.com&path=/ws&alpn=http/1.1&allowInsecure=1#HU-Node")
+	if err != nil {
+		t.Fatalf("parse vless httpupgrade failed: %v", err)
+	}
+	tr, ok := out.Config["transport"].(map[string]interface{})
+	if !ok || tr["type"] != "httpupgrade" || tr["host"] != "up.cdn.com" || tr["path"] != "/ws" {
+		t.Errorf("unexpected httpupgrade transport: %+v", out.Config["transport"])
+	}
+	tlsCfg := out.Config["tls"].(map[string]interface{})
+	if tlsCfg["insecure"] != true {
+		t.Errorf("expected insecure=true for allowInsecure=1")
+	}
+
+	// grpc
+	outGrpc, err := parseProxyLink("vless://2298af9d-cfed-4135-b26d-cfa06b95ffdd@grpc.example.com:443?security=tls&type=grpc&serviceName=mygrpc#GRPC-Node")
+	if err != nil {
+		t.Fatalf("parse vless grpc failed: %v", err)
+	}
+	trGrpc := outGrpc.Config["transport"].(map[string]interface{})
+	if trGrpc["type"] != "grpc" || trGrpc["service_name"] != "mygrpc" {
+		t.Errorf("unexpected grpc transport: %+v", trGrpc)
+	}
+}
+
+func TestParseClashYAMLSubscription(t *testing.T) {
+	yamlText := `
+port: 7890
+proxies:
+  - name: "香港 AnyTLS"
+    type: anytls
+    server: hk1.example.com
+    port: 443
+    password: pass1
+    sni: hk1.cdn.com
+    skip-cert-verify: true
+  - {name: "日本 Hy2", type: hysteria2, server: jp1.example.com, port: 443, ports: 20000-25000, password: hy2pw, obfs: salamander, obfs-password: obfsp, sni: jp.cdn.net, skip-cert-verify: true}
+  - {name: "新加坡 Reality", type: vless, server: sg1.example.com, port: 443, uuid: 2298af9d-cfed-4135-b26d-cfa06b95ffdd, flow: xtls-rprx-vision, network: tcp, tls: true, reality-opts: {public-key: pubk123, short-id: abcd}, servername: cloudflare.com, client-fingerprint: chrome}
+`
+	nodes, err := parseSubscriptionText(yamlText)
+	if err != nil {
+		t.Fatalf("parse Clash YAML failed: %v", err)
+	}
+	if len(nodes) != 3 {
+		t.Fatalf("expected 3 nodes from Clash YAML, got %d", len(nodes))
+	}
+	if nodes[0].Protocol != "anytls" || nodes[1].Protocol != "hysteria2" || nodes[2].Protocol != "vless" {
+		t.Errorf("unexpected protocols: %s, %s, %s", nodes[0].Protocol, nodes[1].Protocol, nodes[2].Protocol)
+	}
+	hyOut, err := parseProxyLink(nodes[1].Link)
+	if err != nil {
+		t.Fatalf("re-parse converted hy2 link failed: %v", err)
+	}
+	ports, _ := hyOut.Config["server_ports"].([]string)
+	if len(ports) != 1 || ports[0] != "20000:25000" {
+		t.Errorf("expected mport preserved across Clash YAML conversion, got %+v", hyOut.Config["server_ports"])
+	}
+}
+
+func TestFetchSubscriptionMultiUA(t *testing.T) {
+	var seenUAs []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ua := r.Header.Get("User-Agent")
+		seenUAs = append(seenUAs, ua)
+		if strings.HasPrefix(ua, "sing-box/") {
+			w.WriteHeader(http.StatusForbidden)
+			_, _ = w.Write([]byte("forbidden"))
+			return
+		}
+		if strings.HasPrefix(ua, "mihomo/") {
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte("<html>not a sub</html>"))
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("anytls://pw@mock.example.com:443#FallbackOK"))
+	}))
+	defer srv.Close()
+
+	nodes, err := fetchSubscription(srv.URL)
+	if err != nil {
+		t.Fatalf("expected multi-UA fallback to succeed, got error: %v", err)
+	}
+	if len(nodes) != 1 || nodes[0].Name != "FallbackOK" || nodes[0].Protocol != "anytls" {
+		t.Fatalf("unexpected nodes fetched: %+v", nodes)
+	}
+	if len(seenUAs) != 3 {
+		t.Errorf("expected 3 UA attempts, got %d (%v)", len(seenUAs), seenUAs)
+	}
+}
+
+func TestIPv6ThreeModesLanProxyAndAutoFailoverConfig(t *testing.T) {
+	n1, _ := parseProxyLink("anytls://p1@1.1.1.1:443#N1")
+	n2, _ := parseProxyLink("hysteria2://p2@2.2.2.2:443#N2")
+
+	// 1. IPv6 reject (safe default) + lan_proxy + auto_failover
+	cfgReject := buildSingBoxConfigWithOptions(n1, nil, singBoxBuildOptions{
+		RoutingMode:   "bypass_cn",
+		DnsTunnel:     true,
+		IPv6Mode:      "reject",
+		LanProxy:      true,
+		AutoFailover:  true,
+		FailoverNodes: []*ParsedOutbound{n1, n2},
+	})
+	inbounds := cfgReject["inbounds"].([]map[string]interface{})
+	if inbounds[0]["listen"] != "0.0.0.0" {
+		t.Errorf("expected redirect-in listen '0.0.0.0', got %v", inbounds[0]["listen"])
+	}
+	if inbounds[2]["listen"] != "0.0.0.0" {
+		t.Errorf("expected mixed-in listen '0.0.0.0' for lan_proxy=true, got %v", inbounds[2]["listen"])
+	}
+	dns := cfgReject["dns"].(map[string]interface{})
+	if dns["strategy"] != "ipv4_only" {
+		t.Errorf("expected ipv4_only strategy in ipv6 reject mode, got %v", dns["strategy"])
+	}
+	route := cfgReject["route"].(map[string]interface{})
+	if route["final"] != "proxy-auto" {
+		t.Errorf("expected route final proxy-auto when auto_failover active, got %v", route["final"])
+	}
+
+	// 2. Policy API compatibility (/air-api/proxy/policy & legacy ipv6_mode='proxy' fallback to 'reject')
+	tmp := t.TempDir()
+	mgr := &proxyManager{
+		statePath:  filepath.Join(tmp, "state.json"),
+		configPath: filepath.Join(tmp, "config.json"),
+		proxyBin:   "echo",
+		proxyPID:   filepath.Join(tmp, "sb.pid"),
+		iptables:   "echo",
+	}
+
+	body, _ := json.Marshal(map[string]interface{}{
+		"ipv6_mode":     "proxy",
+		"lan_proxy":     true,
+		"auto_failover": true,
+	})
+	r := httptest.NewRequest("POST", "/air-api/proxy/policy", bytes.NewReader(body))
+	w := httptest.NewRecorder()
+	mgr.ServeHTTP(w, r)
+	if w.Code != 200 {
+		t.Fatalf("POST /policy failed: %d %s", w.Code, w.Body.String())
+	}
+	if mgr.ipv6ModeEffective() != "reject" || !mgr.state.LanProxy || !mgr.state.AutoFailover {
+		t.Errorf("policy update not reflected: mode=%s lan=%v failover=%v", mgr.ipv6ModeEffective(), mgr.state.LanProxy, mgr.state.AutoFailover)
+	}
+
+	// Legacy ipv6_reject=false sets mode=direct
+	bodyDirect, _ := json.Marshal(map[string]interface{}{"ipv6_reject": false})
+	r = httptest.NewRequest("POST", "/air-api/proxy/udp", bytes.NewReader(bodyDirect))
+	w = httptest.NewRecorder()
+	mgr.ServeHTTP(w, r)
+	if w.Code != 200 || mgr.ipv6ModeEffective() != "direct" {
+		t.Errorf("expected legacy ipv6_reject=false to set mode=direct, code=%d mode=%s", w.Code, mgr.ipv6ModeEffective())
+	}
+}
+
+func TestSingBoxBinaryCheckConfigs(t *testing.T) {
+	sbExe := filepath.Join("..", "scratch", "sing-box.exe")
+	if _, err := os.Stat(sbExe); err != nil {
+		t.Skipf("scratch/sing-box.exe not found at %s, skipping live schema check", sbExe)
+	}
+
+	anyOut, err := parseProxyLink("anytls://p@1.1.1.1:443?sni=a.example.com&alpn=h2,http/1.1&insecure=1&fp=chrome#Any")
+	if err != nil {
+		t.Fatal(err)
+	}
+	hyOut, err := parseProxyLink("hysteria2://p@2.2.2.2:443?sni=h.example.com&obfs=salamander&obfs-password=opw&mport=10000-20000&upmbps=20&downmbps=100&insecure=1#Hy2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	vlessOut, err := parseProxyLink("vless://2298af9d-cfed-4135-b26d-cfa06b95ffdd@3.3.3.3:443?security=reality&type=tcp&flow=xtls-rprx-vision&pbk=AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA&sid=1234&sni=cloudflare.com&fp=chrome#VL")
+	if err != nil {
+		t.Fatal(err)
+	}
+	huOut, err := parseProxyLink("vless://2298af9d-cfed-4135-b26d-cfa06b95ffdd@4.4.4.4:443?security=tls&type=httpupgrade&host=cdn.example.com&path=/up#HU")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		name string
+		cfg  map[string]interface{}
+	}{
+		{"anytls_bypass_cn", buildSingBoxConfigWithOptions(anyOut, nil, singBoxBuildOptions{RoutingMode: "bypass_cn", DnsTunnel: true, IPv6Mode: "reject", BypassList: []string{"bing.com", "8.8.8.8/32"}})},
+		{"hy2_ipv6_proxy_lan", buildSingBoxConfigWithOptions(hyOut, nil, singBoxBuildOptions{RoutingMode: "global", DnsTunnel: true, IPv6Mode: "proxy", LanProxy: true})},
+		{"vless_reality_ipv6_direct", buildSingBoxConfigWithOptions(vlessOut, nil, singBoxBuildOptions{RoutingMode: "bypass_cn", DnsTunnel: false, IPv6Mode: "direct"})},
+		{"chain_proxy", buildSingBoxConfigWithChain(huOut, vlessOut, "bypass_cn", nil, true)},
+		{"auto_failover_urltest", buildSingBoxConfigWithOptions(anyOut, nil, singBoxBuildOptions{RoutingMode: "bypass_cn", DnsTunnel: true, IPv6Mode: "proxy", AutoFailover: true, FailoverNodes: []*ParsedOutbound{anyOut, hyOut, vlessOut}})},
+		{"delay_test_config", buildSingBoxDelayTestConfig(19091, []*ParsedOutbound{anyOut, hyOut, vlessOut})},
+	}
+
+	tmpDir := t.TempDir()
+	for _, tc := range cases {
+		raw, err := json.MarshalIndent(tc.cfg, "", "  ")
+		if err != nil {
+			t.Fatalf("%s marshal failed: %v", tc.name, err)
+		}
+		cfgPath := filepath.Join(tmpDir, tc.name+".json")
+		if err := os.WriteFile(cfgPath, raw, 0644); err != nil {
+			t.Fatal(err)
+		}
+		cmd := exec.Command(sbExe, "check", "-c", cfgPath)
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("sing-box check failed for %s: %v\nOutput:\n%s\nConfig:\n%s", tc.name, err, string(out), string(raw))
+		}
+		outStr := string(out)
+		if strings.Contains(strings.ToLower(outStr), "deprecated") || strings.Contains(outStr, "FATAL") || strings.Contains(outStr, "ERROR") {
+			t.Errorf("sing-box check emitted warning/error for %s:\n%s", tc.name, outStr)
+		}
+	}
+}
+
+func TestSingBoxDelayTestLiveClashAPI(t *testing.T) {
+	sbExe := filepath.Join("..", "scratch", "sing-box.exe")
+	if _, err := os.Stat(sbExe); err != nil {
+		t.Skipf("scratch/sing-box.exe not found, skipping live Clash API test")
+	}
+
+	n1, err := parseProxyLink("anytls://p@127.0.0.1:65432#DeadMock")
+	if err != nil {
+		t.Fatal(err)
+	}
+	port, err := reserveLoopbackPort()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := buildSingBoxDelayTestConfig(port, []*ParsedOutbound{n1})
+	raw, _ := json.Marshal(cfg)
+	cfgPath := filepath.Join(t.TempDir(), "delay.json")
+	if err := os.WriteFile(cfgPath, raw, 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, sbExe, "run", "-c", cfgPath)
+	if err := cmd.Start(); err != nil {
+		t.Fatalf("start sing-box failed: %v", err)
+	}
+	defer func() {
+		if cmd.Process != nil {
+			_ = cmd.Process.Kill()
+		}
+		_ = cmd.Wait()
+	}()
+
+	apiBase := fmt.Sprintf("http://127.0.0.1:%d", port)
+	client := &http.Client{Timeout: 1 * time.Second}
+	ready := false
+	for i := 0; i < 40; i++ {
+		resp, gerr := client.Get(apiBase + "/version")
+		if gerr == nil {
+			_ = resp.Body.Close()
+			if resp.StatusCode == http.StatusOK {
+				ready = true
+				break
+			}
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	if !ready {
+		t.Fatalf("sing-box clash_api /version did not become ready on port %d", port)
+	}
+
+	// Verify /proxies/t-0 is registered cleanly
+	resp, err := client.Get(apiBase + "/proxies/t-0")
+	if err != nil {
+		t.Fatalf("GET /proxies/t-0 failed: %v", err)
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 for /proxies/t-0, got %d", resp.StatusCode)
+	}
+}
+
+
+func TestResolveServerIPsSortingAndDeduplication(t *testing.T) {
+	// 验证不同顺序输入经过 mergeServerIPStrings 后严格升序且去重，消除多 IP DNS 轮询误判漂移
+	a := mergeServerIPStrings("203.0.113.5 198.51.100.2 203.0.113.5", "192.0.2.10", "192.0.2.2")
+	b := mergeServerIPStrings("192.0.2.2", "198.51.100.2 192.0.2.10", "203.0.113.5")
+	if a != b {
+		t.Fatalf("expected deterministic sorted merge, got %q vs %q", a, b)
+	}
+	want := "192.0.2.10 192.0.2.2 198.51.100.2 203.0.113.5"
+	if a != want {
+		t.Fatalf("expected %q, got %q", want, a)
+	}
+
+	// 单 IPv4/纯 IPv6 边界校验
+	if got := resolveServerIPs("1.1.1.1"); got != "1.1.1.1" {
+		t.Fatalf("expected 1.1.1.1, got %q", got)
+	}
+	if got := resolveServerIPs("2001:db8::1"); got != "" {
+		t.Fatalf("expected empty string for IPv6 input in IPv4 resolver, got %q", got)
+	}
+}
+
+func TestXrayConfigAndTrueProxyProbe(t *testing.T) {
+	// 1. 验证 Xray Outbound 生成（含 allowInsecure、Reality、Chain dialerProxy、socks-in 10808）
+	vlessLink := "vless://a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d@hk.example.com:443?type=ws&security=tls&allowInsecure=1&alpn=h2,http/1.1&host=cdn.example.com&path=%2Fws#HK-WS"
+	out, err := parseProxyLink(vlessLink)
+	if err != nil {
+		t.Fatalf("parseVLESS failed: %v", err)
+	}
+	if out.XrayConfig == nil {
+		t.Fatalf("expected XrayConfig to be populated for VLESS")
+	}
+	if !supportsXrayProtocol("vless") || !supportsXrayProtocol("vmess") || !supportsXrayProtocol("trojan") || !supportsXrayProtocol("shadowsocks") {
+		t.Fatalf("expected standard protocols supported by Xray")
+	}
+	if supportsXrayProtocol("anytls") || supportsXrayProtocol("hysteria2") {
+		t.Fatalf("expected anytls/hysteria2 not supported by Xray")
+	}
+
+	hopLink := "trojan://secretpass@jp.example.com:443?sni=jp.example.com&insecure=1#JP-Hop"
+	hopOut, err := parseProxyLink(hopLink)
+	if err != nil {
+		t.Fatalf("parseTrojan failed: %v", err)
+	}
+
+	xCfg := buildXrayConfigWithOptions(out, hopOut, xrayBuildOptions{
+		RoutingMode: "bypass_cn",
+		BypassList:  []string{"bing.com", "8.8.8.8/32"},
+		DnsTunnel:   true,
+		LanProxy:    true,
+	})
+	inbounds := xCfg["inbounds"].([]map[string]interface{})
+	if len(inbounds) != 3 || inbounds[2]["tag"] != "socks-in" || inbounds[2]["listen"] != "0.0.0.0" {
+		t.Fatalf("expected 3 xray inbounds with lan socks-in on 0.0.0.0, got %+v", inbounds)
+	}
+	routing := xCfg["routing"].(map[string]interface{})
+	if routing["domainStrategy"] != "AsIs" {
+		t.Fatalf("expected AsIs domainStrategy for xray, got %v", routing["domainStrategy"])
+	}
+	xOutbounds := xCfg["outbounds"].([]map[string]interface{})
+	ss := xOutbounds[0]["streamSettings"].(map[string]interface{})
+	tlsCfg := ss["tlsSettings"].(map[string]interface{})
+	if tlsCfg["allowInsecure"] != true {
+		t.Fatalf("expected allowInsecure=true in Xray tlsSettings, got %+v", tlsCfg)
+	}
+	sockopt := ss["sockopt"].(map[string]interface{})
+	if sockopt["dialerProxy"] != "proxy-hop" {
+		t.Fatalf("expected dialerProxy=proxy-hop for chained xray outbound")
+	}
+
+	// 2. 验证 Xray 延迟探测配置无透明端口冲突且一一映射
+	delayCfg := buildXrayDelayTestConfig([]xrayDelayTarget{
+		{Port: 31001, Outbound: out},
+		{Port: 31002, Outbound: hopOut},
+	})
+	dIn := delayCfg["inbounds"].([]map[string]interface{})
+	dRules := delayCfg["routing"].(map[string]interface{})["rules"].([]map[string]interface{})
+	if len(dIn) != 2 || len(dRules) != 2 {
+		t.Fatalf("expected 2 probe inbounds and 2 rules, got %d/%d", len(dIn), len(dRules))
+	}
+	for _, inb := range dIn {
+		if inb["listen"] != "127.0.0.1" {
+			t.Fatalf("probe inbound must bind 127.0.0.1, got %v", inb["listen"])
+		}
+		if p := inb["port"].(int); p == proxyTCPPort || p == proxyDNSPort || p == proxySOCKSPort {
+			t.Fatalf("probe inbound conflicted with main proxy port %d", p)
+		}
+	}
+
+	// 3. 真实 SOCKS5 代理 + HTTP 204 穿透探测闭环验证
+	http204Srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer http204Srv.Close()
+
+	socksLn, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer socksLn.Close()
+
+	go func() {
+		for {
+			c, err := socksLn.Accept()
+			if err != nil {
+				return
+			}
+			go func(conn net.Conn) {
+				defer conn.Close()
+				buf := make([]byte, 260)
+				n, err := conn.Read(buf)
+				if err != nil || n < 2 || buf[0] != 0x05 {
+					return
+				}
+				_, _ = conn.Write([]byte{0x05, 0x00}) // noauth
+				n, err = conn.Read(buf)
+				if err != nil || n < 10 || buf[1] != 0x01 {
+					return
+				}
+				var targetHost string
+				var portOffset int
+				switch buf[3] {
+				case 0x01: // IPv4
+					targetHost = net.IP(buf[4:8]).String()
+					portOffset = 8
+				case 0x03: // Domain
+					dlen := int(buf[4])
+					targetHost = string(buf[5 : 5+dlen])
+					portOffset = 5 + dlen
+				default:
+					return
+				}
+				port := int(buf[portOffset])<<8 | int(buf[portOffset+1])
+				remote, err := net.DialTimeout("tcp", net.JoinHostPort(targetHost, strconv.Itoa(port)), 2*time.Second)
+				if err != nil {
+					return
+				}
+				defer remote.Close()
+				_, _ = conn.Write([]byte{0x05, 0x00, 0x00, 0x01, 0, 0, 0, 0, 0, 0})
+				go func() { _, _ = io.Copy(remote, conn) }()
+				_, _ = io.Copy(conn, remote)
+			}(c)
+		}
+	}()
+
+	socksPort := socksLn.Addr().(*net.TCPAddr).Port
+	ms := probeViaSOCKS5HTTP204(socksPort, http204Srv.URL, 3*time.Second)
+	if ms <= 0 {
+		t.Fatalf("expected positive ms from probeViaSOCKS5HTTP204, got %d", ms)
+	}
+	if deadMS := probeViaSOCKS5HTTP204(socksPort, "http://127.0.0.1:1/fail", 600*time.Millisecond); deadMS != -1 {
+		t.Fatalf("expected -1 for unreachable upstream through socks5, got %d", deadMS)
+	}
+}
+
+func TestDualEngineSwitchAndProtocolGuard(t *testing.T) {
+	tmp := t.TempDir()
+	mgr := &proxyManager{
+		dir:        tmp,
+		statePath:  filepath.Join(tmp, "state.json"),
+		configPath: filepath.Join(tmp, "config.json"),
+		xrayBin:    "echo",
+		xrayPID:    filepath.Join(tmp, "xray.pid"),
+		singboxBin: "echo",
+		singboxPID: filepath.Join(tmp, "sing-box.pid"),
+		iptables:   "echo",
+	}
+
+	vlessOut, _ := parseProxyLink("vless://11111111-1111-1111-1111-111111111111@v.example.com:443?security=tls#VLESS-Node")
+	anyOut, _ := parseProxyLink("anytls://pass@a.example.com:443?sni=a.example.com#AnyTLS-Node")
+	mgr.state.Nodes = []ProxyNode{
+		{ID: "n-vless", Name: vlessOut.Name, Protocol: "vless", Server: vlessOut.Server, Port: vlessOut.Port, Link: "vless://11111111-1111-1111-1111-111111111111@v.example.com:443?security=tls#VLESS-Node"},
+		{ID: "n-any", Name: anyOut.Name, Protocol: "anytls", Server: anyOut.Server, Port: anyOut.Port, Link: "anytls://pass@a.example.com:443?sni=a.example.com#AnyTLS-Node"},
+	}
+	mgr.state.ActiveNodeID = "n-any"
+
+	// 1. 默认引擎为 xray，60MB 守护红线
+	rStatus := httptest.NewRequest("GET", "/air-api/proxy", nil)
+	wStatus := httptest.NewRecorder()
+	mgr.ServeHTTP(wStatus, rStatus)
+	var st proxyStatus
+	if err := json.Unmarshal(wStatus.Body.Bytes(), &st); err != nil {
+		t.Fatal(err)
+	}
+	if st.Engine != "xray" || st.CoreName != "xray" || st.MemoryLimitMB != 60 {
+		t.Fatalf("expected default xray engine status (60MB), got engine=%s core=%s limit=%d", st.Engine, st.CoreName, st.MemoryLimitMB)
+	}
+
+	// 2. 当前选中 AnyTLS 时尝试以 enable=true 启用 xray 必须被保护拦截 (400)
+	rGuard := httptest.NewRequest("POST", "/air-api/proxy/engine", strings.NewReader(`{"engine":"xray","enable":true}`))
+	wGuard := httptest.NewRecorder()
+	mgr.ServeHTTP(wGuard, rGuard)
+	if wGuard.Code != 400 {
+		t.Fatalf("expected 400 when enabling xray with anytls active node, got %d %s", wGuard.Code, wGuard.Body.String())
+	}
+
+	// 3. 在 Xray 引擎下探测 AnyTLS 节点应返回 unsupported 提示
+	rTestUnsupported := httptest.NewRequest("POST", "/air-api/proxy/test", strings.NewReader(`{"id":"n-any","engine":"xray"}`))
+	wTestUnsupported := httptest.NewRecorder()
+	mgr.ServeHTTP(wTestUnsupported, rTestUnsupported)
+	var tr map[string]interface{}
+	_ = json.Unmarshal(wTestUnsupported.Body.Bytes(), &tr)
+	if tr["ok"] != false || tr["delay_type"] != "unsupported" {
+		t.Fatalf("expected delay_type=unsupported when probing anytls on xray, got %+v", tr)
+	}
+
+	// 4. 切换引擎到 singbox 应成功并将状态切换为 sing-box / 70MB
+	rSB := httptest.NewRequest("POST", "/air-api/proxy/engine", strings.NewReader(`{"engine":"singbox","enable":false}`))
+	wSB := httptest.NewRecorder()
+	mgr.ServeHTTP(wSB, rSB)
+	if wSB.Code != 200 {
+		t.Fatalf("expected 200 switching to singbox, got %d %s", wSB.Code, wSB.Body.String())
+	}
+
+	rStatus2 := httptest.NewRequest("GET", "/air-api/proxy", nil)
+	wStatus2 := httptest.NewRecorder()
+	mgr.ServeHTTP(wStatus2, rStatus2)
+	var st2 proxyStatus
+	_ = json.Unmarshal(wStatus2.Body.Bytes(), &st2)
+	if st2.Engine != "singbox" || st2.CoreName != "sing-box" || st2.MemoryLimitMB != 70 {
+		t.Fatalf("expected singbox engine status (70MB), got engine=%s core=%s limit=%d", st2.Engine, st2.CoreName, st2.MemoryLimitMB)
+	}
+}
+
+func TestSingBoxParityFixes(t *testing.T) {
+	wsLink := "vless://11111111-2222-3333-4444-555555555555@ws.example.com:443?encryption=none&security=tls&type=ws&path=/ws&sni=ws.example.com#WS-Node"
+	wsOut, err := parseProxyLink(wsLink)
+	if err != nil {
+		t.Fatalf("parseProxyLink ws failed: %v", err)
+	}
+	tlsCfg, ok := wsOut.Config["tls"].(map[string]interface{})
+	if !ok {
+		t.Fatalf("expected tls config on ws vless")
+	}
+	alpn, ok := tlsCfg["alpn"].([]string)
+	if !ok || len(alpn) != 1 || alpn[0] != "http/1.1" {
+		t.Fatalf("expected default alpn [http/1.1] for ws+tls, got %v", tlsCfg["alpn"])
+	}
+
+	grpcLink := "vless://11111111-2222-3333-4444-555555555555@grpc.example.com:443?encryption=none&security=tls&type=grpc&serviceName=gun&sni=grpc.example.com#GRPC-Node"
+	grpcOut, err := parseProxyLink(grpcLink)
+	if err != nil {
+		t.Fatalf("parseProxyLink grpc failed: %v", err)
+	}
+	grpcTLS := grpcOut.Config["tls"].(map[string]interface{})
+	grpcALPN, ok := grpcTLS["alpn"].([]string)
+	if !ok || len(grpcALPN) != 1 || grpcALPN[0] != "h2" {
+		t.Fatalf("expected default alpn [h2] for grpc+tls, got %v", grpcTLS["alpn"])
+	}
+
+	cfg := buildSingBoxConfigWithOptions(wsOut, nil, singBoxBuildOptions{
+		RoutingMode: "bypass_cn",
+		BypassList:  []string{"full:exact.bing.com", "apple.com", "8.8.8.8/32"},
+		DnsTunnel:   true,
+	})
+	rules := cfg["route"].(map[string]interface{})["rules"].([]map[string]interface{})
+	var hasHijackFirst, hasExact, hasSuffix, hasNodeDirect bool
+	if len(rules) > 0 && rules[0]["action"] == "hijack-dns" {
+		hasHijackFirst = true
+	}
+	for _, r := range rules {
+		if r["outbound"] != "direct" {
+			continue
+		}
+		if ds, ok := r["domain"].([]string); ok {
+			for _, d := range ds {
+				if d == "exact.bing.com" {
+					hasExact = true
+				}
+				if d == "ws.example.com" {
+					hasNodeDirect = true
+				}
+			}
+		}
+		if sfx, ok := r["domain_suffix"].([]string); ok {
+			for _, d := range sfx {
+				if d == "apple.com" {
+					hasSuffix = true
+				}
+			}
+		}
+	}
+	if !hasHijackFirst || !hasExact || !hasSuffix || !hasNodeDirect {
+		t.Fatalf("missing parity rules: hijackFirst=%v exact=%v suffix=%v nodeDirect=%v", hasHijackFirst, hasExact, hasSuffix, hasNodeDirect)
 	}
 }

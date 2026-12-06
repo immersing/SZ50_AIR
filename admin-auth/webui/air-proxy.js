@@ -1,123 +1,41 @@
-// Proxy Management Frontend JS for SZ50 AIR
+// Single-Page Dual-Engine Proxy Workbench for SZ50 AIR (Xray & sing-box)
 
 (function() {
-  const toggleEl = document.getElementById('proxy-toggle');
-  const statusTextEl = document.getElementById('proxy-status-text');
-  const metricNode = document.getElementById('metric-node');
-  const metricProto = document.getElementById('metric-proto');
-  const metricMode = document.getElementById('metric-mode');
-  const metricModeSub = document.getElementById('metric-mode-sub');
-  const metricServer = document.getElementById('metric-server');
-  const metricPort = document.getElementById('metric-port');
-  const metricLatency = document.getElementById('metric-latency');
-  const metricLatencyStatus = document.getElementById('metric-latency-status');
-  const metricMemory = document.getElementById('metric-memory');
-  const alertEl = document.getElementById('proxy-alert');
+  if (window.__airProxyControllerInit) return;
+  window.__airProxyControllerInit = true;
 
-  // Mode cards
-  const modeCardBypass = document.getElementById('mode-card-bypass');
-  const modeCardGlobal = document.getElementById('mode-card-global');
-  const radioBypass = document.getElementById('radio-mode-bypass');
-  const radioGlobal = document.getElementById('radio-mode-global');
+  const PROTO_DISPLAY_MAP = {
+    anytls: 'AnyTLS',
+    hysteria2: 'Hy2',
+    vless: 'VLESS',
+    vmess: 'VMess',
+    trojan: 'Trojan',
+    shadowsocks: 'SS'
+  };
+  const XRAY_SUPPORTED_PROTOS = new Set(['vless', 'vmess', 'trojan', 'shadowsocks']);
 
-  // Tabs
-  const tabBtnLink = document.getElementById('tab-btn-link');
-  const tabBtnSub = document.getElementById('tab-btn-sub');
-  const paneLink = document.getElementById('import-pane-link');
-  const paneSub = document.getElementById('import-pane-sub');
+  function formatProtoLabel(proto) {
+    const p = (proto || '').toLowerCase();
+    return PROTO_DISPLAY_MAP[p] || (p ? p.toUpperCase() : '--');
+  }
 
-  // Inputs & Buttons
-  const nodeInput = document.getElementById('node-link-input');
-  const subUrlInput = document.getElementById('sub-url-input');
-  const saveBtn = document.getElementById('btn-save-node');
-  const clearBtn = document.getElementById('btn-clear-node');
-  const fetchSubBtn = document.getElementById('btn-fetch-sub');
-  const testBtn = document.getElementById('btn-test-latency');
-  const pingAllBtn = document.getElementById('btn-ping-all');
-  const clearAllBtn = document.getElementById('btn-clear-all');
-
-  // Node list & Categories
-  const nodeCountEl = document.getElementById('node-count');
-  const nodesContainer = document.getElementById('nodes-container');
-  const catTabSub = document.getElementById('cat-tab-sub');
-  const catTabCustom = document.getElementById('cat-tab-custom');
-  const catTabAll = document.getElementById('cat-tab-all');
-  const subGroupBlock = document.getElementById('sub-group-block');
-  const customGroupBlock = document.getElementById('custom-group-block');
-  const subNodesContainer = document.getElementById('sub-nodes-container');
-  const customNodesContainer = document.getElementById('custom-nodes-container');
-  const subNodeCountEl = document.getElementById('sub-node-count');
-  const customNodeCountEl = document.getElementById('custom-node-count');
-  const subUrlDisplay = document.getElementById('sub-url-display');
-  const subTimeDisplay = document.getElementById('sub-time-display');
-
-  // Sub & custom specific buttons
-  const btnSubUpdate = document.getElementById('btn-sub-update');
-  const btnSubClear = document.getElementById('btn-sub-clear');
-  const btnCustomPingAll = document.getElementById('btn-custom-ping-all');
-  const btnCustomClear = document.getElementById('btn-custom-clear');
-
-  // Multi-subscription folder elements
-  const subFoldersContainer = document.getElementById('sub-folders-container');
-  const subsCountEl = document.getElementById('subs-count');
-  const subsSummaryMeta = document.getElementById('subs-summary-meta');
-  const btnSubPingAll = document.getElementById('btn-sub-ping-all');
-  let currentCategory = localStorage.getItem('air-proxy-category') || 'sub';
-  let currentSubURL = '';
-  let currentSubscriptions = [];
-  let foldedSubIds = new Set(JSON.parse(localStorage.getItem('air-proxy-folded-subs') || '[]'));
-
-  // Parsed details
-  const parsedDetails = document.getElementById('parsed-details');
-  const dtProto = document.getElementById('dt-proto');
-  const dtName = document.getElementById('dt-name');
-  const dtHost = document.getElementById('dt-host');
-  const dtPort = document.getElementById('dt-port');
-
-  // Bypass list elements
-  const bypassTextarea = document.getElementById('bypass-textarea');
-  const saveBypassBtn = document.getElementById('btn-save-bypass');
-  const clearBypassBtn = document.getElementById('btn-clear-bypass');
-  const bypassCountEl = document.getElementById('bypass-count');
-  const bypassTagsContainer = document.getElementById('bypass-tags-container');
-  // UDP 策略开关
-  const quicBlockEl = document.getElementById('proxy-quic-block');
-  const ipv6UDPBlockEl = document.getElementById('proxy-ipv6-udp-block');
-  const ipv6RejectEl = document.getElementById('proxy-ipv6-reject');
-  const udpRowIpv6UDP = document.getElementById('udp-row-ipv6-udp-block');
-  const ipv6RejectRow = document.getElementById('udp-row-ipv6-reject');
-  const quicBlockRow = document.getElementById('udp-row-quic-block');
-  const bypassEnabledEl = document.getElementById('bypass-enabled');
-  const bypassEnabledRow = document.getElementById('bypass-row-enabled');
-  const udpStrictEl = document.getElementById('proxy-udp-strict');
-  const udpStrictRow = document.getElementById('udp-row-udp-strict');
-  const dnsTunnelEl = document.getElementById('proxy-dns-tunnel');
-  const dnsTunnelRow = document.getElementById('udp-row-dns-tunnel');
-  const udpPolicyStatusEl = document.getElementById('udp-policy-status');
-
-  // 链式代理控件
-  const chainToggleEl = document.getElementById('proxy-chain-toggle');
-  const chainNodeSelect = document.getElementById('proxy-chain-node');
-  const chainSaveBtn = document.getElementById('btn-save-chain');
-  const chainStatusEl = document.getElementById('proxy-chain-status');
-  const chainExitNameEl = document.getElementById('chain-exit-name');
-
-  let isUpdating = false;
-  let currentNodes = [];
-  let activeNodeId = '';
-  let currentBypassList = [];
-  let bypassInputDirty = false;
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
   async function parseResponseJSON(res) {
     const text = await res.text();
-    let data;
     try {
-      data = text ? JSON.parse(text) : {};
+      return text ? JSON.parse(text) : {};
     } catch (_) {
       const cleanText = text.replace(/<[^>]+>/g, '').trim();
       throw new Error(cleanText ? cleanText.slice(0, 120) : `HTTP ${res.status}`);
     }
-    return data;
   }
 
   function showAlert(msg, forcedType) {
@@ -129,381 +47,171 @@
       toast.innerHTML = '<span id="proxy-toast-text"></span>';
       document.body.appendChild(toast);
     }
-    // 防止 fixed 居中受父容器 transform 影响，统一挂载在 document.body
     if (toast.parentElement !== document.body) {
       document.body.appendChild(toast);
     }
-
     if (!msg) {
       toast.className = 'proxy-toast';
-      toast.style.backgroundColor = '';
-      toast.style.transform = '';
       return;
     }
-
     const toastText = document.getElementById('proxy-toast-text') || toast;
     toastText.textContent = msg;
-
-    const isError = (forcedType === 'error') || /失败|错误|异常|超时|缺少|拒绝|请先|不能|无效/.test(msg);
+    const isError = (forcedType === 'error') || /失败|错误|异常|超时|缺少|拒绝|请先|不能|无效|阻断|不支持/.test(msg);
     toast.style.backgroundColor = '';
     toast.style.transform = '';
     toast.className = 'proxy-toast show ' + (isError ? 'error' : 'success');
-
-    if (toast.timeoutId) {
-      clearTimeout(toast.timeoutId);
-    }
+    if (toast.timeoutId) clearTimeout(toast.timeoutId);
     toast.timeoutId = setTimeout(function() {
       toast.classList.remove('show');
-    }, 2800);
+    }, 3200);
   }
 
-
-  async function loadStatus() {
+  async function copyText(text, successMsg) {
     try {
-      const res = await fetch('/air-api/proxy', { cache: 'no-store' });
-      if (!res.ok) throw new Error('读取状态失败: ' + res.status);
-      const data = await parseResponseJSON(res);
-      renderStatus(data);
-    } catch (e) {
-      showAlert('无法连接至代理服务接口: ' + e.message);
-    }
-  }
-
-  // 锁定 / 解锁单个策略开关：整行置灰 + 输入禁用（UDP 全量拒止下强制对齐的项用）
-  function setSwitchLock(input, row, locked) {
-    if (row) row.classList.toggle('is-disabled', locked);
-    if (input) input.disabled = locked;
-  }
-
-  // 路由分流模式的两张卡片：严格模式期间置灰不可点
-  function lockModeCards(locked) {
-    [modeCardBypass, modeCardGlobal].forEach(function(card) {
-      if (card) card.classList.toggle('is-disabled', locked);
-    });
-    if (radioBypass) radioBypass.disabled = locked;
-    if (radioGlobal) radioGlobal.disabled = locked;
-  }
-
-  function renderStatus(data) {
-    isUpdating = true;
-    toggleEl.checked = !!data.enabled;
-    isUpdating = false;
-
-    if (data.enabled) {
-      if (data.running) {
-        statusTextEl.textContent = '运行中';
-        statusTextEl.className = 'status-pill status-on';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
       } else {
-        statusTextEl.textContent = '异常中断';
-        statusTextEl.className = 'status-pill status-transition';
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
       }
-    } else {
-      statusTextEl.textContent = '已停用';
-      statusTextEl.className = 'status-pill status-off';
-    }
-
-    // Routing mode
-    const mode = data.routing_mode || 'bypass_cn';
-    if (mode === 'bypass_cn') {
-      radioBypass.checked = true;
-      modeCardBypass.classList.add('active');
-      modeCardGlobal.classList.remove('active');
-      metricMode.textContent = '智能分流';
-      metricModeSub.textContent = '绕过大陆 IP 与域名';
-    } else {
-      radioGlobal.checked = true;
-      modeCardGlobal.classList.add('active');
-      modeCardBypass.classList.remove('active');
-      metricMode.textContent = '全局代理';
-      metricModeSub.textContent = '全部外网流量代理';
-    }
-
-    // UDP 策略开关（IPv6 UDP 拒止缺省视为开启）
-    if (quicBlockEl) quicBlockEl.checked = !!data.quic_block;
-    if (ipv6UDPBlockEl) ipv6UDPBlockEl.checked = data.ipv6_udp_block !== false;
-    if (ipv6RejectEl) ipv6RejectEl.checked = !!data.ipv6_reject;
-    if (bypassEnabledEl) bypassEnabledEl.checked = data.bypass_enabled !== false;
-    if (udpStrictEl) udpStrictEl.checked = !!data.udp_strict;
-    if (dnsTunnelEl) dnsTunnelEl.checked = data.dns_tunnel !== false;
-    // IPv6 拒止关闭时，下面的 UDP 子项无意义，置灰
-    if (udpRowIpv6UDP) udpRowIpv6UDP.classList.toggle('is-disabled', !data.ipv6_reject);
-    // UDP 全量拒止依赖 QUIC 收口：后者关闭时该项不可用
-    if (udpStrictRow) udpStrictRow.classList.toggle('is-disabled', !data.quic_block);
-    // 这四个开关是独立配置（不随代理总开关变化）；它们对应的 iptables 规则只在代理运行时存在，
-    // 因此用卡片右上角的状态栏说明当前是否真正生效。
-    if (udpPolicyStatusEl) {
-      const policyActive = !!data.enabled && !!data.running;
-      udpPolicyStatusEl.textContent = policyActive ? '已启用' : '已停用';
-      udpPolicyStatusEl.className = 'status-pill ' + (policyActive ? 'status-on' : 'status-off');
-    }
-
-    metricNode.textContent = data.node_name || '未配置节点';
-    metricProto.textContent = data.protocol ? data.protocol.toUpperCase() : '--';
-    if (metricServer) metricServer.textContent = data.server || '--';
-    if (metricPort) metricPort.textContent = data.port ? `端口 ${data.port}` : '--';
-
-    if (data.memory_rss_kb > 0) {
-      const mb = (data.memory_rss_kb / 1024).toFixed(1);
-      metricMemory.textContent = mb + ' MB';
-    } else {
-      metricMemory.textContent = data.running ? '< 35 MB' : '--';
-    }
-
-    if (data.latency_ms > 0) {
-      metricLatency.textContent = data.latency_ms + ' ms';
-      metricLatencyStatus.textContent = '连接通畅';
-    } else if (data.latency_ms === -1) {
-      metricLatency.textContent = '超时';
-      metricLatencyStatus.textContent = '连接失败';
-    }
-
-    if (data.last_error) {
-      showAlert('运行错误: ' + data.last_error);
-    } else {
-      showAlert('');
-    }
-
-
-
-    // Subscriptions & Nodes
-    currentSubscriptions = data.subscriptions || [];
-    currentNodes = data.nodes || [];
-    activeNodeId = data.active_node_id || '';
-    currentSubURL = data.sub_url || '';
-    // 按照用户需求：输入框不自动回显历史链接，保持输入框干净
-    renderNodeList(currentNodes, activeNodeId, currentSubURL, data.sub_updated_at, currentSubscriptions);
-
-    // Active node details
-    if (data.node_link) {
-      if (!nodeInput.value && currentNodes.length <= 1) {
-        nodeInput.value = data.node_link;
-      }
-      parsedDetails.hidden = false;
-      dtProto.textContent = (data.protocol || '').toUpperCase();
-      dtName.textContent = data.node_name || '';
-      dtHost.textContent = data.server || '';
-      dtPort.textContent = data.port || '';
-    } else {
-      parsedDetails.hidden = true;
-    }
-
-    // Bypass List
-    currentBypassList = data.bypass_list || [];
-    renderBypassTags(currentBypassList);
-    if (bypassTextarea && !bypassInputDirty && document.activeElement !== bypassTextarea) {
-      bypassTextarea.value = currentBypassList.join('\n');
-    }
-
-    // 链式代理状态与前置节点下拉同步
-    renderChainState(data);
-  }
-
-  function renderChainState(data) {
-    if (chainExitNameEl) {
-      chainExitNameEl.textContent = data.node_name || '未选择';
-    }
-    if (chainToggleEl) {
-      chainToggleEl.checked = !!data.chain_enabled;
-    }
-    if (chainStatusEl) {
-      if (data.chain_enabled && data.chain_node_name) {
-        chainStatusEl.textContent = '已启用 · ' + data.chain_node_name;
-        chainStatusEl.className = 'status-pill status-on';
-      } else if (data.chain_enabled) {
-        chainStatusEl.textContent = '已启用';
-        chainStatusEl.className = 'status-pill status-on';
-      } else {
-        chainStatusEl.textContent = '未启用';
-        chainStatusEl.className = 'status-pill status-off';
-      }
-    }
-    if (chainNodeSelect && document.activeElement !== chainNodeSelect) {
-      const nodes = (data.nodes || []).filter(n => n.id !== data.active_node_id);
-      const prevVal = data.chain_node_id || chainNodeSelect.value;
-      chainNodeSelect.innerHTML = '';
-      if (nodes.length === 0) {
-        const opt = document.createElement('option');
-        opt.value = '';
-        opt.textContent = '暂无可用前置节点（需至少 2 个节点）';
-        chainNodeSelect.appendChild(opt);
-      } else {
-        const placeholder = document.createElement('option');
-        placeholder.value = '';
-        placeholder.textContent = '请选择前置中转节点…';
-        chainNodeSelect.appendChild(placeholder);
-        nodes.forEach(n => {
-          const opt = document.createElement('option');
-          opt.value = n.id;
-          const proto = (n.protocol || '').toUpperCase();
-          opt.textContent = `[${proto}] ${n.name || n.server} (${n.server}:${n.port})`;
-          chainNodeSelect.appendChild(opt);
-        });
-        if (prevVal && nodes.some(n => n.id === prevVal)) {
-          chainNodeSelect.value = prevVal;
-        }
-      }
+      showAlert(successMsg || '已复制');
+    } catch (_) {
+      showAlert('复制失败: ' + text, 'error');
     }
   }
 
-  function renderBypassTags(list) {
-    if (!bypassCountEl || !bypassTagsContainer) return;
-    bypassCountEl.textContent = String(list.length);
-    if (!list || list.length === 0) {
-      bypassTagsContainer.innerHTML = '<span class="empty-hint">暂未配置排除项，所有非大陆流量（智能分流）或全部流量（全局）将走代理</span>';
-      return;
-    }
-    bypassTagsContainer.innerHTML = '';
-    list.forEach(item => {
-      const tag = document.createElement('span');
-      const isIP = /^[\d\.\/]+$/.test(item) || item.includes(':');
-      tag.className = 'bypass-tag' + (isIP ? ' bypass-tag-ip' : '');
-      tag.innerHTML = `<span>${escapeHtml(item)}</span><button type="button" class="bypass-tag-del" data-item="${escapeHtml(item)}" title="移除此项">×</button>`;
-      tag.querySelector('.bypass-tag-del').addEventListener('click', async (e) => {
-        e.stopPropagation();
-        await removeBypassItem(item);
-      });
-      bypassTagsContainer.appendChild(tag);
-    });
-  }
+  // DOM 引用
+  const engineToggleEl = document.getElementById('engine-switch-toggle');
+  const lblEngXray = document.getElementById('lbl-engine-xray');
+  const lblEngSingbox = document.getElementById('lbl-engine-singbox');
+  const coreBadgeEl = document.getElementById('proxy-core-badge');
+  const cockpitSubEl = document.getElementById('cockpit-card-subtitle');
 
-  async function saveBypassList(list) {
-    if (saveBypassBtn) {
-      saveBypassBtn.disabled = true;
-      saveBypassBtn.textContent = '保存中…';
-    }
-    try {
-      const res = await fetch('/air-api/proxy/bypass', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ bypass_list: list })
-      });
-      const data = await parseResponseJSON(res);
-      if (!res.ok) throw new Error(data.error || '保存失败');
-      bypassInputDirty = false;
-      await loadStatus();
-      showAlert('代理排除名单已保存并即刻生效！');
-      setTimeout(() => showAlert(''), 3000);
-    } catch (e) {
-      showAlert('保存排除名单失败: ' + e.message);
-    } finally {
-      if (saveBypassBtn) {
-        saveBypassBtn.disabled = false;
-        saveBypassBtn.innerHTML = '<svg class="ui-ico"><use href="#i-save"/></svg> 保存排除名单';
-      }
-    }
-  }
+  const toggleEl = document.getElementById('proxy-toggle');
+  const statusTextEl = document.getElementById('proxy-status-text');
+  const metricNode = document.getElementById('metric-node');
+  const metricProto = document.getElementById('metric-proto');
+  const metricEndpointSub = document.getElementById('metric-endpoint-sub');
+  const metricMode = document.getElementById('metric-mode');
+  const metricModeSub = document.getElementById('metric-mode-sub');
+  const metricServer = document.getElementById('metric-server');
+  const metricPort = document.getElementById('metric-port');
+  const metricLatency = document.getElementById('metric-latency');
+  const metricLatencyStatus = document.getElementById('metric-latency-status');
+  const metricMemory = document.getElementById('metric-memory');
+  const metricMemoryFill = document.getElementById('metric-memory-fill');
+  const metricMemorySub = document.getElementById('metric-memory-sub');
 
-  async function removeBypassItem(itemToRemove) {
-    const updated = currentBypassList.filter(it => it !== itemToRemove);
-    if (bypassTextarea) {
-      bypassTextarea.value = updated.join('\n');
-    }
-    await saveBypassList(updated);
-  }
+  const modeCardBypass = document.getElementById('mode-card-bypass');
+  const modeCardGlobal = document.getElementById('mode-card-global');
+  const radioBypass = document.getElementById('radio-mode-bypass');
+  const radioGlobal = document.getElementById('radio-mode-global');
+  const rowAutoFailover = document.getElementById('row-auto-failover');
+  const autoFailoverEl = document.getElementById('proxy-auto-failover');
+  const failoverBadgePill = document.getElementById('failover-badge-pill');
+  const lanProxyEl = document.getElementById('proxy-lan-proxy');
+  const lanBadgePill = document.getElementById('lan-badge-pill');
+  const lanProxyCardInfo = document.getElementById('lan-proxy-card-info');
+  const lanSocksVal = document.getElementById('lan-proxy-socks-val');
+  const lanHttpVal = document.getElementById('lan-proxy-http-val');
+  const btnCopyLanSocks = document.getElementById('btn-copy-lan-socks');
+  const btnCopyLanHttp = document.getElementById('btn-copy-lan-http');
 
-  function setCategory(cat) {
-    currentCategory = cat;
-    localStorage.setItem('air-proxy-category', cat);
-    if (catTabSub) catTabSub.classList.toggle('active', cat === 'sub');
-    if (catTabCustom) catTabCustom.classList.toggle('active', cat === 'custom');
-    if (catTabAll) catTabAll.classList.toggle('active', cat === 'all');
+  const tabBtnLink = document.getElementById('tab-btn-link');
+  const tabBtnSub = document.getElementById('tab-btn-sub');
+  const paneLink = document.getElementById('import-pane-link');
+  const paneSub = document.getElementById('import-pane-sub');
 
-    if (subGroupBlock) subGroupBlock.style.display = (cat === 'sub' || cat === 'all') ? 'block' : 'none';
-    if (customGroupBlock) customGroupBlock.style.display = (cat === 'custom' || cat === 'all') ? 'block' : 'none';
-  }
+  const nodeInput = document.getElementById('node-link-input');
+  const subUrlInput = document.getElementById('sub-url-input');
+  const saveBtn = document.getElementById('btn-save-node');
+  const clearBtn = document.getElementById('btn-clear-node');
+  const fetchSubBtn = document.getElementById('btn-fetch-sub');
+  const checkRealBtn = document.getElementById('btn-check-real');
+  const testTcpBtn = document.getElementById('btn-test-tcp');
+  const testRealBtn = document.getElementById('btn-test-latency');
 
-  if (catTabSub) catTabSub.addEventListener('click', () => setCategory('sub'));
-  if (catTabCustom) catTabCustom.addEventListener('click', () => setCategory('custom'));
-  if (catTabAll) catTabAll.addEventListener('click', () => setCategory('all'));
+  const nodeCountEl = document.getElementById('node-count');
+  const nodesContainer = document.getElementById('nodes-container');
+  const catTabSub = document.getElementById('cat-tab-sub');
+  const catTabCustom = document.getElementById('cat-tab-custom');
+  const catTabAll = document.getElementById('cat-tab-all');
+  const subGroupBlock = document.getElementById('sub-group-block');
+  const customGroupBlock = document.getElementById('custom-group-block');
+  const subNodesContainer = document.getElementById('sub-nodes-container');
+  const customNodesContainer = document.getElementById('custom-nodes-container');
+  const subNodeCountEl = document.getElementById('sub-node-count');
+  const customNodeCountEl = document.getElementById('custom-node-count');
+  const protoFilterChipsEl = document.getElementById('proto-filter-chips');
+  const nodeSearchInput = document.getElementById('node-search-input');
+  const btnClearSearch = document.getElementById('btn-clear-node-search');
+  const filterHealthyOnlyEl = document.getElementById('filter-healthy-only');
 
-  function createNodeItem(node, activeId, showTag) {
-    const nodeId = node.id || node.ID || '';
-    const nodeName = node.name || node.Name || '未命名节点';
-    const nodeProto = node.protocol || node.Protocol || 'vless';
-    const nodeServer = node.server || node.Server || '';
-    const nodePort = node.port || node.Port || 0;
-    const nodeLatency = node.latency_ms !== undefined ? node.latency_ms : (node.LatencyMS !== undefined ? node.LatencyMS : 0);
-    const isSub = (node.source === 'subscription');
+  const btnSubPingTCP = document.getElementById('btn-sub-ping-tcp');
+  const btnSubPingAll = document.getElementById('btn-sub-ping-all');
+  const btnSubUpdate = document.getElementById('btn-sub-update');
+  const subFoldersContainer = document.getElementById('sub-folders-container');
+  const subsCountEl = document.getElementById('subs-count');
+  const subsSummaryMeta = document.getElementById('subs-summary-meta');
 
-    const item = document.createElement('div');
-    const isActive = nodeId && nodeId === activeId;
-    item.className = 'node-item' + (isActive ? ' is-active' : '');
-    item.dataset.id = nodeId;
+  const parsedDetails = document.getElementById('parsed-details');
+  const dtProto = document.getElementById('dt-proto');
+  const dtName = document.getElementById('dt-name');
+  const dtHost = document.getElementById('dt-host');
+  const dtPort = document.getElementById('dt-port');
 
-    const protoClass = 'badge-' + nodeProto.toLowerCase();
-    let latencyHtml = '<span class="latency-tag">未测试</span>';
-    if (nodeLatency > 0) {
-      const cls = nodeLatency < 200 ? 'latency-good' : nodeLatency < 500 ? 'latency-fair' : 'latency-bad';
-      latencyHtml = `<span class="latency-tag ${cls}">${nodeLatency} ms</span>`;
-    } else if (nodeLatency === -1) {
-      latencyHtml = '<span class="latency-tag latency-bad">超时</span>';
-    }
+  const bypassTextarea = document.getElementById('bypass-textarea');
+  const saveBypassBtn = document.getElementById('btn-save-bypass');
+  const clearBypassBtn = document.getElementById('btn-clear-bypass');
+  const bypassCountEl = document.getElementById('bypass-count');
+  const bypassTagsContainer = document.getElementById('bypass-tags-container');
+  const bypassEnabledEl = document.getElementById('bypass-enabled');
 
-    const tagHtml = showTag ? (isSub ? '<span class="node-source-tag tag-sub">订阅</span>' : '<span class="node-source-tag tag-custom">单节点</span>') : '';
+  const ipv6RejectEl = document.getElementById('proxy-ipv6-reject');
+  const quicBlockEl = document.getElementById('proxy-quic-block');
+  const ipv6UDPBlockEl = document.getElementById('proxy-ipv6-udp-block');
+  const udpRowIpv6UDP = document.getElementById('udp-row-ipv6-udp-block');
+  const udpStrictEl = document.getElementById('proxy-udp-strict');
+  const udpStrictRow = document.getElementById('udp-row-udp-strict');
+  const dnsTunnelEl = document.getElementById('proxy-dns-tunnel');
+  const udpPolicyStatusEl = document.getElementById('udp-policy-status');
 
-    item.innerHTML = `
-      <div class="node-left">
-        <div class="active-radio" title="${isActive ? '当前使用中' : '点击选择此节点'}" data-id="${nodeId}"></div>
-        <span class="proto-badge ${protoClass}">${nodeProto.toUpperCase()}</span>
-        <div class="node-info-text">
-          <span class="node-name-text" title="点击重命名">${escapeHtml(nodeName)}${tagHtml}</span>
-          <span class="node-endpoint-text">${escapeHtml(nodeServer)}:${nodePort}</span>
-        </div>
-      </div>
-      <div class="node-right">
-        ${latencyHtml}
-        ${isActive ? '<span class="in-use-tag">使用中</span>' : `<button type="button" class="node-btn btn-select" data-id="${nodeId}">使用</button>`}
-        <button type="button" class="node-btn btn-rename" data-id="${nodeId}" data-name="${escapeHtml(nodeName)}" title="重命名"><svg class="ui-ico"><use href="#i-edit"/></svg></button>
-        <button type="button" class="node-btn btn-ping" data-id="${nodeId}" title="测速"><svg class="ui-ico"><use href="#i-bolt"/></svg></button>
-        <button type="button" class="node-btn node-del-btn btn-del" data-id="${nodeId}" title="删除"><svg class="ui-ico"><use href="#i-trash"/></svg></button>
-      </div>
-    `;
+  const chainToggleEl = document.getElementById('proxy-chain-toggle');
+  const chainNodeSelect = document.getElementById('proxy-chain-node');
+  const chainSaveBtn = document.getElementById('btn-save-chain');
+  const chainStatusEl = document.getElementById('proxy-chain-status');
+  const chainExitNameEl = document.getElementById('chain-exit-name');
 
-    // 仅在点击左侧圆圈单选框时切换节点（卡片主体不再触发，杜绝误触）
-    const radioEl = item.querySelector('.active-radio');
-    if (radioEl) {
-      radioEl.addEventListener('click', function(e) {
-        e.stopPropagation();
-        if (!isActive && nodeId) {
-          selectNode(nodeId);
-        }
-      });
-    }
+  let currentCategory = localStorage.getItem('air-proxy-category') || 'sub';
+  let currentSubURL = '';
+  let currentSubscriptions = [];
+  let foldedSubIds = new Set(JSON.parse(localStorage.getItem('air-proxy-folded-subs') || '[]'));
+  let currentProtoFilter = 'all';
+  let currentSearchQuery = '';
+  let healthyOnlyFilter = false;
 
-    const nameTextEl = item.querySelector('.node-name-text');
-    if (nameTextEl) {
-      nameTextEl.addEventListener('click', (e) => {
-        e.stopPropagation();
-        renameNode(nodeId, nodeName);
-      });
-    }
-
-    item.querySelector('.btn-select')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      selectNode(nodeId);
-    });
-    item.querySelector('.btn-rename')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      renameNode(nodeId, nodeName);
-    });
-    item.querySelector('.btn-ping')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      pingNode(nodeId);
-    });
-    item.querySelector('.btn-del')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      deleteNode(nodeId);
-    });
-
-    return item;
-  }
+  let isUpdating = false;
+  let currentEngine = 'xray';
+  let currentNodes = [];
+  let activeNodeId = '';
+  let currentBypassList = [];
+  let bypassInputDirty = false;
+  let lastStatusSnapshot = null;
+  let isDraggingSub = false;
+  let draggedCard = null;
 
   function formatSubTime(updatedAt) {
     if (!updatedAt) return '未更新';
     try {
       const d = new Date(updatedAt);
       if (isNaN(d.getTime())) return '未更新';
-      return `${d.getMonth()+1}-${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      return `${d.getMonth() + 1}-${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     } catch (_) {
       return '已更新';
     }
@@ -526,22 +234,615 @@
     } catch (_) {}
     return null;
   }
-
   function saveSubsOrderLocal(ids) {
     try {
       localStorage.setItem(SUBS_ORDER_KEY, JSON.stringify(ids));
     } catch (_) {}
   }
 
-  let isDraggingSub = false;
-  let draggedCard = null;
+  async function loadStatus(quiet) {
+    try {
+      const res = await fetch('/air-api/proxy', { cache: 'no-store' });
+      if (!res.ok) throw new Error('读取状态失败: ' + res.status);
+      const data = await parseResponseJSON(res);
+      lastStatusSnapshot = data;
+      renderStatus(data);
+    } catch (e) {
+      if (!quiet) showAlert('接口连接异常: ' + e.message, 'error');
+    }
+  }
+
+  window.__airProxyRefresh = function() {
+    loadStatus(true);
+  };
+
+  function setTopoNode(nodeId, pillId, metaId, stateClass, pillText, pillTone, metaText) {
+    const nodeEl = document.getElementById(nodeId);
+    const pillEl = document.getElementById(pillId);
+    const metaEl = metaId ? document.getElementById(metaId) : null;
+    if (nodeEl) {
+      nodeEl.classList.remove('is-active', 'is-warn', 'is-off');
+      if (stateClass) nodeEl.classList.add(stateClass);
+    }
+    if (pillEl) {
+      pillEl.textContent = pillText;
+      pillEl.classList.remove('is-on', 'is-warn');
+      if (pillTone === 'on') pillEl.classList.add('is-on');
+      else if (pillTone === 'warn') pillEl.classList.add('is-warn');
+    }
+    if (metaEl && typeof metaText === 'string') {
+      metaEl.textContent = metaText;
+    }
+  }
+
+  function renderPipeline(data, activeNodeObj, memLimitMB) {
+    const overallRunning = !!(data.enabled && data.running);
+    const isSingBox = ((data.engine === 'singbox') ? 'singbox' : 'xray') === 'singbox';
+    const overallBadge = document.getElementById('pipeline-overall-badge');
+    const trackEl = document.getElementById('pipeline-track');
+
+    if (overallBadge) {
+      if (data.enabled) {
+        overallBadge.textContent = data.running ? '运行中' : '异常中断';
+        overallBadge.className = 'status-pill ' + (data.running ? 'status-on' : 'status-transition');
+      } else {
+        overallBadge.textContent = '已停用';
+        overallBadge.className = 'status-pill status-off';
+      }
+    }
+    if (trackEl) trackEl.classList.toggle('is-live', overallRunning);
+
+    // 阶段 1：接入层
+    if (overallRunning) {
+      setTopoNode('topo-entry-power', 'topo-pill-power', 'topo-meta-power', 'is-active', 'ON', 'on', '透明代理已启用，全局流量接管中');
+      setTopoNode('topo-entry-tproxy', 'topo-pill-tproxy', 'topo-meta-tproxy', 'is-active', 'ACTIVE', 'on', '-i tether → :12345 (MSS 1360)');
+    } else if (data.enabled) {
+      setTopoNode('topo-entry-power', 'topo-pill-power', 'topo-meta-power', 'is-warn', 'FAULT', 'warn', '总控已开但核心进程未运行');
+      setTopoNode('topo-entry-tproxy', 'topo-pill-tproxy', 'topo-meta-tproxy', 'is-warn', 'INACTIVE', 'warn', '核心未就绪，劫持已回退直连');
+    } else {
+      setTopoNode('topo-entry-power', 'topo-pill-power', 'topo-meta-power', 'is-off', 'OFF', '', '已停用，流量直连蜂窝网卡');
+      setTopoNode('topo-entry-tproxy', 'topo-pill-tproxy', 'topo-meta-tproxy', 'is-off', 'OFF', '', 'PREROUTING :12345 未挂载');
+    }
+
+    if (data.lan_proxy && overallRunning) {
+      setTopoNode('topo-entry-lan', 'topo-pill-lan', 'topo-meta-lan', 'is-active', '0.0.0.0', 'on', '0.0.0.0:10808 (SOCKS5 / HTTP)');
+    } else if (data.lan_proxy) {
+      setTopoNode('topo-entry-lan', 'topo-pill-lan', 'topo-meta-lan', 'is-warn', 'READY', 'warn', '0.0.0.0:10808 (等待总控启动)');
+    } else {
+      setTopoNode('topo-entry-lan', 'topo-pill-lan', 'topo-meta-lan', 'is-off', '127.0.0.1', '', '127.0.0.1:10808 (仅本机监听)');
+    }
+
+    // 阶段 2A：DNS 解析路径
+    const dnsTunnel = data.dns_tunnel !== false;
+    setTopoNode('topo-sw-dnstunnel', 'topo-pill-dnstunnel', null, dnsTunnel ? (overallRunning ? 'is-active' : 'is-warn') : 'is-off', dnsTunnel ? 'ON' : 'OFF', dnsTunnel ? (overallRunning ? 'on' : 'warn') : '');
+    const dnsCnEl = document.getElementById('topo-dns-cn');
+    const dnsOvEl = document.getElementById('topo-dns-overseas');
+    if (dnsCnEl) dnsCnEl.textContent = '223.5.5.5 (UDP 53 直连)';
+    if (dnsOvEl) {
+      dnsOvEl.textContent = dnsTunnel
+        ? '8.8.8.8 (TCP via 代理隧道)'
+        : '223.5.5.5 (本地解析 · 境外易受污染)';
+    }
+
+    // 阶段 2B：L3 / L4 协议栈
+    setTopoNode('topo-ip-v4', 'topo-pill-v4', 'topo-meta-v4', overallRunning ? 'is-active' : 'is-off', overallRunning ? 'REDIRECT' : 'DIRECT', overallRunning ? 'on' : '', overallRunning ? 'REDIRECT :12345 → 路由裁决' : '直连蜂窝路由');
+
+    const ipv6Reject = data.ipv6_reject !== false;
+    const ipv6UdpBlock = data.ipv6_udp_block !== false;
+    setTopoNode(
+      'topo-sw-v6reject', 'topo-pill-v6reject', 'topo-meta-v6reject',
+      ipv6Reject ? (overallRunning ? 'is-active' : 'is-warn') : 'is-off',
+      ipv6Reject ? 'REJECT' : 'ACCEPT',
+      ipv6Reject ? (overallRunning ? 'on' : 'warn') : '',
+      ipv6Reject ? 'FORWARD REJECT → 回退 IPv4' : 'FORWARD ACCEPT (IPv6 直通)'
+    );
+    const v6UdpEff = ipv6Reject && ipv6UdpBlock;
+    setTopoNode(
+      'topo-sw-v6udp', 'topo-pill-v6udp', 'topo-meta-v6udp',
+      v6UdpEff ? (overallRunning ? 'is-active' : 'is-warn') : 'is-off',
+      v6UdpEff ? 'REJECT' : (ipv6UdpBlock ? 'INACTIVE' : 'ACCEPT'),
+      v6UdpEff ? (overallRunning ? 'on' : 'warn') : '',
+      v6UdpEff ? 'icmp6-port-unreach' : (ipv6UdpBlock ? '依赖 IPv6 拒止开关' : 'IPv6 UDP 放行')
+    );
+
+    setTopoNode('topo-proto-tcp', 'topo-pill-tcp', 'topo-meta-tcp', overallRunning ? 'is-active' : 'is-off', overallRunning ? 'TPROXY' : 'DIRECT', overallRunning ? 'on' : '', overallRunning ? 'TPROXY → 核心转发' : 'TCP 直连');
+
+    const quicBlock = !!data.quic_block;
+    const udpStrict = !!data.udp_strict;
+    setTopoNode(
+      'topo-sw-quic', 'topo-pill-quic', 'topo-meta-quic',
+      quicBlock ? (overallRunning ? 'is-active' : 'is-warn') : 'is-off',
+      quicBlock ? 'REJECT' : 'ACCEPT',
+      quicBlock ? (overallRunning ? 'on' : 'warn') : '',
+      quicBlock ? 'UDP 443 REJECT → 回退 TCP' : 'UDP 443 FORWARD ACCEPT'
+    );
+    const udpStrictEff = quicBlock && udpStrict;
+    setTopoNode(
+      'topo-sw-udpstrict', 'topo-pill-udpstrict', 'topo-meta-udpstrict',
+      udpStrictEff ? 'is-warn' : 'is-off',
+      udpStrictEff ? 'REJECT' : (udpStrict ? 'INACTIVE' : 'ACCEPT'),
+      udpStrictEff ? 'warn' : '',
+      udpStrictEff ? '全量 UDP 拦截 → 回退 TCP' : (udpStrict ? '依赖 QUIC 收口开关' : '常规 UDP 放行')
+    );
+
+    // 阶段 3：路由裁决
+    const bypassOn = data.bypass_enabled !== false;
+    const bList = data.bypass_list || [];
+    if (bypassOn && bList.length > 0) {
+      const preview = bList.slice(0, 2).join(', ') + (bList.length > 2 ? ` +${bList.length - 2}` : '');
+      setTopoNode('topo-bypass-custom', 'topo-pill-bypass', 'topo-meta-bypass', overallRunning ? 'is-active' : 'is-warn', `ON · ${bList.length}`, overallRunning ? 'on' : 'warn', `${preview} → DIRECT`);
+    } else if (bypassOn) {
+      setTopoNode('topo-bypass-custom', 'topo-pill-bypass', 'topo-meta-bypass', 'is-off', 'ON · 0', '', '0 条规则');
+    } else {
+      setTopoNode('topo-bypass-custom', 'topo-pill-bypass', 'topo-meta-bypass', 'is-off', 'OFF', '', `已停用 (${bList.length} 条保留)`);
+    }
+
+    const isBypassCn = (data.routing_mode || 'bypass_cn') === 'bypass_cn';
+    setTopoNode(
+      'topo-route-mode', 'topo-pill-routemode', 'topo-meta-routemode',
+      overallRunning ? 'is-active' : 'is-warn',
+      isBypassCn ? '智能分流' : '全局代理',
+      overallRunning ? 'on' : 'warn',
+      isBypassCn ? 'GeoIP/GeoSite:CN → direct' : '0.0.0.0/0 → proxy'
+    );
+
+    // 阶段 4：内核与出站
+    const rssStr = data.memory_rss_kb > 0 ? `RSS ${(data.memory_rss_kb / 1024).toFixed(1)}/${memLimitMB} MB` : `Limit ${memLimitMB} MB`;
+    setTopoNode(
+      'topo-core-active', 'topo-pill-core', 'topo-meta-core',
+      overallRunning ? 'is-active' : (data.enabled ? 'is-warn' : 'is-off'),
+      isSingBox ? 'sing-box 1.13.21' : 'Xray-core',
+      overallRunning ? 'on' : (data.enabled ? 'warn' : ''),
+      isSingBox ? `${rssStr} · TCP 223.5.5.5` : `${rssStr} · 多IP防漂移`
+    );
+
+    if (data.chain_enabled && data.chain_node_name) {
+      setTopoNode('topo-sched-path', 'topo-pill-sched', 'topo-meta-sched', overallRunning ? 'is-active' : 'is-warn', '链式中转', overallRunning ? 'on' : 'warn', `local → ${data.chain_node_name} → ${data.node_name || '--'}`);
+    } else if (isSingBox && data.auto_failover) {
+      setTopoNode('topo-sched-path', 'topo-pill-sched', 'topo-meta-sched', overallRunning ? 'is-active' : 'is-warn', 'URLTest', overallRunning ? 'on' : 'warn', '自动延迟探测容灾切换');
+    } else {
+      setTopoNode('topo-sched-path', 'topo-pill-sched', 'topo-meta-sched', overallRunning ? 'is-active' : 'is-off', '单跳直出', overallRunning ? 'on' : '', 'local → outbound');
+    }
+
+    const okCount = currentNodes.filter(n => n.latency_ms > 0 && n.delay_type !== 'fail').length;
+    const delayType = activeNodeObj ? activeNodeObj.delay_type : '';
+    const tcpMs = activeNodeObj ? (activeNodeObj.tcp_ms || 0) : 0;
+    let delayDesc = '未测';
+    if (delayType === 'http' && data.latency_ms > 0) delayDesc = `HTTP ${data.latency_ms}ms`;
+    else if (delayType === 'fail' && tcpMs > 0) delayDesc = `穿透失败(TCP ${tcpMs}ms)`;
+    else if (data.latency_ms > 0) delayDesc = `TCP ${data.latency_ms}ms`;
+    else if (data.latency_ms === -1) delayDesc = 'TIMEOUT';
+
+    const hasNode = !!data.node_name;
+    setTopoNode(
+      'topo-out-endpoint', 'topo-pill-outproto', 'topo-meta-outbound',
+      hasNode && overallRunning ? 'is-active' : (hasNode ? 'is-off' : 'is-warn'),
+      hasNode ? formatProtoLabel(data.protocol) : 'NONE',
+      hasNode && overallRunning ? 'on' : (hasNode ? '' : 'warn'),
+      hasNode ? `${data.node_name} (${data.server || '--'}:${data.port || ''}) · ${delayDesc} · ${okCount}/${currentNodes.length}` : `未选节点 · 可用 ${okCount}/${currentNodes.length}`
+    );
+  }
+
+  function renderStatus(data) {
+    currentEngine = (data.engine === 'singbox') ? 'singbox' : 'xray';
+    const isSingBox = (currentEngine === 'singbox');
+    const memLimitMB = data.memory_limit_mb || (isSingBox ? 70 : 60);
+
+    isUpdating = true;
+    if (toggleEl) toggleEl.checked = !!data.enabled;
+    if (engineToggleEl) engineToggleEl.checked = isSingBox;
+    isUpdating = false;
+
+    if (lblEngXray) lblEngXray.classList.toggle('is-active', !isSingBox);
+    if (lblEngSingbox) lblEngSingbox.classList.toggle('is-active', isSingBox);
+    const btnEngXray = document.getElementById('btn-eng-xray');
+    const btnEngSingbox = document.getElementById('btn-eng-singbox');
+    const engLive = !!(data.enabled && data.running);
+    if (btnEngXray) {
+      btnEngXray.classList.toggle('is-active', !isSingBox);
+      btnEngXray.classList.toggle('is-running', !isSingBox && engLive);
+    }
+    if (btnEngSingbox) {
+      btnEngSingbox.classList.toggle('is-active', isSingBox);
+      btnEngSingbox.classList.toggle('is-running', isSingBox && engLive);
+    }
+
+    if (coreBadgeEl) {
+      coreBadgeEl.textContent = isSingBox ? 'sing-box 1.13.21' : 'Xray-core';
+      coreBadgeEl.classList.toggle('is-online', !!(data.enabled && data.running));
+    }
+    if (cockpitSubEl) {
+      cockpitSubEl.textContent = '控制全机流量转发状态';
+    }
+
+    if (statusTextEl) {
+      if (data.enabled) {
+        statusTextEl.textContent = data.running ? '运行中' : '异常中断';
+        statusTextEl.className = 'status-pill ' + (data.running ? 'status-on' : 'status-transition');
+      } else {
+        statusTextEl.textContent = '已停用';
+        statusTextEl.className = 'status-pill status-off';
+      }
+    }
+
+    const mode = data.routing_mode || 'bypass_cn';
+    if (mode === 'bypass_cn') {
+      if (radioBypass) radioBypass.checked = true;
+      if (modeCardBypass) modeCardBypass.classList.add('active');
+      if (modeCardGlobal) modeCardGlobal.classList.remove('active');
+      if (metricMode) metricMode.textContent = '智能分流';
+      if (metricModeSub) metricModeSub.textContent = '绕过大陆 IP 与域名';
+    } else {
+      if (radioGlobal) radioGlobal.checked = true;
+      if (modeCardGlobal) modeCardGlobal.classList.add('active');
+      if (modeCardBypass) modeCardBypass.classList.remove('active');
+      if (metricMode) metricMode.textContent = '全局代理';
+      if (metricModeSub) metricModeSub.textContent = '全部外网流量代理';
+    }
+
+    const ipv6Reject = data.ipv6_reject !== false;
+    if (ipv6RejectEl) ipv6RejectEl.checked = ipv6Reject;
+    if (quicBlockEl) quicBlockEl.checked = !!data.quic_block;
+    if (ipv6UDPBlockEl) ipv6UDPBlockEl.checked = data.ipv6_udp_block !== false;
+    if (bypassEnabledEl) bypassEnabledEl.checked = data.bypass_enabled !== false;
+    if (udpStrictEl) udpStrictEl.checked = !!data.udp_strict;
+    if (dnsTunnelEl) dnsTunnelEl.checked = data.dns_tunnel !== false;
+
+    if (udpRowIpv6UDP) udpRowIpv6UDP.classList.toggle('is-disabled', !ipv6Reject);
+    if (udpStrictRow) udpStrictRow.classList.toggle('is-disabled', !data.quic_block);
+
+    if (udpPolicyStatusEl) {
+      const policyActive = !!data.enabled && !!data.running;
+      udpPolicyStatusEl.textContent = policyActive ? '已生效' : '未激活';
+      udpPolicyStatusEl.className = 'status-pill ' + (policyActive ? 'status-on' : 'status-off');
+    }
+
+    if (rowAutoFailover) rowAutoFailover.classList.toggle('is-disabled', !isSingBox);
+    if (autoFailoverEl) {
+      autoFailoverEl.disabled = !isSingBox;
+      autoFailoverEl.checked = !!data.auto_failover;
+    }
+    if (failoverBadgePill) {
+      if (!isSingBox) {
+        failoverBadgePill.textContent = '仅 sing-box';
+        failoverBadgePill.className = 'mini-status-tag';
+      } else if (data.auto_failover && data.chain_enabled) {
+        failoverBadgePill.textContent = '链式互斥';
+        failoverBadgePill.className = 'mini-status-tag';
+      } else if (data.auto_failover) {
+        failoverBadgePill.textContent = '已启用';
+        failoverBadgePill.className = 'mini-status-tag is-on';
+      } else {
+        failoverBadgePill.textContent = '关闭';
+        failoverBadgePill.className = 'mini-status-tag';
+      }
+    }
+
+    if (lanProxyEl) lanProxyEl.checked = !!data.lan_proxy;
+    if (lanBadgePill) {
+      lanBadgePill.textContent = data.lan_proxy ? '已开放 :10808' : '仅本机';
+      lanBadgePill.className = 'mini-status-tag' + (data.lan_proxy ? ' is-on' : '');
+    }
+    if (lanProxyCardInfo) {
+      lanProxyCardInfo.hidden = !data.lan_proxy;
+      if (data.lan_proxy) {
+        const lanHost = (window.location && window.location.hostname && window.location.hostname !== 'localhost')
+          ? window.location.hostname : '192.168.0.1';
+        if (lanSocksVal) lanSocksVal.textContent = `${lanHost}:10808`;
+        if (lanHttpVal) lanHttpVal.textContent = `http://${lanHost}:10808`;
+      }
+    }
+
+    currentSubscriptions = data.subscriptions || [];
+    currentNodes = data.nodes || [];
+    activeNodeId = data.active_node_id || '';
+    currentSubURL = data.sub_url || '';
+
+    const activeNodeObj = currentNodes.find(n => n.id === activeNodeId) || null;
+    if (metricNode) metricNode.textContent = data.node_name || '未配置';
+    if (metricProto) {
+      const pLower = (data.protocol || '').toLowerCase();
+      metricProto.textContent = formatProtoLabel(pLower);
+      metricProto.className = 'proto-badge metric-proto-pill' + (pLower ? (' badge-' + pLower) : '');
+    }
+    if (metricEndpointSub) {
+      metricEndpointSub.textContent = data.server ? `${data.server}:${data.port || ''}` : '--';
+    }
+    if (metricServer) metricServer.textContent = data.server || '--';
+    if (metricPort) metricPort.textContent = data.port ? `端口 ${data.port}` : '--';
+
+    if (data.memory_rss_kb > 0) {
+      const mb = data.memory_rss_kb / 1024;
+      if (metricMemory) metricMemory.textContent = mb.toFixed(1) + ' MB';
+      const pct = Math.min(100, Math.round((mb / memLimitMB) * 100));
+      if (metricMemoryFill) {
+        metricMemoryFill.style.width = pct + '%';
+        metricMemoryFill.className = 'mem-progress-fill' + (pct >= 78 ? ' mem-high' : pct >= 50 ? ' mem-mid' : '');
+      }
+      if (metricMemorySub) metricMemorySub.textContent = `${pct}% / ${memLimitMB} MB`;
+    } else {
+      if (metricMemory) metricMemory.textContent = data.running ? '< 30 MB' : '--';
+      if (metricMemoryFill) {
+        metricMemoryFill.style.width = data.running ? '22%' : '0%';
+        metricMemoryFill.className = 'mem-progress-fill';
+      }
+      if (metricMemorySub) metricMemorySub.textContent = data.running ? '运行中' : `0 / ${memLimitMB} MB`;
+    }
+
+    if (metricLatency && metricLatencyStatus) {
+      const delayType = activeNodeObj ? activeNodeObj.delay_type : '';
+      const tcpMs = activeNodeObj ? (activeNodeObj.tcp_ms || 0) : 0;
+      if (delayType === 'http' && data.latency_ms > 0) {
+        metricLatency.textContent = data.latency_ms + ' ms';
+        metricLatencyStatus.textContent = 'HTTP 204 穿透';
+      } else if (delayType === 'fail' && tcpMs > 0) {
+        metricLatency.textContent = '穿透失败';
+        metricLatencyStatus.textContent = `TCP ${tcpMs}ms · 不可用`;
+      } else if (data.latency_ms > 0) {
+        metricLatency.textContent = data.latency_ms + ' ms';
+        metricLatencyStatus.textContent = delayType === 'tcp' ? 'TCP 握手' : '连接正常';
+      } else if (data.latency_ms === -1) {
+        metricLatency.textContent = '超时';
+        metricLatencyStatus.textContent = '节点不可达';
+      } else {
+        metricLatency.textContent = '--';
+        metricLatencyStatus.textContent = '未测试';
+      }
+    }
+
+    if (data.last_error) {
+      showAlert('异常: ' + data.last_error, 'error');
+    }
+
+    renderProtoFilterBar(currentNodes);
+    renderNodeList(currentNodes, activeNodeId, currentSubURL, data.sub_updated_at, currentSubscriptions);
+
+    if (data.node_link) {
+      if (nodeInput && !nodeInput.value && currentNodes.length <= 1) {
+        nodeInput.value = data.node_link;
+      }
+      if (parsedDetails) parsedDetails.hidden = false;
+      if (dtProto) dtProto.textContent = formatProtoLabel(data.protocol);
+      if (dtName) dtName.textContent = data.node_name || '';
+      if (dtHost) dtHost.textContent = data.server || '';
+      if (dtPort) dtPort.textContent = data.port || '';
+    } else if (parsedDetails) {
+      parsedDetails.hidden = true;
+    }
+
+    currentBypassList = data.bypass_list || [];
+    renderBypassTags(currentBypassList);
+    if (bypassTextarea && !bypassInputDirty && document.activeElement !== bypassTextarea) {
+      bypassTextarea.value = currentBypassList.join('\n');
+    }
+
+    renderChainState(data);
+    const nodesFoldBadge = document.getElementById('nodes-fold-badge');
+    if (nodesFoldBadge) {
+      nodesFoldBadge.textContent = `${currentNodes.length} 节点`;
+      nodesFoldBadge.className = 'status-pill ' + (currentNodes.length > 0 ? 'status-on' : 'status-off');
+    }
+    renderPipeline(data, activeNodeObj, memLimitMB);
+  }
+
+  function renderChainState(data) {
+    if (chainExitNameEl) chainExitNameEl.textContent = data.node_name || '未选择';
+    if (chainToggleEl) chainToggleEl.checked = !!data.chain_enabled;
+    if (chainStatusEl) {
+      if (data.chain_enabled && data.chain_node_name) {
+        chainStatusEl.textContent = '已启用 · ' + data.chain_node_name;
+        chainStatusEl.className = 'status-pill status-on';
+      } else if (data.chain_enabled) {
+        chainStatusEl.textContent = '已启用';
+        chainStatusEl.className = 'status-pill status-on';
+      } else {
+        chainStatusEl.textContent = '未启用';
+        chainStatusEl.className = 'status-pill status-off';
+      }
+    }
+    if (chainNodeSelect && document.activeElement !== chainNodeSelect) {
+      const nodes = (data.nodes || []).filter(n => n.id !== data.active_node_id && (currentEngine !== 'xray' || XRAY_SUPPORTED_PROTOS.has((n.protocol || '').toLowerCase())));
+      const prevVal = data.chain_node_id || chainNodeSelect.value;
+      chainNodeSelect.innerHTML = '';
+      if (nodes.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = '暂无可用前置节点';
+        chainNodeSelect.appendChild(opt);
+      } else {
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '选择前置节点…';
+        chainNodeSelect.appendChild(placeholder);
+        nodes.forEach(n => {
+          const opt = document.createElement('option');
+          opt.value = n.id;
+          opt.textContent = `[${formatProtoLabel(n.protocol)}] ${n.name || n.server}`;
+          chainNodeSelect.appendChild(opt);
+        });
+        if (prevVal && nodes.some(n => n.id === prevVal)) chainNodeSelect.value = prevVal;
+      }
+    }
+  }
+
+  function renderProtoFilterBar(nodes) {
+    if (!protoFilterChipsEl) return;
+    const counts = { all: (nodes || []).length };
+    (nodes || []).forEach(n => {
+      const p = (n.protocol || '').toLowerCase();
+      if (p) counts[p] = (counts[p] || 0) + 1;
+    });
+    if (currentProtoFilter !== 'all' && !counts[currentProtoFilter]) currentProtoFilter = 'all';
+
+    const order = ['anytls', 'hysteria2', 'vless', 'vmess', 'trojan', 'shadowsocks'];
+    const items = [{ key: 'all', label: `全部 (${counts.all})` }];
+    order.forEach(k => {
+      if (counts[k]) items.push({ key: k, label: `${formatProtoLabel(k)} (${counts[k]})` });
+    });
+    Object.keys(counts).forEach(k => {
+      if (k !== 'all' && !order.includes(k) && counts[k] > 0) {
+        items.push({ key: k, label: `${formatProtoLabel(k)} (${counts[k]})` });
+      }
+    });
+
+    protoFilterChipsEl.innerHTML = '';
+    items.forEach(it => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'proto-chip' + (currentProtoFilter === it.key ? ' is-active' : '');
+      btn.textContent = it.label;
+      btn.addEventListener('click', () => {
+        currentProtoFilter = it.key;
+        renderProtoFilterBar(currentNodes);
+        renderNodeList(currentNodes, activeNodeId, currentSubURL, lastStatusSnapshot ? lastStatusSnapshot.sub_updated_at : '', currentSubscriptions);
+      });
+      protoFilterChipsEl.appendChild(btn);
+    });
+  }
+
+  function nodeMatchesFilters(node) {
+    const proto = (node.protocol || '').toLowerCase();
+    if (currentProtoFilter !== 'all' && proto !== currentProtoFilter) return false;
+    if (healthyOnlyFilter) {
+      if (currentEngine === 'xray' && !XRAY_SUPPORTED_PROTOS.has(proto)) return false;
+      const lat = node.latency_ms !== undefined ? node.latency_ms : 0;
+      if (!(lat > 0)) return false;
+    }
+    if (currentSearchQuery) {
+      const qStr = currentSearchQuery.toLowerCase();
+      const hay = `${node.name || ''} ${node.server || ''} ${proto}`.toLowerCase();
+      if (!hay.includes(qStr)) return false;
+    }
+    return true;
+  }
+
+  function hasActiveFilter() {
+    return currentProtoFilter !== 'all' || !!currentSearchQuery || healthyOnlyFilter;
+  }
+
+  function buildNodeLatencyHTML(node) {
+    const proto = (node.protocol || node.Protocol || '').toLowerCase();
+    if (currentEngine === 'xray' && !XRAY_SUPPORTED_PROTOS.has(proto)) {
+      return '<span class="latency-tag latency-unsupported" title="需切换至 sing-box 内核">仅 sing-box</span>';
+    }
+    const lat = node.latency_ms !== undefined ? node.latency_ms : (node.LatencyMS !== undefined ? node.LatencyMS : 0);
+    const tcpMS = node.tcp_ms !== undefined ? node.tcp_ms : (node.TCPMS !== undefined ? node.TCPMS : 0);
+    const delayType = node.delay_type || node.DelayType || '';
+
+    if (delayType === 'unsupported') return '<span class="latency-tag latency-unsupported">需 sing-box</span>';
+    if (delayType === 'http' && lat > 0) {
+      const cls = lat < 250 ? 'latency-good' : lat < 600 ? 'latency-fair' : 'latency-bad';
+      return `<span class="latency-tag ${cls}">穿透 ${lat} ms</span>`;
+    }
+    if (delayType === 'fail' && tcpMS > 0) {
+      return `<span class="latency-tag latency-tcp-warn" title="TCP 可通但真实 HTTP 204 穿透失败">TCP ${tcpMS}ms · 失败</span>`;
+    }
+    if (lat > 0) {
+      if (delayType === 'tcp') {
+        return `<span class="latency-tag latency-tcp-only">TCP ${lat} ms</span>`;
+      }
+      const cls = lat < 250 ? 'latency-good' : lat < 600 ? 'latency-fair' : 'latency-bad';
+      return `<span class="latency-tag ${cls}">${lat} ms</span>`;
+    }
+    if (lat === -1) return '<span class="latency-tag latency-bad">超时</span>';
+    return '<span class="latency-tag">未测</span>';
+  }
+
+  function createNodeItem(node, activeId, showTag) {
+    const nodeId = node.id || node.ID || '';
+    const nodeName = node.name || node.Name || '未命名';
+    const nodeProto = (node.protocol || node.Protocol || 'vless').toLowerCase();
+    const nodeServer = node.server || node.Server || '';
+    const nodePort = node.port || node.Port || 0;
+    const isSub = (node.source === 'subscription');
+    const unsupportedOnXray = (currentEngine === 'xray' && !XRAY_SUPPORTED_PROTOS.has(nodeProto));
+
+    const item = document.createElement('div');
+    const isActive = nodeId && nodeId === activeId;
+    item.className = 'node-item' + (isActive ? ' is-active' : '') + (unsupportedOnXray ? ' is-engine-unsupported' : '');
+    item.dataset.id = nodeId;
+
+    const protoClass = 'badge-' + nodeProto;
+    const latencyHtml = buildNodeLatencyHTML(node);
+    const tagHtml = showTag ? (isSub ? '<span class="node-source-tag tag-sub">订阅</span>' : '<span class="node-source-tag tag-custom">自定义</span>') : '';
+
+    item.innerHTML = `
+      <div class="node-left">
+        <div class="active-radio" title="${unsupportedOnXray ? 'Xray 不支持此协议' : (isActive ? '当前使用中' : '选择节点')}" data-id="${escapeHtml(nodeId)}"></div>
+        <span class="proto-badge ${escapeHtml(protoClass)}">${escapeHtml(formatProtoLabel(nodeProto))}</span>
+        <div class="node-info-text">
+          <span class="node-name-text" title="点击重命名">${escapeHtml(nodeName)}${tagHtml}</span>
+          <span class="node-endpoint-text">${escapeHtml(nodeServer)}:${nodePort}</span>
+        </div>
+      </div>
+      <div class="node-right">
+        ${latencyHtml}
+        ${isActive ? '<span class="in-use-tag">使用中</span>' : `<button type="button" class="node-btn btn-select" ${unsupportedOnXray ? 'disabled' : ''} data-id="${escapeHtml(nodeId)}">使用</button>`}
+        <button type="button" class="node-btn btn-tcp" data-id="${escapeHtml(nodeId)}" title="TCP 握手测速">TCP</button>
+        <button type="button" class="node-btn btn-real" data-id="${escapeHtml(nodeId)}" title="真实 HTTP 204 穿透测速">穿透</button>
+        <button type="button" class="node-btn btn-rename" data-id="${escapeHtml(nodeId)}" data-name="${escapeHtml(nodeName)}" title="重命名"><svg class="ui-ico"><use href="#i-edit"/></svg></button>
+        <button type="button" class="node-btn node-del-btn btn-del" data-id="${escapeHtml(nodeId)}" title="删除"><svg class="ui-ico"><use href="#i-trash"/></svg></button>
+      </div>
+    `;
+
+    item.querySelector('.active-radio')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (unsupportedOnXray) {
+        showAlert('当前内核为 Xray，不支持该协议，请先将上方滑块切换至 sing-box', 'error');
+        return;
+      }
+      if (!isActive && nodeId) selectNode(nodeId);
+    });
+    item.querySelector('.node-name-text')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      renameNode(nodeId, nodeName);
+    });
+    item.querySelector('.btn-select')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selectNode(nodeId);
+    });
+    item.querySelector('.btn-tcp')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      pingNode(nodeId, 'tcp');
+    });
+    item.querySelector('.btn-real')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      pingNode(nodeId, 'real');
+    });
+    item.querySelector('.btn-rename')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      renameNode(nodeId, nodeName);
+    });
+    item.querySelector('.btn-del')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      deleteNode(nodeId);
+    });
+
+    return item;
+  }
+
+  function buildSubProtoPills(sub, subNodes) {
+    const pMap = sub.protocols && Object.keys(sub.protocols).length > 0 ? sub.protocols : {};
+    if (Object.keys(pMap).length === 0 && subNodes && subNodes.length > 0) {
+      subNodes.forEach(n => {
+        const p = (n.protocol || '').toLowerCase();
+        if (p) pMap[p] = (pMap[p] || 0) + 1;
+      });
+    }
+    const order = ['anytls', 'hysteria2', 'vless', 'vmess', 'trojan', 'shadowsocks'];
+    const entries = [];
+    order.forEach(k => {
+      if (pMap[k]) entries.push(`<span class="sub-proto-pill">${escapeHtml(formatProtoLabel(k))} ×${pMap[k]}</span>`);
+    });
+    if (entries.length === 0) return '';
+    return `<div class="sub-proto-pills">${entries.slice(0, 4).join('')}</div>`;
+  }
 
   async function commitSubscriptionsOrderFromDOM() {
     const targetSubContainer = subFoldersContainer || subNodesContainer;
     if (!targetSubContainer) return;
     const cards = Array.from(targetSubContainer.querySelectorAll('.sub-folder-card'));
     const newOrderIds = cards.map(c => c.dataset.subId).filter(Boolean);
-
     const subMap = new Map();
     currentSubscriptions.forEach(s => subMap.set(s.id, s));
     const newSubs = [];
@@ -553,7 +854,6 @@
     });
     subMap.forEach(s => newSubs.push(s));
     currentSubscriptions = newSubs;
-
     saveSubsOrderLocal(newOrderIds);
 
     try {
@@ -563,92 +863,78 @@
         body: JSON.stringify({ sub_ids: newOrderIds })
       });
       const data = await parseResponseJSON(res);
-      if (data && data.ok) {
-        showAlert('已调整订阅顺序并保存');
-      } else {
-        showAlert('保存顺序失败: ' + (data && data.error ? data.error : '未知错误'));
-      }
-    } catch (e) {
-      console.warn('保存订阅顺序失败:', e);
-      showAlert('订阅顺序已在本地生效');
-    }
+      if (data && data.ok) showAlert('已保存订阅顺序');
+    } catch (_) {}
   }
 
-  function renderSubFolderCard(sub, subNodes, activeId) {
+  function renderSubFolderCard(sub, subNodes, allSubNodesCount, activeId, forceExpand) {
     const card = document.createElement('div');
     card.className = 'sub-folder-card';
     card.dataset.subId = sub.id;
 
-    // 标记当前包含活跃节点的卡片高亮
     const hasActiveNode = subNodes.some(n => n.id === activeId);
-    if (hasActiveNode) {
-      card.classList.add('has-active');
-    }
+    if (hasActiveNode) card.classList.add('has-active');
 
-    // 严谨读取各自独立的折叠状态，绝不因为包含 active 节点擅自破坏用户手动折叠
-    const isFolded = foldedSubIds.has(sub.id);
-    if (isFolded) {
-      card.classList.add('is-folded');
-    }
+    const isFolded = !forceExpand && foldedSubIds.has(sub.id);
+    if (isFolded) card.classList.add('is-folded');
 
     let domain = '';
     try {
-      const u = new URL(sub.url);
-      domain = u.hostname;
+      domain = (new URL(sub.url)).hostname;
     } catch (_) {
-      domain = sub.url ? (sub.url.slice(0, 32) + '…') : '自定义订阅';
+      domain = sub.url ? (sub.url.slice(0, 32) + '…') : '订阅';
     }
 
     const timeStr = formatSubTime(sub.updated_at);
+    const protoPillsHtml = buildSubProtoPills(sub, subNodes);
+    const countLabel = forceExpand && subNodes.length !== allSubNodesCount
+      ? `${subNodes.length}/${allSubNodesCount}`
+      : `${subNodes.length} 个`;
 
-    // Header
     const header = document.createElement('div');
     header.className = 'sub-folder-header';
     header.innerHTML = `
       <div class="sub-folder-left">
-        <span class="sub-drag-handle" title="按住六点拖拽调整订阅前后顺序" aria-label="按住六点拖拽调整订阅前后顺序">
+        <span class="sub-drag-handle" title="拖拽排序">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><circle cx="8" cy="6" r="1.5"/><circle cx="16" cy="6" r="1.5"/><circle cx="8" cy="12" r="1.5"/><circle cx="16" cy="12" r="1.5"/><circle cx="8" cy="18" r="1.5"/><circle cx="16" cy="18" r="1.5"/></svg>
         </span>
-        <span class="sub-folder-toggle-icon" title="点击展开/折叠节点">
+        <span class="sub-folder-toggle-icon">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </span>
         <div class="sub-folder-info">
           <div class="sub-folder-title-row">
             <span class="sub-folder-title" title="点击重命名">${escapeHtml(sub.name || '未命名订阅')}</span>
-            <button type="button" class="btn-sub-inline-action btn-sub-rename" title="重命名此订阅">
+            <button type="button" class="btn-sub-inline-action btn-sub-rename" title="重命名">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
             </button>
             ${hasActiveNode ? '<span class="sub-active-badge">使用中</span>' : ''}
+            ${protoPillsHtml}
           </div>
           <div class="sub-folder-domain" title="${escapeHtml(sub.url || '')}">${escapeHtml(domain)}</div>
         </div>
       </div>
       <div class="sub-folder-right">
         <div class="sub-folder-meta">
-          <span class="sub-folder-badge">${subNodes.length} 个节点</span>
+          <span class="sub-folder-badge">${countLabel}</span>
           <span class="sub-folder-time">${escapeHtml(timeStr)}</span>
         </div>
         <div class="sub-folder-actions">
-          <button type="button" class="btn-sub-inline-action btn-sub-ping" title="为此订阅测速（只测速，不切换活动节点）"><svg class="ui-ico"><use href="#i-bolt"/></svg> 测速</button>
-          <button type="button" class="btn-sub-inline-action btn-sub-refresh" title="更新此订阅链接下的节点"><svg class="ui-ico"><use href="#i-refresh"/></svg> 更新</button>
-          <button type="button" class="btn-sub-inline-action btn-sub-del" title="删除此订阅及其所有节点"><svg class="ui-ico"><use href="#i-trash"/></svg> 删除</button>
+          <button type="button" class="btn-sub-inline-action btn-sub-ping-tcp" title="TCP 握手测速">TCP</button>
+          <button type="button" class="btn-sub-inline-action btn-sub-ping" title="真实 HTTP 204 穿透测速">穿透</button>
+          <button type="button" class="btn-sub-inline-action btn-sub-refresh" title="更新订阅">更新</button>
+          <button type="button" class="btn-sub-inline-action btn-sub-del" title="删除订阅">删除</button>
         </div>
       </div>
     `;
 
-    // 折叠展开点击交互：严格独立，互不冲突
-    header.addEventListener('click', function(e) {
-      if (e.target.closest('button') || e.target.closest('.btn-sub-inline-action') || e.target.closest('.sub-drag-handle')) return;
+    header.addEventListener('click', (e) => {
+      if (e.target.closest('button, .btn-sub-inline-action, .sub-drag-handle')) return;
       card.classList.toggle('is-folded');
-      if (card.classList.contains('is-folded')) {
-        foldedSubIds.add(sub.id);
-      } else {
-        foldedSubIds.delete(sub.id);
-      }
+      if (card.classList.contains('is-folded')) foldedSubIds.add(sub.id);
+      else foldedSubIds.delete(sub.id);
       saveFoldedSubs();
     });
 
-    // 严密防护：卡片非六点区域一律阻止拖拽，确保只能通过左边六个点拖拽
     card.addEventListener('dragstart', (e) => {
       if (!e.target.closest('.sub-drag-handle')) {
         e.preventDefault();
@@ -656,7 +942,6 @@
       }
     });
 
-    // 拖拽手柄原生拖拽（仅左侧六个点允许拖动）
     const dragHandle = header.querySelector('.sub-drag-handle');
     if (dragHandle) {
       dragHandle.setAttribute('draggable', 'true');
@@ -670,7 +955,6 @@
         }
         e.stopPropagation();
       });
-
       dragHandle.addEventListener('dragend', (e) => {
         isDraggingSub = false;
         draggedCard = null;
@@ -679,53 +963,9 @@
         });
         e.stopPropagation();
       });
-    }
 
-    // 卡片作为放置接收目标
-    card.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      if (!draggedCard || draggedCard === card) return;
-      if (e.dataTransfer) {
-        e.dataTransfer.dropEffect = 'move';
-      }
-      const rect = card.getBoundingClientRect();
-      const midY = rect.top + rect.height / 2;
-      if (e.clientY < midY) {
-        card.classList.add('drag-over-top');
-        card.classList.remove('drag-over-bottom');
-      } else {
-        card.classList.add('drag-over-bottom');
-        card.classList.remove('drag-over-top');
-      }
-    });
-
-    card.addEventListener('dragleave', () => {
-      card.classList.remove('drag-over-top', 'drag-over-bottom');
-    });
-
-    card.addEventListener('drop', async (e) => {
-      e.preventDefault();
-      card.classList.remove('drag-over-top', 'drag-over-bottom');
-      if (!draggedCard || draggedCard === card) return;
-
-      const rect = card.getBoundingClientRect();
-      const midY = rect.top + rect.height / 2;
-      const parent = card.parentNode;
-      if (parent) {
-        if (e.clientY < midY) {
-          parent.insertBefore(draggedCard, card);
-        } else {
-          parent.insertBefore(draggedCard, card.nextSibling);
-        }
-        await commitSubscriptionsOrderFromDOM();
-      }
-    });
-
-    // 移动端 Touch 触摸拖动（手机触屏适配，严格仅由左侧六个点触发）
-    if (dragHandle) {
       let touchTargetCard = null;
       let isTouchMoving = false;
-
       dragHandle.addEventListener('touchstart', (e) => {
         if (e.touches.length !== 1) return;
         draggedCard = card;
@@ -733,7 +973,6 @@
         card.classList.add('is-dragging');
         isTouchMoving = false;
       }, { passive: false });
-
       dragHandle.addEventListener('touchmove', (e) => {
         if (!draggedCard) return;
         e.preventDefault();
@@ -741,106 +980,76 @@
         const touch = e.touches[0];
         const el = document.elementFromPoint(touch.clientX, touch.clientY);
         const targetCard = el ? el.closest('.sub-folder-card') : null;
-
-        document.querySelectorAll('.sub-folder-card').forEach(c => {
-          c.classList.remove('drag-over-top', 'drag-over-bottom');
-        });
-
+        document.querySelectorAll('.sub-folder-card').forEach(c => c.classList.remove('drag-over-top', 'drag-over-bottom'));
         if (targetCard && targetCard !== draggedCard) {
           touchTargetCard = targetCard;
           const rect = targetCard.getBoundingClientRect();
           const midY = rect.top + rect.height / 2;
-          if (touch.clientY < midY) {
-            targetCard.classList.add('drag-over-top');
-          } else {
-            targetCard.classList.add('drag-over-bottom');
-          }
+          targetCard.classList.toggle('drag-over-top', touch.clientY < midY);
+          targetCard.classList.toggle('drag-over-bottom', touch.clientY >= midY);
         } else {
           touchTargetCard = null;
         }
       }, { passive: false });
-
       const finishTouch = async () => {
         if (!draggedCard) return;
         if (isTouchMoving && touchTargetCard && touchTargetCard !== draggedCard) {
           const parent = touchTargetCard.parentNode;
           if (parent) {
-            if (touchTargetCard.classList.contains('drag-over-top')) {
-              parent.insertBefore(draggedCard, touchTargetCard);
-            } else {
-              parent.insertBefore(draggedCard, touchTargetCard.nextSibling);
-            }
+            parent.insertBefore(draggedCard, touchTargetCard.classList.contains('drag-over-top') ? touchTargetCard : touchTargetCard.nextSibling);
             await commitSubscriptionsOrderFromDOM();
           }
         }
-        document.querySelectorAll('.sub-folder-card').forEach(c => {
-          c.classList.remove('is-dragging', 'drag-over-top', 'drag-over-bottom');
-        });
+        document.querySelectorAll('.sub-folder-card').forEach(c => c.classList.remove('is-dragging', 'drag-over-top', 'drag-over-bottom'));
         draggedCard = null;
         touchTargetCard = null;
         isDraggingSub = false;
         isTouchMoving = false;
       };
-
       dragHandle.addEventListener('touchend', finishTouch);
       dragHandle.addEventListener('touchcancel', finishTouch);
     }
 
-    // 按钮事件
-    const btnRename = header.querySelector('.btn-sub-rename');
-    const titleEl = header.querySelector('.sub-folder-title');
-    if (btnRename) {
-      btnRename.addEventListener('click', (e) => {
-        e.stopPropagation();
-        renameSubscription(sub.id, sub.name);
-      });
-    }
-    if (titleEl) {
-      titleEl.addEventListener('click', (e) => {
-        e.stopPropagation();
-        renameSubscription(sub.id, sub.name);
-      });
-    }
+    card.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      if (!draggedCard || draggedCard === card) return;
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      const rect = card.getBoundingClientRect();
+      const midY = rect.top + rect.height / 2;
+      card.classList.toggle('drag-over-top', e.clientY < midY);
+      card.classList.toggle('drag-over-bottom', e.clientY >= midY);
+    });
+    card.addEventListener('dragleave', () => card.classList.remove('drag-over-top', 'drag-over-bottom'));
+    card.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      card.classList.remove('drag-over-top', 'drag-over-bottom');
+      if (!draggedCard || draggedCard === card) return;
+      const rect = card.getBoundingClientRect();
+      const midY = rect.top + rect.height / 2;
+      if (card.parentNode) {
+        card.parentNode.insertBefore(draggedCard, e.clientY < midY ? card : card.nextSibling);
+        await commitSubscriptionsOrderFromDOM();
+      }
+    });
 
-    const btnPing = header.querySelector('.btn-sub-ping');
-    if (btnPing) {
-      btnPing.addEventListener('click', async (e) => {
-        e.stopPropagation();
-        await pingSubscription(sub.id, sub.name, btnPing);
-      });
-    }
+    header.querySelector('.btn-sub-rename')?.addEventListener('click', (e) => { e.stopPropagation(); renameSubscription(sub.id, sub.name); });
+    header.querySelector('.sub-folder-title')?.addEventListener('click', (e) => { e.stopPropagation(); renameSubscription(sub.id, sub.name); });
+    header.querySelector('.btn-sub-ping-tcp')?.addEventListener('click', async (e) => { e.stopPropagation(); await pingSubscription(sub.id, sub.name, 'tcp', e.currentTarget); });
+    header.querySelector('.btn-sub-ping')?.addEventListener('click', async (e) => { e.stopPropagation(); await pingSubscription(sub.id, sub.name, 'real', e.currentTarget); });
+    header.querySelector('.btn-sub-refresh')?.addEventListener('click', async (e) => { e.stopPropagation(); await updateSingleSubscription(sub.id, sub.name, sub.url, e.currentTarget); });
+    header.querySelector('.btn-sub-del')?.addEventListener('click', async (e) => { e.stopPropagation(); await deleteSubscription(sub.id, sub.name, allSubNodesCount); });
 
-    const btnRefresh = header.querySelector('.btn-sub-refresh');
-    if (btnRefresh) {
-      btnRefresh.addEventListener('click', async (e) => {
-        e.stopPropagation();
-        await updateSingleSubscription(sub.id, sub.name, sub.url, btnRefresh);
-      });
-    }
-
-    const btnDel = header.querySelector('.btn-sub-del');
-    if (btnDel) {
-      btnDel.addEventListener('click', async (e) => {
-        e.stopPropagation();
-        await deleteSubscription(sub.id, sub.name, subNodes.length);
-      });
-    }
-
-    // Body (Node list)
     const body = document.createElement('div');
     body.className = 'sub-folder-body';
     if (subNodes.length === 0) {
-      body.innerHTML = '<div class="empty-nodes">该订阅下暂无节点，请点击“更新”重新拉取</div>';
+      body.innerHTML = '<div class="empty-nodes">暂无匹配节点</div>';
     } else {
-      subNodes.forEach(node => {
-        body.appendChild(createNodeItem(node, activeId, false));
-      });
+      subNodes.forEach(node => body.appendChild(createNodeItem(node, activeId, false)));
     }
 
     const collapseWrap = document.createElement('div');
     collapseWrap.className = 'sub-folder-collapse';
     collapseWrap.appendChild(body);
-
     card.appendChild(header);
     card.appendChild(collapseWrap);
     return card;
@@ -855,7 +1064,6 @@
     if (customNodeCountEl) customNodeCountEl.textContent = String(customNodes.length);
 
     let subsList = (subscriptions && subscriptions.length > 0) ? subscriptions : currentSubscriptions;
-    // 如果本地有用户保存的排序顺序，优先对齐
     const savedOrder = getSavedSubsOrder();
     if (savedOrder && savedOrder.length > 0 && subsList.length > 1) {
       const orderMap = new Map();
@@ -873,36 +1081,8 @@
     }
 
     if (subsCountEl) subsCountEl.textContent = String(subsList.length);
-    if (subsSummaryMeta) {
-      subsSummaryMeta.textContent = `${subsList.length} 个订阅源 · 共 ${subNodes.length} 个节点`;
-    }
+    if (subsSummaryMeta) subsSummaryMeta.textContent = `${subsList.length} 个订阅 · ${subNodes.length} 节点`;
 
-    // 兼容原单订阅信息展示（若仍有元素）
-    if (subUrlDisplay) {
-      if (subsList.length > 1) {
-        subUrlDisplay.textContent = `共 ${subsList.length} 个订阅源`;
-        subUrlDisplay.title = subsList.map(s => s.name + ': ' + s.url).join('\n');
-      } else if (subsList.length === 1) {
-        subUrlDisplay.textContent = subsList[0].url || subURL || '已配置 1 个订阅';
-        subUrlDisplay.title = subsList[0].url || subURL;
-      } else if (subURL) {
-        subUrlDisplay.textContent = subURL;
-        subUrlDisplay.title = subURL;
-      } else {
-        subUrlDisplay.textContent = '未配置订阅链接';
-        subUrlDisplay.title = '暂未配置订阅链接，请在上方输入订阅 URL 进行拉取';
-      }
-    }
-
-    if (subTimeDisplay) {
-      if (subUpdatedAt) {
-        subTimeDisplay.textContent = `更新于 ${formatSubTime(subUpdatedAt)}`;
-      } else {
-        subTimeDisplay.textContent = subNodes.length > 0 ? '已导入' : '--';
-      }
-    }
-
-    // Auto set category if empty
     if (subNodes.length === 0 && customNodes.length > 0 && currentCategory === 'sub') {
       setCategory('custom');
     } else if (customNodes.length === 0 && subNodes.length > 0 && currentCategory === 'custom') {
@@ -911,78 +1091,129 @@
       setCategory(currentCategory);
     }
 
-    // Render Subscriptions & Sub Nodes (Multi-folder mode)
+    const filtering = hasActiveFilter();
     const targetSubContainer = subFoldersContainer || subNodesContainer;
     if (targetSubContainer && !isDraggingSub) {
       targetSubContainer.innerHTML = '';
       if (subsList.length === 0 && subNodes.length === 0) {
-        targetSubContainer.innerHTML = '<div class="empty-nodes">暂无订阅，请在上方“订阅链接”中输入 URL 并点击拉取</div>';
+        targetSubContainer.innerHTML = '<div class="empty-nodes">暂无订阅</div>';
       } else if (subsList.length > 0) {
+        let renderedCount = 0;
         subsList.forEach(sub => {
-          // 匹配属于该订阅的节点，兜底：如果只有一个订阅，未打 tag 的节点也归属该订阅
-          const matchedNodes = subNodes.filter(n => n.sub_id === sub.id || (!n.sub_id && subsList.length === 1));
-          targetSubContainer.appendChild(renderSubFolderCard(sub, matchedNodes, activeId));
+          const rawSubNodes = subNodes.filter(n => n.sub_id === sub.id || (!n.sub_id && subsList.length === 1));
+          const filtered = filtering ? rawSubNodes.filter(nodeMatchesFilters) : rawSubNodes;
+          if (filtering && filtered.length === 0) return;
+          renderedCount++;
+          targetSubContainer.appendChild(renderSubFolderCard(sub, filtered, rawSubNodes.length, activeId, filtering));
         });
-
-        // 检查是否有未归属任何已知订阅的孤儿订阅节点
         const orphanNodes = subNodes.filter(n => n.sub_id && !subsList.some(s => s.id === n.sub_id));
         if (orphanNodes.length > 0) {
-          const orphanSub = {
-            id: 'orphan',
-            name: '其他订阅节点',
-            url: '',
-            updated_at: ''
-          };
-          targetSubContainer.appendChild(renderSubFolderCard(orphanSub, orphanNodes, activeId));
+          const filteredOrphans = filtering ? orphanNodes.filter(nodeMatchesFilters) : orphanNodes;
+          if (!filtering || filteredOrphans.length > 0) {
+            renderedCount++;
+            targetSubContainer.appendChild(renderSubFolderCard({ id: 'orphan', name: '其他订阅', url: '', updated_at: '' }, filteredOrphans, orphanNodes.length, activeId, filtering));
+          }
+        }
+        if (filtering && renderedCount === 0) {
+          targetSubContainer.innerHTML = '<div class="empty-nodes">无匹配节点</div>';
         }
       } else {
-        // 没有订阅元数据但有订阅节点（旧数据兼容兜底卡片）
-        const fallbackSub = {
-          id: 'legacy-sub',
-          name: '默认订阅',
-          url: subURL || '',
-          updated_at: subUpdatedAt || ''
-        };
-        targetSubContainer.appendChild(renderSubFolderCard(fallbackSub, subNodes, activeId));
+        const filteredLegacy = filtering ? subNodes.filter(nodeMatchesFilters) : subNodes;
+        if (filtering && filteredLegacy.length === 0) {
+          targetSubContainer.innerHTML = '<div class="empty-nodes">无匹配节点</div>';
+        } else {
+          targetSubContainer.appendChild(renderSubFolderCard({ id: 'legacy-sub', name: '默认订阅', url: subURL || '', updated_at: subUpdatedAt || '' }, filteredLegacy, subNodes.length, activeId, filtering));
+        }
       }
     }
 
-    // Render Custom Nodes
     if (customNodesContainer) {
       customNodesContainer.innerHTML = '';
+      const filteredCustom = filtering ? customNodes.filter(nodeMatchesFilters) : customNodes;
       if (customNodes.length === 0) {
-        customNodesContainer.innerHTML = '<div class="empty-nodes">暂无自定义节点，可在上方粘贴单节点分享链接导入</div>';
+        customNodesContainer.innerHTML = '<div class="empty-nodes">暂无自定义节点</div>';
+      } else if (filteredCustom.length === 0) {
+        customNodesContainer.innerHTML = '<div class="empty-nodes">无匹配节点</div>';
       } else {
-        customNodes.forEach(node => {
-          customNodesContainer.appendChild(createNodeItem(node, activeId, currentCategory === 'all'));
-        });
+        filteredCustom.forEach(node => customNodesContainer.appendChild(createNodeItem(node, activeId, currentCategory === 'all')));
       }
     }
 
-    // Fallback for legacy nodes container
     if (nodesContainer) {
       nodesContainer.innerHTML = '';
-      (nodes || []).forEach(node => {
-        nodesContainer.appendChild(createNodeItem(node, activeId, true));
-      });
+      (nodes || []).forEach(node => nodesContainer.appendChild(createNodeItem(node, activeId, true)));
     }
   }
 
-  function escapeHtml(str) {
-    if (!str) return '';
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  async function selectNode(id) {
-    if (!id) {
-      showAlert('切换节点失败: 缺少节点 ID');
+  function renderBypassTags(list) {
+    if (!bypassCountEl || !bypassTagsContainer) return;
+    bypassCountEl.textContent = String(list.length);
+    if (!list || list.length === 0) {
+      bypassTagsContainer.innerHTML = '<span class="empty-hint">暂无排除项</span>';
       return;
     }
-    showAlert('正在切换节点…');
+    bypassTagsContainer.innerHTML = '';
+    list.forEach(item => {
+      const tag = document.createElement('span');
+      const isIP = /^[\d\.\/]+$/.test(item) || item.includes(':');
+      tag.className = 'bypass-tag' + (isIP ? ' bypass-tag-ip' : '');
+      tag.innerHTML = `<span>${escapeHtml(item)}</span><button type="button" class="bypass-tag-del" data-item="${escapeHtml(item)}" title="移除">×</button>`;
+      tag.querySelector('.bypass-tag-del').addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const updated = currentBypassList.filter(it => it !== item);
+        if (bypassTextarea) bypassTextarea.value = updated.join('\n');
+        await saveBypassList(updated);
+      });
+      bypassTagsContainer.appendChild(tag);
+    });
+  }
+
+  function setCategory(cat) {
+    currentCategory = cat;
+    try { localStorage.setItem('air-proxy-category', cat); } catch (_) {}
+    if (catTabSub) catTabSub.classList.toggle('active', cat === 'sub');
+    if (catTabCustom) catTabCustom.classList.toggle('active', cat === 'custom');
+    if (catTabAll) catTabAll.classList.toggle('active', cat === 'all');
+    if (subGroupBlock) subGroupBlock.style.display = (cat === 'sub' || cat === 'all') ? 'block' : 'none';
+    if (customGroupBlock) customGroupBlock.style.display = (cat === 'custom' || cat === 'all') ? 'block' : 'none';
+  }
+
+  if (catTabSub) catTabSub.addEventListener('click', () => setCategory('sub'));
+  if (catTabCustom) catTabCustom.addEventListener('click', () => setCategory('custom'));
+  if (catTabAll) catTabAll.addEventListener('click', () => setCategory('all'));
+
+  async function switchEngine(targetEngine) {
+    const label = targetEngine === 'singbox' ? 'sing-box' : 'Xray';
+    showAlert(`正在切换内核为 ${label}…`);
+    try {
+      const res = await fetch('/air-api/proxy/engine', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ engine: targetEngine })
+      });
+      const data = await parseResponseJSON(res);
+      if (!res.ok || !data.ok) throw new Error(data.error || '切换失败');
+      await loadStatus(false);
+      showAlert(`已切换至 ${label}`);
+    } catch (e) {
+      showAlert('切换失败: ' + e.message, 'error');
+      await loadStatus(true);
+    }
+  }
+
+  if (engineToggleEl) {
+    engineToggleEl.addEventListener('change', () => {
+      if (isUpdating) return;
+      switchEngine(engineToggleEl.checked ? 'singbox' : 'xray');
+    });
+  }
+  const btnEngXrayEl = document.getElementById('btn-eng-xray');
+  const btnEngSingboxEl = document.getElementById('btn-eng-singbox');
+  if (btnEngXrayEl) btnEngXrayEl.addEventListener('click', () => { if (currentEngine !== 'xray') switchEngine('xray'); });
+  if (btnEngSingboxEl) btnEngSingboxEl.addEventListener('click', () => { if (currentEngine !== 'singbox') switchEngine('singbox'); });
+
+  async function selectNode(id) {
+    if (!id) return;
     try {
       const res = await fetch('/air-api/proxy/node/select', {
         method: 'POST',
@@ -991,18 +1222,17 @@
       });
       const data = await parseResponseJSON(res);
       if (!res.ok) throw new Error(data.error || '切换失败');
-      await loadStatus();
-      showAlert('');
+      await loadStatus(false);
+      showAlert('已切换节点');
     } catch (e) {
-      showAlert('切换节点失败: ' + e.message);
+      showAlert('切换失败: ' + e.message, 'error');
     }
   }
 
   async function renameNode(id, currentName) {
     if (!id) return;
-    const newName = await airPrompt({ title: '请输入新的节点名称：', defaultValue: currentName || '', confirmText: '保存' });
+    const newName = await airPrompt({ title: '节点名称：', defaultValue: currentName || '', confirmText: '保存' });
     if (!newName || newName.trim() === '' || newName.trim() === currentName) return;
-    showAlert('正在重命名节点…');
     try {
       const res = await fetch('/air-api/proxy/node/rename', {
         method: 'POST',
@@ -1011,19 +1241,16 @@
       });
       const data = await parseResponseJSON(res);
       if (!res.ok) throw new Error(data.error || '重命名失败');
-      await loadStatus();
-      showAlert('');
+      await loadStatus(false);
+      showAlert('已重命名');
     } catch (e) {
-      showAlert('重命名失败: ' + e.message);
+      showAlert('重命名失败: ' + e.message, 'error');
     }
   }
 
   async function deleteNode(id) {
-    if (!id) {
-      showAlert('删除节点失败: 缺少节点 ID');
-      return;
-    }
-    if (!await airConfirm({ title: '确定要删除该节点吗？', confirmText: '删除' })) return;
+    if (!id) return;
+    if (!await airConfirm({ title: '确定删除该节点？', confirmText: '删除' })) return;
     try {
       const res = await fetch('/air-api/proxy/node/delete', {
         method: 'POST',
@@ -1032,271 +1259,64 @@
       });
       const data = await parseResponseJSON(res);
       if (!res.ok) throw new Error(data.error || '删除失败');
-      await loadStatus();
+      await loadStatus(false);
     } catch (e) {
-      showAlert('删除节点失败: ' + e.message);
+      showAlert('删除失败: ' + e.message, 'error');
     }
   }
 
-  async function pingNode(id) {
-    const nodeEls = document.querySelectorAll(`[data-id="${id}"]`);
-    nodeEls.forEach(el => {
+  async function pingNode(id, mode) {
+    document.querySelectorAll(`[data-id="${id}"]`).forEach(el => {
       const tag = el.querySelector('.latency-tag');
-      if (tag) tag.textContent = '测试中…';
+      if (tag) tag.textContent = mode === 'tcp' ? 'TCP…' : '穿透…';
     });
     try {
       const res = await fetch('/air-api/proxy/test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id })
+        body: JSON.stringify({ id, mode, engine: currentEngine })
       });
       const data = await parseResponseJSON(res);
-      await loadStatus();
-    } catch (e) {
-      showAlert('测速失败: ' + e.message);
-    }
-  }
-
-  async function switchRoutingMode(mode) {
-    showAlert('正在更新分流模式…');
-    try {
-      const res = await fetch('/air-api/proxy/mode', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode })
-      });
-      const data = await parseResponseJSON(res);
-      if (!res.ok) throw new Error(data.error || '设置失败');
-      await loadStatus();
-      showAlert('');
-    } catch (e) {
-      showAlert('切换分流模式失败: ' + e.message);
-    }
-  }
-
-  // UDP 策略（两个独立开关）
-  async function updateUDPPolicy(payload, fallback) {
-    showAlert('正在应用 UDP 策略…');
-    try {
-      const res = await fetch('/air-api/proxy/udp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await parseResponseJSON(res);
-      if (!res.ok) throw new Error(data.error || '设置失败');
-      await loadStatus();
-      showAlert('');
-    } catch (e) {
-      showAlert('应用 UDP 策略失败: ' + e.message);
-      if (fallback) fallback();
-    }
-  }
-
-  // 排除名单总开关
-  if (bypassEnabledEl) {
-    bypassEnabledEl.addEventListener('change', async function() {
-      const target = bypassEnabledEl.checked;
-      showAlert('正在应用排除名单开关…');
-      try {
-        const res = await fetch('/air-api/proxy/bypass', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ bypass_enabled: target })
-        });
-        const data = await parseResponseJSON(res);
-        if (!res.ok) throw new Error(data.error || '设置失败');
-        await loadStatus();
-        showAlert('');
-      } catch (e) {
-        showAlert('切换排除名单开关失败: ' + e.message);
-        bypassEnabledEl.checked = !target;
+      await loadStatus(false);
+      if (data && !data.ok) {
+        showAlert(data.error || '测速失败', 'error');
+      } else if (data && data.ok) {
+        showAlert(`${mode === 'tcp' ? 'TCP' : '穿透'}延迟: ${data.latency_ms} ms`);
       }
-    });
-  }
-
-  // DNS 隧道解析：境外域名解析是否经代理隧道（独立开关）
-  if (dnsTunnelEl) {
-    dnsTunnelEl.addEventListener('change', function() {
-      const target = dnsTunnelEl.checked;
-      updateUDPPolicy({ dns_tunnel: target }, function() { dnsTunnelEl.checked = !target; });
-    });
-  }
-
-  // UDP 全量拒止：拒止下游全部 UDP（依赖 QUIC 收口）
-  if (udpStrictEl) {
-    udpStrictEl.addEventListener('change', function() {
-      const target = udpStrictEl.checked;
-      updateUDPPolicy({ udp_strict: target }, function() { udpStrictEl.checked = !target; });
-    });
-  }
-
-  if (ipv6RejectEl) {
-    ipv6RejectEl.addEventListener('change', function() {
-      const target = ipv6RejectEl.checked;
-      updateUDPPolicy({ ipv6_reject: target }, function() { ipv6RejectEl.checked = !target; });
-    });
-  }
-
-  if (quicBlockEl) {
-    quicBlockEl.addEventListener('change', function() {
-      const target = quicBlockEl.checked;
-      updateUDPPolicy({ quic_block: target }, function() { quicBlockEl.checked = !target; });
-    });
-  }
-
-  if (ipv6UDPBlockEl) {
-    ipv6UDPBlockEl.addEventListener('change', function() {
-      const target = ipv6UDPBlockEl.checked;
-      updateUDPPolicy({ ipv6_udp_block: target }, function() { ipv6UDPBlockEl.checked = !target; });
-    });
-  }
-
-  // Routing mode card clicks
-  if (modeCardBypass) modeCardBypass.addEventListener('click', () => { switchRoutingMode('bypass_cn'); });
-  if (modeCardGlobal) modeCardGlobal.addEventListener('click', () => { switchRoutingMode('global'); });
-
-  // Toggle switch
-  toggleEl.addEventListener('change', async function() {
-    if (isUpdating) return;
-    const targetState = toggleEl.checked;
-    statusTextEl.textContent = targetState ? '启动中...' : '停止中...';
-    statusTextEl.className = 'status-pill status-transition';
-
-    try {
-      const res = await fetch('/air-api/proxy/toggle', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ enabled: targetState })
-      });
-      const data = await parseResponseJSON(res);
-      if (!res.ok) throw new Error(data.error || '操作失败');
-      await loadStatus();
     } catch (e) {
-      showAlert('切换代理状态失败: ' + e.message);
-      toggleEl.checked = !targetState;
-      statusTextEl.textContent = toggleEl.checked ? '运行中' : '已停用';
-      statusTextEl.className = toggleEl.checked ? 'status-pill status-on' : 'status-pill status-off';
+      showAlert('测速失败: ' + e.message, 'error');
     }
-  });
+  }
 
-  // Tab switching
-  tabBtnLink.addEventListener('click', () => {
-    tabBtnLink.classList.add('active');
-    tabBtnSub.classList.remove('active');
-    paneLink.style.display = 'block';
-    paneSub.style.display = 'none';
-  });
-
-  tabBtnSub.addEventListener('click', () => {
-    tabBtnSub.classList.add('active');
-    tabBtnLink.classList.remove('active');
-    paneSub.style.display = 'block';
-    paneLink.style.display = 'none';
-  });
-
-  // Save / Import text nodes
-  saveBtn.addEventListener('click', async function() {
-    const raw = nodeInput.value.trim();
-    if (!raw) {
-      showAlert('请粘贴节点分享链接或 Base64 订阅内容');
-      return;
-    }
-    saveBtn.disabled = true;
-    saveBtn.textContent = '正在解析与导入…';
-    showAlert('');
-
-    try {
-      const res = await fetch('/air-api/proxy/node', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: raw })
-      });
-      const data = await parseResponseJSON(res);
-      if (!res.ok) throw new Error(data.error || '导入失败');
-      await loadStatus();
-      setCategory('custom');
-      showAlert(`成功导入 ${data.added_count || 1} 个自定义节点`);
-      setTimeout(() => showAlert(''), 3000);
-    } catch (e) {
-      showAlert('导入节点失败: ' + e.message);
-    } finally {
-      saveBtn.disabled = false;
-      saveBtn.textContent = '添加自定义节点';
-    }
-  });
-
-  // Fetch subscription URL
-  fetchSubBtn.addEventListener('click', async function() {
-    const subUrl = subUrlInput.value.trim();
-    if (!subUrl) {
-      showAlert('请输入有效的订阅链接');
-      return;
-    }
-    fetchSubBtn.disabled = true;
-    fetchSubBtn.textContent = '正在拉取…';
-    showAlert('');
-
-    try {
-      const res = await fetch('/air-api/proxy/node', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sub_url: subUrl })
-      });
-      const data = await parseResponseJSON(res);
-      if (!res.ok) throw new Error(data.error || '拉取失败');
-      if (subUrlInput) {
-        subUrlInput.value = ''; // 拉取完链接立即清空输入框
-      }
-      await loadStatus();
-      setCategory('sub');
-      showAlert(`订阅拉取成功！已保存并更新 ${data.added_count || 0} 个节点`);
-      setTimeout(() => showAlert(''), 4000);
-    } catch (e) {
-      showAlert('拉取订阅失败: ' + e.message);
-    } finally {
-      fetchSubBtn.disabled = false;
-      fetchSubBtn.textContent = '拉取订阅';
-    }
-  });
-
-
-
-  // 单订阅独立操作：纯测速（用户明确要求：测速彻底不选优，只测速刷新延迟！）
-  async function pingSubscription(subId, subName, btn) {
+  async function pingSubscription(subId, subName, mode, btn) {
+    const orig = btn ? btn.textContent : '';
     if (btn) {
       btn.disabled = true;
-      btn.textContent = '测速中…';
+      btn.textContent = '测速中';
     }
-    showAlert(`正在对订阅【${subName || '指定订阅'}】的所有节点进行测速…`);
+    showAlert(`正在对【${subName || '订阅'}】执行 ${mode === 'tcp' ? 'TCP' : 'HTTP 204 穿透'} 测速…`);
     try {
       const res = await fetch('/air-api/proxy/sub/auto-best', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sub_id: subId, select_best: false }) // 绝不自动切换活动节点
+        body: JSON.stringify({ sub_id: subId, select_best: false, mode, engine: currentEngine })
       });
       const data = await parseResponseJSON(res);
-      if (!res.ok || !data.ok) throw new Error(data.error || '测速失败');
-      await loadStatus();
-      showAlert(`【${subName}】测速完成！各节点延迟已刷新`);
-      setTimeout(() => showAlert(''), 4000);
+      await loadStatus(false);
+      if (!res.ok || !data.ok) throw new Error(data.error || '测速未通过');
+      showAlert(`【${subName}】测速完成，最优 ${data.best_name || ''} (${data.latency_ms} ms)`);
     } catch (e) {
-      showAlert('测速失败: ' + e.message);
+      showAlert('测速提示: ' + e.message, 'error');
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.innerHTML = '<svg class="ui-ico"><use href="#i-bolt"/></svg> 测速';
+        btn.textContent = orig;
       }
     }
   }
 
-  // 单订阅独立操作：更新该订阅（若开启自动选优则在刷新节点后自动选择最优）
   async function updateSingleSubscription(subId, subName, subUrl, btn) {
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = '更新中…';
-    }
-    showAlert(`正在更新订阅【${subName || '指定订阅'}】…`);
+    if (btn) { btn.disabled = true; btn.textContent = '更新中'; }
     try {
       const res = await fetch('/air-api/proxy/sub/update', {
         method: 'POST',
@@ -1305,26 +1325,19 @@
       });
       const data = await parseResponseJSON(res);
       if (!res.ok || !data.ok) throw new Error(data.error || '更新失败');
-      await loadStatus();
+      await loadStatus(false);
       setCategory('sub');
-
-      showAlert(`订阅【${subName}】已更新！已同步 ${data.added_count || 0} 个节点（旧节点已替换）`);
-      setTimeout(() => showAlert(''), 4000);
+      showAlert(`【${subName}】已更新 ${data.added_count || 0} 个节点`);
     } catch (e) {
-      showAlert('更新订阅失败: ' + e.message);
+      showAlert('更新失败: ' + e.message, 'error');
     } finally {
-      if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = '<svg class="ui-ico"><use href="#i-refresh"/></svg> 更新';
-      }
+      if (btn) { btn.disabled = false; btn.textContent = '更新'; }
     }
   }
 
-  // 单订阅独立操作：重命名
   async function renameSubscription(subId, currentName) {
-    const newName = await airPrompt({ title: '请输入该订阅的新名称：', defaultValue: currentName || '', confirmText: '保存' });
+    const newName = await airPrompt({ title: '订阅名称：', defaultValue: currentName || '', confirmText: '保存' });
     if (!newName || newName.trim() === '' || newName.trim() === currentName) return;
-    showAlert('正在重命名订阅…');
     try {
       const res = await fetch('/air-api/proxy/sub/rename', {
         method: 'POST',
@@ -1333,23 +1346,14 @@
       });
       const data = await parseResponseJSON(res);
       if (!res.ok || !data.ok) throw new Error(data.error || '重命名失败');
-      await loadStatus();
-      showAlert(`订阅已重命名为：${newName.trim()}`);
-      setTimeout(() => showAlert(''), 3000);
+      await loadStatus(false);
     } catch (e) {
-      showAlert('重命名订阅失败: ' + e.message);
+      showAlert('重命名失败: ' + e.message, 'error');
     }
   }
 
-  // 单订阅独立操作：删除该订阅及其所有节点
   async function deleteSubscription(subId, subName, nodeCount) {
-    const ok = await airConfirm({
-      title: `确定要删除订阅【${subName || '此订阅'}】吗？`,
-      message: `将同时删除该订阅下的全部 ${nodeCount} 个节点。其他订阅和自定义节点不会受影响。`,
-      confirmText: '删除订阅'
-    });
-    if (!ok) return;
-    showAlert('正在删除订阅…');
+    if (!await airConfirm({ title: `删除订阅【${subName}】？`, message: `将移除该订阅下 ${nodeCount} 个节点。`, confirmText: '删除' })) return;
     try {
       const res = await fetch('/air-api/proxy/sub/delete', {
         method: 'POST',
@@ -1358,211 +1362,361 @@
       });
       const data = await parseResponseJSON(res);
       if (!res.ok || !data.ok) throw new Error(data.error || '删除失败');
-      await loadStatus();
-      showAlert(`已成功删除订阅【${subName}】`);
-      setTimeout(() => showAlert(''), 3000);
+      await loadStatus(false);
+      showAlert(`已删除订阅【${subName}】`);
     } catch (e) {
-      showAlert('删除订阅失败: ' + e.message);
+      showAlert('删除失败: ' + e.message, 'error');
     }
   }
 
+  async function switchRoutingMode(mode) {
+    try {
+      const res = await fetch('/air-api/proxy/mode', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode })
+      });
+      const data = await parseResponseJSON(res);
+      if (!res.ok) throw new Error(data.error || '设置失败');
+      await loadStatus(false);
+      showAlert('分流模式已更新');
+    } catch (e) {
+      showAlert('切换失败: ' + e.message, 'error');
+    }
+  }
 
+  async function updateProxyPolicy(payload, fallback) {
+    try {
+      const res = await fetch('/air-api/proxy/policy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await parseResponseJSON(res);
+      if (!res.ok) throw new Error(data.error || '设置失败');
+      await loadStatus(false);
+      showAlert('策略已更新');
+    } catch (e) {
+      showAlert('应用失败: ' + e.message, 'error');
+      if (fallback) fallback();
+    }
+  }
 
-  // 全部测速（用户明确要求：测速彻底不选优，只测速刷新延迟！）
-  const targetBtnPingAll = document.getElementById('btn-sub-ping-all');
-  if (targetBtnPingAll) {
-    targetBtnPingAll.addEventListener('click', async function() {
-      targetBtnPingAll.disabled = true;
-      targetBtnPingAll.textContent = '测速中…';
-      showAlert('正在对所有订阅节点并发测速…');
+  async function saveBypassList(list) {
+    if (saveBypassBtn) { saveBypassBtn.disabled = true; saveBypassBtn.textContent = '保存中…'; }
+    try {
+      const res = await fetch('/air-api/proxy/bypass', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bypass_list: list })
+      });
+      const data = await parseResponseJSON(res);
+      if (!res.ok) throw new Error(data.error || '保存失败');
+      bypassInputDirty = false;
+      await loadStatus(false);
+      showAlert('排除名单已保存');
+    } catch (e) {
+      showAlert('保存失败: ' + e.message, 'error');
+    } finally {
+      if (saveBypassBtn) {
+        saveBypassBtn.disabled = false;
+        saveBypassBtn.innerHTML = '<svg class="ui-ico"><use href="#i-save"/></svg> 保存';
+      }
+    }
+  }
+
+  async function saveChainConfig(enabled) {
+    const nodeId = chainNodeSelect ? chainNodeSelect.value : '';
+    if (enabled && !nodeId) {
+      showAlert('请先选择前置节点', 'error');
+      if (chainToggleEl) chainToggleEl.checked = false;
+      return;
+    }
+    if (chainSaveBtn) { chainSaveBtn.disabled = true; chainSaveBtn.textContent = '应用中…'; }
+    try {
+      const res = await fetch('/air-api/proxy/chain', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: !!enabled, node_id: nodeId })
+      });
+      const data = await parseResponseJSON(res);
+      if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+      showAlert(enabled ? '链式代理已开启' : '链式代理已关闭');
+      await loadStatus(false);
+    } catch (e) {
+      showAlert('配置失败: ' + e.message, 'error');
+      await loadStatus(true);
+    } finally {
+      if (chainSaveBtn) { chainSaveBtn.disabled = false; chainSaveBtn.textContent = '应用'; }
+    }
+  }
+
+  // 事件绑定
+  if (nodeSearchInput) {
+    nodeSearchInput.addEventListener('input', () => {
+      currentSearchQuery = nodeSearchInput.value.trim();
+      if (btnClearSearch) btnClearSearch.hidden = !currentSearchQuery;
+      renderNodeList(currentNodes, activeNodeId, currentSubURL, lastStatusSnapshot ? lastStatusSnapshot.sub_updated_at : '', currentSubscriptions);
+    });
+  }
+  if (btnClearSearch) {
+    btnClearSearch.addEventListener('click', () => {
+      if (nodeSearchInput) nodeSearchInput.value = '';
+      currentSearchQuery = '';
+      btnClearSearch.hidden = true;
+      renderNodeList(currentNodes, activeNodeId, currentSubURL, lastStatusSnapshot ? lastStatusSnapshot.sub_updated_at : '', currentSubscriptions);
+    });
+  }
+  if (filterHealthyOnlyEl) {
+    filterHealthyOnlyEl.addEventListener('change', () => {
+      healthyOnlyFilter = !!filterHealthyOnlyEl.checked;
+      renderNodeList(currentNodes, activeNodeId, currentSubURL, lastStatusSnapshot ? lastStatusSnapshot.sub_updated_at : '', currentSubscriptions);
+    });
+  }
+
+  if (autoFailoverEl) {
+    autoFailoverEl.addEventListener('change', () => {
+      const target = autoFailoverEl.checked;
+      updateProxyPolicy({ auto_failover: target }, () => { autoFailoverEl.checked = !target; });
+    });
+  }
+  if (lanProxyEl) {
+    lanProxyEl.addEventListener('change', () => {
+      const target = lanProxyEl.checked;
+      updateProxyPolicy({ lan_proxy: target }, () => { lanProxyEl.checked = !target; });
+    });
+  }
+  if (btnCopyLanSocks) btnCopyLanSocks.addEventListener('click', () => { if (lanSocksVal) copyText(lanSocksVal.textContent.trim(), '已复制 SOCKS5 地址'); });
+  if (btnCopyLanHttp) btnCopyLanHttp.addEventListener('click', () => { if (lanHttpVal) copyText(lanHttpVal.textContent.trim(), '已复制 HTTP 地址'); });
+
+  if (ipv6RejectEl) {
+    ipv6RejectEl.addEventListener('change', () => {
+      const target = ipv6RejectEl.checked;
+      updateProxyPolicy({ ipv6_reject: target, ipv6_mode: target ? 'reject' : 'direct' }, () => { ipv6RejectEl.checked = !target; });
+    });
+  }
+  if (dnsTunnelEl) dnsTunnelEl.addEventListener('change', () => { const t = dnsTunnelEl.checked; updateProxyPolicy({ dns_tunnel: t }, () => { dnsTunnelEl.checked = !t; }); });
+  if (ipv6UDPBlockEl) ipv6UDPBlockEl.addEventListener('change', () => { const t = ipv6UDPBlockEl.checked; updateProxyPolicy({ ipv6_udp_block: t }, () => { ipv6UDPBlockEl.checked = !t; }); });
+  if (quicBlockEl) quicBlockEl.addEventListener('change', () => { const t = quicBlockEl.checked; updateProxyPolicy({ quic_block: t }, () => { quicBlockEl.checked = !t; }); });
+  if (udpStrictEl) udpStrictEl.addEventListener('change', () => { const t = udpStrictEl.checked; updateProxyPolicy({ udp_strict: t }, () => { udpStrictEl.checked = !t; }); });
+
+  if (bypassEnabledEl) {
+    bypassEnabledEl.addEventListener('change', async () => {
+      const target = bypassEnabledEl.checked;
       try {
-        const res = await fetch('/air-api/proxy/sub/auto-best', {
+        const res = await fetch('/air-api/proxy/bypass', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ select_best: false }) // 绝不自动切换活动节点
+          body: JSON.stringify({ bypass_enabled: target })
         });
         const data = await parseResponseJSON(res);
-        if (!res.ok || !data.ok) throw new Error(data.error || '测速失败');
-        await loadStatus();
-        showAlert('全部测速完成！所有订阅节点延迟已刷新');
-        setTimeout(() => showAlert(''), 4000);
+        if (!res.ok) throw new Error(data.error || '设置失败');
+        await loadStatus(false);
+        showAlert('已保存');
       } catch (e) {
-        showAlert('全部测速失败: ' + e.message);
-      } finally {
-        targetBtnPingAll.disabled = false;
-        targetBtnPingAll.innerHTML = '<svg class="ui-ico"><use href="#i-bolt"/></svg> 全部测速';
+        showAlert('切换失败: ' + e.message, 'error');
+        bypassEnabledEl.checked = !target;
       }
     });
   }
 
-  // 多订阅全局总览操作：全部全量更新（若开启自动选优，则更新后自动选择最优）
-  if (btnSubUpdate) {
-    btnSubUpdate.addEventListener('click', async function() {
-      if (currentSubscriptions.length === 0) {
-        showAlert('暂无已保存的订阅，请先在上方输入订阅 URL 并拉取');
-        return;
+  if (modeCardBypass) modeCardBypass.addEventListener('click', () => switchRoutingMode('bypass_cn'));
+  if (modeCardGlobal) modeCardGlobal.addEventListener('click', () => switchRoutingMode('global'));
+
+  if (toggleEl) {
+    toggleEl.addEventListener('change', async () => {
+      if (isUpdating) return;
+      const targetState = toggleEl.checked;
+      if (statusTextEl) {
+        statusTextEl.textContent = targetState ? '启动中...' : '停止中...';
+        statusTextEl.className = 'status-pill status-transition';
       }
-      btnSubUpdate.disabled = true;
-      btnSubUpdate.textContent = '全部更新中…';
-      showAlert(`正在依次更新全部 ${currentSubscriptions.length} 个订阅源（节点将同步至最新）…`);
       try {
-        const res = await fetch('/air-api/proxy/sub/update-all', {
+        const res = await fetch('/air-api/proxy/toggle', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' }
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled: targetState })
         });
         const data = await parseResponseJSON(res);
-        if (!res.ok || !data.ok) throw new Error(data.error || '更新失败');
-        await loadStatus();
-        setCategory('sub');
-
-        showAlert(`全部订阅更新完成！共更新 ${data.total_updated_subs || 0} 个订阅，总计 ${data.total_nodes || 0} 个节点`);
-        setTimeout(() => showAlert(''), 4500);
+        if (!res.ok) throw new Error(data.error || '操作失败');
+        await loadStatus(false);
+        showAlert(targetState ? '透明代理已开启' : '透明代理已关闭');
       } catch (e) {
-        showAlert('全部更新失败: ' + e.message);
+        showAlert('操作失败: ' + e.message, 'error');
+        toggleEl.checked = !targetState;
+        await loadStatus(true);
+      }
+    });
+  }
+
+  if (tabBtnLink && tabBtnSub) {
+    tabBtnLink.addEventListener('click', () => {
+      tabBtnLink.classList.add('active');
+      tabBtnSub.classList.remove('active');
+      if (paneLink) paneLink.style.display = 'block';
+      if (paneSub) paneSub.style.display = 'none';
+    });
+    tabBtnSub.addEventListener('click', () => {
+      tabBtnSub.classList.add('active');
+      tabBtnLink.classList.remove('active');
+      if (paneSub) paneSub.style.display = 'block';
+      if (paneLink) paneLink.style.display = 'none';
+    });
+  }
+
+  if (saveBtn) {
+    saveBtn.addEventListener('click', async () => {
+      const raw = nodeInput ? nodeInput.value.trim() : '';
+      if (!raw) { showAlert('请粘贴节点内容', 'error'); return; }
+      saveBtn.disabled = true;
+      saveBtn.textContent = '导入中…';
+      try {
+        const res = await fetch('/air-api/proxy/node', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: raw })
+        });
+        const data = await parseResponseJSON(res);
+        if (!res.ok) throw new Error(data.error || '导入失败');
+        await loadStatus(false);
+        setCategory('custom');
+        showAlert(`已导入 ${data.added_count || 1} 个节点`);
+      } catch (e) {
+        showAlert('导入失败: ' + e.message, 'error');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '导入节点';
+      }
+    });
+  }
+
+  if (fetchSubBtn) {
+    fetchSubBtn.addEventListener('click', async () => {
+      const subUrl = subUrlInput ? subUrlInput.value.trim() : '';
+      if (!subUrl) { showAlert('请输入订阅 URL', 'error'); return; }
+      fetchSubBtn.disabled = true;
+      fetchSubBtn.textContent = '拉取中…';
+      try {
+        const res = await fetch('/air-api/proxy/node', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sub_url: subUrl })
+        });
+        const data = await parseResponseJSON(res);
+        if (!res.ok) throw new Error(data.error || '拉取失败');
+        if (subUrlInput) subUrlInput.value = '';
+        await loadStatus(false);
+        setCategory('sub');
+        showAlert(`已同步 ${data.added_count || 0} 个节点`);
+      } catch (e) {
+        showAlert('拉取失败: ' + e.message, 'error');
+      } finally {
+        fetchSubBtn.disabled = false;
+        fetchSubBtn.textContent = '拉取';
+      }
+    });
+  }
+
+  async function batchPingSubs(mode, btn, origHtml) {
+    if (btn) { btn.disabled = true; btn.textContent = '测速中…'; }
+    showAlert(`正在批量执行 ${mode === 'tcp' ? 'TCP' : 'HTTP 204 穿透'} 测速…`);
+    try {
+      const res = await fetch('/air-api/proxy/sub/auto-best', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ select_best: false, mode, engine: currentEngine })
+      });
+      const data = await parseResponseJSON(res);
+      await loadStatus(false);
+      if (!res.ok || !data.ok) throw new Error(data.error || '测速未通过');
+      showAlert(`测速完成 (${data.tested_count || 0} 个)，最优 ${data.best_name || ''} (${data.latency_ms} ms)`);
+    } catch (e) {
+      showAlert('测速提示: ' + e.message, 'error');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+  }
+
+  if (btnSubPingTCP) {
+    btnSubPingTCP.addEventListener('click', () => batchPingSubs('tcp', btnSubPingTCP, '<svg class="ui-ico"><use href="#i-bolt"/></svg> TCP 测速'));
+  }
+  if (btnSubPingAll) {
+    btnSubPingAll.addEventListener('click', () => batchPingSubs('real', btnSubPingAll, '<svg class="ui-ico"><use href="#i-target"/></svg> 穿透测速'));
+  }
+
+  if (btnSubUpdate) {
+    btnSubUpdate.addEventListener('click', async () => {
+      if (currentSubscriptions.length === 0) { showAlert('暂无订阅', 'error'); return; }
+      btnSubUpdate.disabled = true;
+      btnSubUpdate.textContent = '更新中…';
+      try {
+        const res = await fetch('/air-api/proxy/sub/update-all', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+        const data = await parseResponseJSON(res);
+        if (!res.ok || !data.ok) throw new Error(data.error || data.first_error || '更新失败');
+        await loadStatus(false);
+        setCategory('sub');
+        showAlert(`已更新 ${data.total_updated_subs || 0} 个订阅共 ${data.total_nodes || 0} 个节点`);
+      } catch (e) {
+        showAlert('更新失败: ' + e.message, 'error');
       } finally {
         btnSubUpdate.disabled = false;
-        btnSubUpdate.innerHTML = '<svg class="ui-ico"><use href="#i-refresh"/></svg> 全部更新';
+        btnSubUpdate.innerHTML = '<svg class="ui-ico"><use href="#i-refresh"/></svg> 更新订阅';
       }
     });
   }
 
-  // 多订阅全局总览操作：清空所有订阅
-  if (btnSubClear) {
-    btnSubClear.addEventListener('click', async function() {
-      if (!await airConfirm({
-        title: '确定要清空所有订阅及其节点吗？',
-        message: '此操作将清空所有已保存的订阅源和订阅节点，不会影响您手动添加的自定义节点。',
-        confirmText: '清空所有订阅'
-      })) return;
-      btnSubClear.disabled = true;
+  if (clearBtn && nodeInput) clearBtn.addEventListener('click', () => { nodeInput.value = ''; });
+
+  if (checkRealBtn) {
+    checkRealBtn.addEventListener('click', async () => {
+      checkRealBtn.disabled = true;
+      const origHtml = checkRealBtn.innerHTML;
+      checkRealBtn.textContent = '验真中…';
       try {
-        const res = await fetch('/air-api/proxy/sub/clear', { method: 'POST' });
+        const res = await fetch('/air-api/proxy/check', { cache: 'no-store' });
         const data = await parseResponseJSON(res);
-        if (!res.ok) throw new Error(data.error || '清空失败');
-        await loadStatus();
-        showAlert('已清空所有订阅及节点');
-        setTimeout(() => showAlert(''), 3000);
+        if (data && data.ok && data.reachable) {
+          showAlert(`隧道验真通过 (${data.core_name || ''}) · ${data.latency_ms} ms`);
+        } else {
+          showAlert((data && data.error) ? data.error : '外网不可达', 'error');
+        }
       } catch (e) {
-        showAlert('清空订阅失败: ' + e.message);
+        showAlert('请求异常: ' + e.message, 'error');
       } finally {
-        btnSubClear.disabled = false;
+        checkRealBtn.disabled = false;
+        checkRealBtn.innerHTML = origHtml;
       }
     });
   }
 
-  // 自定义节点操作：全部测速
-  if (btnCustomPingAll) {
-    btnCustomPingAll.addEventListener('click', async function() {
-      btnCustomPingAll.disabled = true;
-      btnCustomPingAll.textContent = '测速中…';
-      try {
-        await fetch('/air-api/proxy/test-all', { method: 'POST' });
-        await loadStatus();
-      } catch (e) {
-        showAlert('测速失败: ' + e.message);
-      } finally {
-        btnCustomPingAll.disabled = false;
-        btnCustomPingAll.innerHTML = '<svg class="ui-ico"><use href="#i-bolt"/></svg> 全部测速';
-      }
-    });
-  }
-
-  // 自定义节点操作：清空自定义
-  if (btnCustomClear) {
-    btnCustomClear.addEventListener('click', async function() {
-      if (!await airConfirm({
-        title: '确定要清空所有自定义单节点吗？此操作不会影响订阅池节点。',
-        confirmText: '清空自定义'
-      })) return;
-      btnCustomClear.disabled = true;
-      try {
-        const res = await fetch('/air-api/proxy/custom/clear', { method: 'POST' });
-        const data = await parseResponseJSON(res);
-        if (!res.ok) throw new Error(data.error || '清空失败');
-        await loadStatus();
-        showAlert('已清空所有自定义单节点');
-        setTimeout(() => showAlert(''), 3000);
-      } catch (e) {
-        showAlert('清空自定义节点失败: ' + e.message);
-      } finally {
-        btnCustomClear.disabled = false;
-      }
-    });
-  }
-
-  clearBtn.addEventListener('click', function() {
-    nodeInput.value = '';
-  });
-
-  // Test current node latency
-  testBtn.addEventListener('click', async function() {
-    testBtn.disabled = true;
-    metricLatency.textContent = '测试中...';
-    metricLatencyStatus.textContent = '正在连接...';
-
+  async function testActiveNodeWithMode(mode, btn) {
+    if (btn) btn.disabled = true;
+    if (metricLatency) metricLatency.textContent = '测速中...';
+    if (metricLatencyStatus) metricLatencyStatus.textContent = mode === 'tcp' ? 'TCP 握手...' : '204 穿透...';
     try {
       const res = await fetch('/air-api/proxy/test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({})
+        body: JSON.stringify({ mode, engine: currentEngine })
       });
       const data = await parseResponseJSON(res);
-      if (data.ok && data.latency_ms >= 0) {
-        metricLatency.textContent = data.latency_ms + ' ms';
-        metricLatencyStatus.textContent = '连接通畅';
-      } else {
-        metricLatency.textContent = '超时';
-        metricLatencyStatus.textContent = data.error || '连接失败';
-      }
-      await loadStatus();
+      await loadStatus(false);
+      if (!data.ok) showAlert(data.error || '测速未通过', 'error');
+      else showAlert(`${mode === 'tcp' ? 'TCP' : '穿透'}延迟: ${data.latency_ms} ms`);
     } catch (e) {
-      metricLatency.textContent = '失败';
-      metricLatencyStatus.textContent = e.message;
+      showAlert('测速异常: ' + e.message, 'error');
     } finally {
-      testBtn.disabled = false;
+      if (btn) btn.disabled = false;
     }
-  });
-
-  // Ping all nodes (if present)
-  if (pingAllBtn) {
-    pingAllBtn.addEventListener('click', async function() {
-      pingAllBtn.disabled = true;
-      pingAllBtn.textContent = '测速中…';
-      try {
-        await fetch('/air-api/proxy/test-all', { method: 'POST' });
-        await loadStatus();
-      } catch (e) {
-        showAlert('全部测速失败: ' + e.message);
-      } finally {
-        pingAllBtn.disabled = false;
-        pingAllBtn.innerHTML = '<svg class="ui-ico"><use href="#i-bolt"/></svg> 全部测速';
-      }
-    });
   }
 
-  // Clear all nodes (if present)
-  if (clearAllBtn) {
-    clearAllBtn.addEventListener('click', async function() {
-      if (!await airConfirm({ title: '确定要清空所有节点吗？清空后将停止代理转发。', confirmText: '清空节点' })) return;
-      clearAllBtn.disabled = true;
-      try {
-        await fetch('/air-api/proxy/node/clear', { method: 'POST' });
-        await loadStatus();
-      } catch (e) {
-        showAlert('清空节点失败: ' + e.message);
-      } finally {
-        clearAllBtn.disabled = false;
-      }
-    });
-  }
+  if (testTcpBtn) testTcpBtn.addEventListener('click', () => testActiveNodeWithMode('tcp', testTcpBtn));
+  if (testRealBtn) testRealBtn.addEventListener('click', () => testActiveNodeWithMode('real', testRealBtn));
 
-  // Bypass list event bindings
-  if (bypassTextarea) {
-    bypassTextarea.addEventListener('input', () => {
-      bypassInputDirty = true;
-    });
-  }
-
+  if (bypassTextarea) bypassTextarea.addEventListener('input', () => { bypassInputDirty = true; });
   if (saveBypassBtn) {
     saveBypassBtn.addEventListener('click', async () => {
       const raw = bypassTextarea ? bypassTextarea.value : '';
@@ -1570,85 +1724,58 @@
       await saveBypassList(items);
     });
   }
+  if (clearBypassBtn) clearBypassBtn.addEventListener('click', () => { if (bypassTextarea) bypassTextarea.value = ''; bypassInputDirty = true; });
 
-  if (clearBypassBtn) {
-    clearBypassBtn.addEventListener('click', () => {
-      if (bypassTextarea) {
-        bypassTextarea.value = '';
-      }
-      bypassInputDirty = true;
+  if (chainToggleEl) chainToggleEl.addEventListener('change', () => saveChainConfig(chainToggleEl.checked));
+  if (chainSaveBtn) chainSaveBtn.addEventListener('click', () => saveChainConfig(chainToggleEl ? chainToggleEl.checked : true));
+
+  const VALID_VIEWS = ['nodes', 'chain', 'routing', 'udp', 'bypass'];
+  let currentView = localStorage.getItem('air-proxy-view') || 'nodes';
+  if (!VALID_VIEWS.includes(currentView)) currentView = 'nodes';
+
+  function setProxyView(viewName) {
+    if (!VALID_VIEWS.includes(viewName)) viewName = 'nodes';
+    currentView = viewName;
+    localStorage.setItem('air-proxy-view', viewName);
+    document.querySelectorAll('#proxy-view-tabs .proxy-view-btn').forEach(b => {
+      const isAct = b.getAttribute('data-view') === viewName;
+      b.classList.toggle('active', isAct);
+      b.setAttribute('aria-selected', String(isAct));
+    });
+    document.querySelectorAll('.proxy-card[data-view-group]').forEach(card => {
+      const grp = card.getAttribute('data-view-group');
+      const hidden = (grp !== viewName);
+      card.setAttribute('data-view-hidden', hidden ? 'true' : 'false');
     });
   }
 
-  async function saveChainConfig(enabled) {
-    const nodeId = chainNodeSelect ? chainNodeSelect.value : '';
-    if (enabled && !nodeId) {
-      showAlert('请先选择一个前置中转节点');
-      if (chainToggleEl) chainToggleEl.checked = false;
-      return;
-    }
-    if (chainSaveBtn) {
-      chainSaveBtn.disabled = true;
-      chainSaveBtn.textContent = '应用中…';
-    }
-    try {
-      const res = await fetch('/air-api/proxy/chain', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ enabled: !!enabled, node_id: nodeId })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || ('HTTP ' + res.status));
+  document.querySelectorAll('#proxy-view-tabs .proxy-view-btn').forEach(b => {
+    b.addEventListener('click', () => setProxyView(b.getAttribute('data-view')));
+  });
+  setProxyView(currentView);
+
+  document.querySelectorAll('[data-jump-target]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-jump-target');
+      if (!targetId) return;
+      const targetEl = document.getElementById(targetId);
+      if (!targetEl) return;
+      const grp = targetEl.getAttribute('data-view-group');
+      if (grp && currentView !== grp) {
+        setProxyView(grp);
       }
-      showAlert('');
-      await loadStatus();
-    } catch (e) {
-      showAlert('链式代理配置失败: ' + e.message);
-      await loadStatus();
-    } finally {
-      if (chainSaveBtn) {
-        chainSaveBtn.disabled = false;
-        chainSaveBtn.textContent = '应用配置';
-      }
-    }
-  }
-
-  if (chainToggleEl) {
-    chainToggleEl.addEventListener('change', () => {
-      saveChainConfig(chainToggleEl.checked);
+      setTimeout(() => {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetEl.classList.remove('pipeline-focus-flash');
+        void targetEl.offsetWidth;
+        targetEl.classList.add('pipeline-focus-flash');
+      }, 30);
     });
-  }
-
-  if (chainSaveBtn) {
-    chainSaveBtn.addEventListener('click', () => {
-      const enabled = chainToggleEl ? chainToggleEl.checked : true;
-      saveChainConfig(enabled);
-    });
-  }
-
-  // 进阶卡片折叠/展开交互（记住状态，减少纵向滚动）
-  document.querySelectorAll('.proxy-card.is-collapsible').forEach(card => {
-    const key = 'air-proxy-fold-' + (card.id || '');
-    const saved = localStorage.getItem(key);
-    // 默认收起 UDP/IPv6 与排除名单，链式代理若未保存也默认收起
-    if (saved === 'open') {
-      card.classList.remove('is-collapsed');
-    } else {
-      card.classList.add('is-collapsed');
-    }
-    const header = card.querySelector('.card-title-row');
-    if (header) {
-      header.addEventListener('click', (e) => {
-        if (e.target.closest('button, input, label, select, a')) return;
-        const nextCollapsed = !card.classList.contains('is-collapsed');
-        card.classList.toggle('is-collapsed', nextCollapsed);
-        localStorage.setItem(key, nextCollapsed ? 'closed' : 'open');
-      });
-    }
   });
 
-  // Initial load & poll
-  loadStatus();
-  setInterval(function(){const _s=document.getElementById('proxyweb-section');if((!_s||!_s.hidden)&&!document.hidden)loadStatus();},15000);
+  loadStatus(false);
+  setInterval(function() {
+    const sec = document.getElementById('proxyweb-section');
+    if ((!sec || !sec.hidden) && !document.hidden) loadStatus(true);
+  }, 15000);
 })();

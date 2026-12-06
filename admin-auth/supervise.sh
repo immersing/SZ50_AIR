@@ -1,11 +1,11 @@
 #!/bin/sh
 
 # 嵌入式 209MB 内存路由器专用 Go 运行时优化：
-# 限制软上限 GOMEMLIMIT=20MiB，适配 300Mbps 极速吞吐，强制归还物理页 GODEBUG=madvdontneed=1，严控在 38MB 以下。
 export GOGC=10
 export GOMEMLIMIT=20MiB
 export GOMAXPROCS=2
 export GODEBUG=madvdontneed=1
+
 export XRAY_RAY_BUFFER_SIZE=4
 export XRAY_BUF_POOL_SIZE=64
 
@@ -17,13 +17,22 @@ check_wifi_driver() {
 }
 
 check_proxy_memory() {
-    # 内存严管哨兵：严防 Xray 内存真正失控（Xray 基础底噪在 36-38MB，高并发吞吐在 42-52MB，阈值设为 60MB = 61440 KB，杜绝日常误杀断流）
+    # 内存严管哨兵：分别监控 Xray（60MB=61440KB 上限）与 sing-box（70MB=71680KB 上限），防内存失控并交由网关自愈
     for xpid in $(pidof xray 2>/dev/null); do
         if [ -f "/proc/$xpid/status" ]; then
             xrss=$(awk '/VmRSS/{print $2}' "/proc/$xpid/status" 2>/dev/null)
             if [ -n "$xrss" ] && [ "$xrss" -gt 61440 ]; then
                 echo "[MemGuard] Xray PID $xpid VmRSS ${xrss}kB exceeds 60MB safe threshold, reclaiming memory..." >/dev/kmsg
                 kill -9 "$xpid" 2>/dev/null
+            fi
+        fi
+    done
+    for spid in $(pidof sing-box 2>/dev/null); do
+        if [ -f "/proc/$spid/status" ]; then
+            srss=$(awk '/VmRSS/{print $2}' "/proc/$spid/status" 2>/dev/null)
+            if [ -n "$srss" ] && [ "$srss" -gt 71680 ]; then
+                echo "[MemGuard] sing-box PID $spid VmRSS ${srss}kB exceeds 70MB safe threshold, reclaiming memory..." >/dev/kmsg
+                kill -9 "$spid" 2>/dev/null
             fi
         fi
     done
