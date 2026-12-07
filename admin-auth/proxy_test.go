@@ -115,7 +115,7 @@ func TestParseVLESS(t *testing.T) {
 		t.Errorf("expected fourth dns server tcp %s detour proxy, got %v", proxyDNSIntlUpstream, srvList[3])
 	}
 
-	// 关闭 DNS 隧道：保留国内解析器与 dns-node DoH，final=dns-cn，且不再下发境外解析器路由规则
+	// 关闭 DNS 隧道：保留国内解析器与 dns-node，final=dns-cn，且不再下发境外解析器路由规则
 	cfgNoTunnel := buildSingBoxConfig(out, "bypass_cn", nil, false)
 	dnsNoTunnel := cfgNoTunnel["dns"].(map[string]interface{})
 	srvNoTunnel, ok := dnsNoTunnel["servers"].([]map[string]interface{})

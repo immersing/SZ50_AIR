@@ -1729,14 +1729,14 @@
   if (chainToggleEl) chainToggleEl.addEventListener('change', () => saveChainConfig(chainToggleEl.checked));
   if (chainSaveBtn) chainSaveBtn.addEventListener('click', () => saveChainConfig(chainToggleEl ? chainToggleEl.checked : true));
 
-  const VALID_VIEWS = ['nodes', 'chain', 'routing', 'udp', 'bypass'];
-  let currentView = localStorage.getItem('air-proxy-view') || 'nodes';
-  if (!VALID_VIEWS.includes(currentView)) currentView = 'nodes';
+  const VALID_VIEWS = ['status', 'pipeline', 'nodes', 'chain', 'routing', 'udp', 'bypass'];
+  let currentView = localStorage.getItem('air-proxy-view-v2') || 'status';
+  if (!VALID_VIEWS.includes(currentView)) currentView = 'status';
 
   function setProxyView(viewName) {
-    if (!VALID_VIEWS.includes(viewName)) viewName = 'nodes';
+    if (!VALID_VIEWS.includes(viewName)) viewName = 'status';
     currentView = viewName;
-    localStorage.setItem('air-proxy-view', viewName);
+    localStorage.setItem('air-proxy-view-v2', viewName);
     document.querySelectorAll('#proxy-view-tabs .proxy-view-btn').forEach(b => {
       const isAct = b.getAttribute('data-view') === viewName;
       b.classList.toggle('active', isAct);

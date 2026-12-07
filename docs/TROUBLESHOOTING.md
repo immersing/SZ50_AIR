@@ -50,6 +50,8 @@
   - [8.3 WebSocket / HTTPUpgrade 传输下 uTLS 默认协商 `h2` 导致握手失败](#83-websocket--httpupgrade-传输下-utls-默认协商-h2-导致握手失败)
   - [8.4 `dns-node` 使用阿里 DoH (443) 蜂窝网超时改用 TCP 53，及排除名单 `full:` 精确匹配](#84-dns-node-使用阿里-doh-443-蜂窝网超时改用-tcp-53及排除名单-full-精确匹配)
   - [8.5 `Hysteria2` 在移动蜂窝网下大包超时与 Linux 4.14 `TCPMSS` 限制](#85-hysteria2-在移动蜂窝网下大包超时与-linux-414-tcpmss-限制)
+  - [8.6 `sing-box + Hysteria2` 下国内 App（小红书/高德/DeepSeek 等）慢或打不开 (2026-12-07)](#86-sing-box--hysteria2-下国内-app小红书高德deepseek-等慢或打不开-2026-12-07)
+  - [8.7 关闭「DNS 隧道解析」时 `action: "resolve"` 不能替代 `destOverride` 与不降级说明](#87-关闭dns-隧道解析时-action-resolve-不能替代-destoverride-与不降级说明)
 
 ---
 
@@ -609,3 +611,18 @@ netstat -tuln | grep -E '12345|1054'
 - **问题与修补**：
   - 修复 `parseHysteria2` 未传 `alpn` 时默认补齐 `["h3"]` 及带空格带宽参数（如 `"100 Mbps"`）解析失败的问题。此外若移动蜂窝网络对特定节点存在 UDP QoS 丢包或 PMTU 黑洞，基于 UDP/QUIC 的 `Hysteria2` 在大流量 TLS 握手时更易超时，建议蜂窝环境下优先使用 TCP 系协议（`VLESS`/`VMess`/`Trojan`/`AnyTLS`）。
   - 展锐 Linux 4.14 内核 `xt_TCPMSS` 不支持 `INPUT` 链 `--clamp-mss-to-pmtu`，在 `proxy_iptables.sh` 中改为 `PREROUTING -i tether --set-mss 1360` 配合 `OUTPUT --clamp-mss-to-pmtu`，保障热点下挂终端大包吞吐不卡顿。
+
+### 8.6 `sing-box + Hysteria2` 下国内 App（小红书/高德/DeepSeek 等）慢或打不开 (2026-12-07)
+- **现象表现**：
+  - 使用 `sing-box` 配合 `Hysteria2` 节点时，部分国内网页加载明显变慢，小红书等国内手机 App 页面直接超时打不开，而切换回 `Xray` 或补充直连后恢复。
+- **根因排查**：
+  - 原内置直连域名与 `chinaCIDRs` 未完整覆盖部分高频国内 App、CDN 及新兴 AI 域名（如小红书图片/风控域名、部分高德/DeepSeek/云厂商静态资源网段），导致这部分本应直连的国内流量误走海外 `Hysteria2` 节点迂回访问，在蜂窝 UDP 环境下极易卡顿甚至超时。
+- **解决方法与实测**：
+  - 在 `admin-auth/proxy_rules.go` 大幅补全小红书、高德、DeepSeek/豆包/Kimi、抖音/淘宝/微信 CDN、WPS/银行域名及阿里云/腾讯云等 `chinaCIDRs` 直连网段。
+  - 真机 `sing-box + Hysteria2` 实测恢复：`xiaohongshu.com` 由 `000` 恢复为 `302 (0.332s)`、DeepSeek `200 (0.421s)`、高德 `200 (0.288s)`、百度 `200 (0.275s)`。如仍有极个别冷门国内站点误走代理，可在「代理排除名单」中手动添加直连。
+
+### 8.7 关闭「DNS 隧道解析」时 `action: "resolve"` 不能替代 `destOverride` 与不降级说明
+- **机制实测**：
+  - 经真机实测验证，`sing-box 1.13.21` 路由规则中的 `action: "resolve"` 仅用于规则匹配阶段解析域名并填充 IP 供 GeoIP/CIDR 判断，**无法像 `Xray` 的 `destOverride: ["http", "tls"]` 那样改写 `redirect-in` 透明代理接管到的假 IP 目标地址**。
+- **为何不降级旧版 `sing-box`**：
+  - 虽然 `sing-box 1.10.x` 及更早版本曾提供 `override_destination`，但 1.10 系列**不支持 `AnyTLS` 协议**，降级会导致现有主流 `AnyTLS` 订阅节点全部失效。因此坚持保留 `sing-box 1.13.21`，使用时保持开启「DNS 隧道解析」，冷门国内站点交由「代理排除名单」放行。

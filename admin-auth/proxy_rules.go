@@ -19,40 +19,59 @@ var privateCIDRs = []string{
 var chinaDomains = []string{
 	"domain:cn",
 	// Search & Portals
-	"domain:baidu.com", "domain:bdstatic.com", "domain:baidupcs.com", "domain:hao123.com",
-	"domain:sohu.com", "domain:sina.com.cn", "domain:sina.com", "domain:weibo.com", "domain:weibocdn.com",
-	"domain:163.com", "domain:126.net", "domain:netease.com", "domain:ydstatic.com",
-	// Tencent
-	"domain:qq.com", "domain:tencent.com", "domain:weixin.com", "domain:wechat.com",
-	"domain:qpic.cn", "domain:qzone.com", "domain:gtimg.com", "domain:myqcloud.com", "domain:tencent-cloud.com",
-	// Alibaba & Ant
-	"domain:alipay.com", "domain:taobao.com", "domain:tmall.com", "domain:aliyun.com", "domain:alicdn.com",
+	"domain:baidu.com", "domain:bdstatic.com", "domain:baidupcs.com", "domain:hao123.com", "domain:bcebos.com", "domain:baidubce.com",
+	"domain:sohu.com", "domain:sina.com.cn", "domain:sina.com", "domain:weibo.com", "domain:weibocdn.com", "domain:sinaimg.cn",
+	"domain:163.com", "domain:126.net", "domain:126.com", "domain:netease.com", "domain:ydstatic.com", "domain:music.163.com",
+	// Tencent & WeChat
+	"domain:qq.com", "domain:tencent.com", "domain:weixin.com", "domain:wechat.com", "domain:weixinbridge.com", "domain:servicewechat.com",
+	"domain:qpic.cn", "domain:qzone.com", "domain:gtimg.com", "domain:myqcloud.com", "domain:tencent-cloud.com", "domain:tencentcloud.com",
+	"domain:tenpay.com", "domain:myapp.com", "domain:url.cn", "domain:dnspod.cn", "domain:doh.pub",
+	// Alibaba, Taobao, Alipay, Amap & Quark
+	"domain:alipay.com", "domain:alipayobjects.com", "domain:antgroup.com", "domain:taobao.com", "domain:tbcdn.cn", "domain:tmall.com",
+	"domain:aliyun.com", "domain:alicdn.com", "domain:alikunlun.com", "domain:kunlun.com", "domain:alidns.com",
 	"domain:alibaba.com", "domain:1688.com", "domain:dingtalk.com", "domain:cainiao.com", "domain:ele.me",
-	// E-commerce & Services
-	"domain:jd.com", "domain:360buyimg.com", "domain:jdpay.com", "domain:pinduoduo.com", "domain:yangkeduo.com",
-	"domain:meituan.com", "domain:dianping.com", "domain:meituan.net",
-	"domain:suning.com", "domain:vip.com",
-	// Video & Streaming
-	"domain:bilibili.com", "domain:bilivideo.com", "domain:hdslb.com", "domain:biliapi.net",
-	"domain:bytedance.com", "domain:douyin.com", "domain:tiktokcdn.com", "domain:snssdk.com",
-	"domain:pstatp.com", "domain:toutiao.com", "domain:ixigua.com", "domain:feishu.cn",
-	"domain:iqiyi.com", "domain:youku.com", "domain:kuaishou.com", "domain:gifshow.com",
-	"domain:mgtv.com", "domain:ximalaya.com", "domain:zhihu.com", "domain:zhimg.com",
-	// Hardware & Ecosystem
-	"domain:xiaomi.com", "domain:mi.com", "domain:xiaomi.net", "domain:miui.com",
-	"domain:huawei.com", "domain:vmall.com", "domain:hihonor.com", "domain:hicloud.com",
-	"domain:oppo.com", "domain:vivo.com", "domain:oneplus.com",
-	// CDN & Cloud & Speedtest
+	"domain:amap.com", "domain:autonavi.com", "domain:uc.cn", "domain:ucweb.com", "domain:quark.cn", "domain:alipan.com", "domain:aliyundrive.com",
+	"domain:mmstat.com", "domain:tanx.com", "domain:fliggy.com",
+	// ByteDance & Douyin
+	"domain:bytedance.com", "domain:douyin.com", "domain:douyincdn.com", "domain:douyinpic.com", "domain:douyinvod.com",
+	"domain:tiktokcdn.com", "domain:snssdk.com", "domain:pstatp.com", "domain:toutiao.com", "domain:ixigua.com", "domain:feishu.cn",
+	"domain:byteimg.com", "domain:bytednsdoc.com", "domain:bytegoofy.com", "domain:amemv.com", "domain:zjcdn.com", "domain:volccdn.com", "domain:volces.com",
+	// E-commerce, Local Life & Travel
+	"domain:jd.com", "domain:360buyimg.com", "domain:jdpay.com", "domain:jcloud.com", "domain:jdcloud.com",
+	"domain:pinduoduo.com", "domain:yangkeduo.com", "domain:pddpic.com",
+	"domain:meituan.com", "domain:dianping.com", "domain:meituan.net", "domain:sankuai.com", "domain:dpfile.com",
+	"domain:suning.com", "domain:vip.com", "domain:12306.cn", "domain:ctrip.com", "domain:qunar.com", "domain:xiaojukeji.com", "domain:didiglobal.com",
+	// Social, Content, Video & Community
+	"domain:xiaohongshu.com", "domain:xhscdn.com", "domain:fengkongcloud.com",
+	"domain:bilibili.com", "domain:bilivideo.com", "domain:hdslb.com", "domain:biliapi.net", "domain:biliapi.com",
+	"domain:iqiyi.com", "domain:qiyipic.com", "domain:youku.com", "domain:ykimg.com", "domain:kuaishou.com", "domain:gifshow.com", "domain:yximgs.com",
+	"domain:mgtv.com", "domain:hunantv.com", "domain:ximalaya.com", "domain:xmcdn.com",
+	"domain:zhihu.com", "domain:zhimg.com", "domain:douban.com", "domain:doubanio.com",
+	"domain:kugou.com", "domain:kuwo.cn", "domain:douyu.com", "domain:douyucdn.cn", "domain:huya.com", "domain:msstatic.com",
+	"domain:csdn.net", "domain:juejin.cn", "domain:gitee.com", "domain:cnblogs.com", "domain:hupu.com", "domain:nga.cn",
+	// Domestic AI & Productivity
+	"domain:deepseek.com", "domain:moonshot.cn", "domain:doubao.com", "domain:coze.cn", "domain:zhipuai.cn", "domain:bigmodel.cn", "domain:minimaxi.com",
+	"domain:wps.cn", "domain:wpscdn.cn", "domain:kdocs.cn",
+	// Hardware, Push & App Stores
+	"domain:xiaomi.com", "domain:mi.com", "domain:xiaomi.net", "domain:miui.com", "domain:mi-img.com", "domain:xiaomi.cn",
+	"domain:huawei.com", "domain:vmall.com", "domain:hihonor.com", "domain:hicloud.com", "domain:huaweicloud.com", "domain:myhuaweicloud.com",
+	"domain:oppo.com", "domain:heytapimage.com", "domain:heytapdl.com", "domain:coloros.com",
+	"domain:vivo.com", "domain:vivo.com.cn", "domain:oneplus.com", "domain:meizu.com", "domain:flyme.cn",
+	// Finance & Payment
+	"domain:unionpay.com", "domain:95516.com", "domain:icbc.com.cn", "domain:ccb.com", "domain:abchina.com", "domain:boc.cn", "domain:cmbchina.com", "domain:bankcomm.com", "domain:pingan.com", "domain:eastmoney.com",
+	// CDN, Cloud & Security
 	"domain:speedtest.cn", "domain:nuaa.edu.cn", "domain:tsinghua.edu.cn", "domain:ustc.edu.cn",
-	"domain:upaiyun.com", "domain:qiniu.com", "domain:baishancloud.com",
+	"domain:upaiyun.com", "domain:upyun.com", "domain:qiniu.com", "domain:qiniucdn.com", "domain:qnssl.com",
+	"domain:baishancloud.com", "domain:ksyun.com", "domain:ksyuncs.com", "domain:ctyun.cn",
+	"domain:cdnhwc1.com", "domain:cdnhwc2.com", "domain:geetest.com",
 	// Apple & Microsoft China endpoints
-	"domain:apple.com", "domain:icloud.com", "domain:aaplimg.com", "domain:apple-cloudkit.com",
+	"domain:apple.com", "domain:icloud.com", "domain:aaplimg.com", "domain:apple-cloudkit.com", "domain:mzstatic.com",
 	"domain:microsoft.com", "domain:windowsupdate.com", "domain:msftconnecttest.com", "domain:azure.cn",
 	// Telecom & Operators (CHINANET / Unicom / Mobile)
 	"domain:189.cn", "domain:chinatelecom.com.cn", "domain:chinatelecom.cn", "domain:ct10000.com",
 	"domain:10010.com", "domain:chinaunicom.com", "domain:chinaunicom.cn", "domain:10010.cn",
 	"domain:10086.cn", "domain:chinamobile.com", "domain:chinamobileltd.com",
-	// Security & Others
+	// Security & Gov/Edu
 	"domain:360.cn", "domain:360.com", "domain:so.com", "domain:gov.cn", "domain:edu.cn",
 }
 
@@ -67,6 +86,8 @@ var chinaCIDRs = []string{
 	"39.0.0.0/9", "39.128.0.0/9",
 	"42.0.0.0/9", "42.128.0.0/9",
 	"43.224.0.0/11", "47.92.0.0/13", "47.100.0.0/14", "47.104.0.0/13",
+	"8.129.0.0/16", "8.130.0.0/15", "8.134.0.0/15", "8.136.0.0/14", "8.140.0.0/14",
+	"81.68.0.0/14", "129.204.0.0/16", "150.109.0.0/16",
 	"49.0.0.0/9", "49.128.0.0/9",
 	"58.0.0.0/8", "59.0.0.0/8", "60.0.0.0/8", "61.0.0.0/8",
 	"101.0.0.0/8", "103.0.0.0/8", "106.0.0.0/8",
