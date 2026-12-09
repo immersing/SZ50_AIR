@@ -1,7 +1,7 @@
 # SZ50-AIR 随身 Wi-Fi 踩坑与系统修补全纪录 (Troubleshooting & Architecture Knowledge Base)
 
 > **文档定位**：记录本机（SZ50-AIR，紫光展锐 SC2355 + UD710 架构）在开发、运行、网络代理、系统优化与多设备适配过程中所有**高技术含量踩坑、深层技术归因、系统级修补方案与验证命令**。以后更换设备、固件升级、排查疑难杂症时可随时查阅复用。
-> **最后更新日期**：2026-12-06
+> **最后更新日期**：2026-12-09
 
 ---
 
@@ -52,6 +52,11 @@
   - [8.5 `Hysteria2` 在移动蜂窝网下大包超时与 Linux 4.14 `TCPMSS` 限制](#85-hysteria2-在移动蜂窝网下大包超时与-linux-414-tcpmss-限制)
   - [8.6 `sing-box + Hysteria2` 下国内 App（小红书/高德/DeepSeek 等）慢或打不开 (2026-12-07)](#86-sing-box--hysteria2-下国内-app小红书高德deepseek-等慢或打不开-2026-12-07)
   - [8.7 关闭「DNS 隧道解析」时 `action: "resolve"` 不能替代 `destOverride` 与不降级说明](#87-关闭dns-隧道解析时-action-resolve-不能替代-destoverride-与不降级说明)
+- [九、双卡拨号死锁、透明代理回环风暴与 Flash 刷写爆盘根治纪录 (2026-12-08 ~ 2026-12-09)](#九双卡拨号死锁透明代理回环风暴与-flash-刷写爆盘根治纪录-2026-12-08--2026-12-09)
+  - [9.1 双卡开机红灯无网：原厂 connmand 卡死 association 与 switch_sim 漏发 AT+SFUN=5](#91-双卡开机红灯无网原厂-connmand-卡死-association-与-switch_sim-漏发-atsfun5)
+  - [9.2 sing-box 空载 90% CPU 与 1.2 万条 conntrack 爆表：localPortOpen(12345) 触发 redirect-in 无限自连回环风暴](#92-sing-box-空载-90-cpu-与-12-万条-conntrack-爆表localportopen12345-触发-redirect-in-无限自连回环风暴)
+  - [9.3 /mnt/data/yocto.log 持续暴涨耗尽 Flash：BusyBox syslogd 优先解析 /etc/syslog.conf 与 tmpfs 内存盘防膨胀截断](#93-mntdatayoctolog-持续暴涨耗尽-flashbusybox-syslogd-优先解析-etcsyslogconf-与-tmpfs-内存盘防膨胀截断)
+  - [9.4 校园网可用节点在电信蜂窝卡下超时：海外直连 IP 的 TCP RST / 丢包差异实证](#94-校园网可用节点在电信蜂窝卡下超时海外直连-ip-的-tcp-rst--丢包差异实证)
 
 ---
 
@@ -626,3 +631,43 @@ netstat -tuln | grep -E '12345|1054'
   - 经真机实测验证，`sing-box 1.13.21` 路由规则中的 `action: "resolve"` 仅用于规则匹配阶段解析域名并填充 IP 供 GeoIP/CIDR 判断，**无法像 `Xray` 的 `destOverride: ["http", "tls"]` 那样改写 `redirect-in` 透明代理接管到的假 IP 目标地址**。
 - **为何不降级旧版 `sing-box`**：
   - 虽然 `sing-box 1.10.x` 及更早版本曾提供 `override_destination`，但 1.10 系列**不支持 `AnyTLS` 协议**，降级会导致现有主流 `AnyTLS` 订阅节点全部失效。因此坚持保留 `sing-box 1.13.21`，使用时保持开启「DNS 隧道解析」，冷门国内站点交由「代理排除名单」放行。
+
+---
+
+## 九、双卡拨号死锁、透明代理回环风暴与 Flash 刷写爆盘根治纪录 (2026-12-08 ~ 2026-12-09)
+
+### 9.1 双卡开机红灯无网：原厂 connmand 卡死 association 与 switch_sim 漏发 AT+SFUN=5
+- **现象表现**：
+  - 无论切换 SIM1 还是 SIM2 均无法入网，`nr_red` 与 `lte_red` 指示灯全红，蜂窝接口 `sipa_eth0` 无 IP 地址。
+- **根因排查**：
+  - 真机测试确认：`SIM1`（`AT+SPCONFIGSIMSLOT=66051`）对应机内内置卡，因处于未激活状态基站仅返回 `+C5GREG: 2,8`（仅紧急服务）；`SIM2`（`AT+SPCONFIGSIMSLOT=16777731`）对应外置物理电信卡。
+  - 外置电信卡切不过来及开机红灯由双重原因导致：① `traffic_gateway.go` `switch_sim` 下发 `AT+SFUN=2` 后直接发 `AT+CFUN=1`，**漏发 `AT+SFUN=5`** 恢复协议栈，且 `syncOfonoDataConnection()` 仅等 4 秒即尝试激活上下文（实际搜网附着常需 10~15 秒），也未清理 `/ril_1` 的 `Online=true` 占用；② 重启后 `/ril_0` 虽已 5G 驻网且 `Attached=true`，但原厂 `connmand` 经常卡在 `State = association`，不激活 `/ril_0/context1`（手动对 `/ril_0/context1` 下发 `Active=true` 后 3 秒内即获得 IP）。
+- **解决方法与验证**：
+  - 在 `traffic_gateway.go` 切卡流程补发 `AT+SFUN=5`；升级 `at_engine.go` `syncOfonoDataConnection()` 释放 `/ril_1` 并轮询拨号最长 18 秒；新增 `[CellHeal]`（`healCellularDataIfNeeded()`，由 `extras_ctrl.go` 每 20 秒节流触发）自动恢复 `/ril_0 Online=true`、唤醒 `+CFUN: 0` 并拉起卡死的 `/ril_0/context1`。真机冷重启后无需人工干预自动获取 IP 并恢复 `nr_green=1`，`SIM1 → SIM2` 往返切卡 `ping 223.5.5.5` 延迟 `47.6ms`（0% 丢包）。
+
+### 9.2 sing-box 空载 90% CPU 与 1.2 万条 conntrack 爆表：localPortOpen(12345) 触发 redirect-in 无限自连回环风暴
+- **现象表现**：
+  - 设备空载时双核 CPU `0%~1.9% idle`（满频 `1.35 GHz`，温度 `46.4°C`），`sing-box` 进程单核占 `78.6% ~ 90.0%` CPU 且被 `supervise.sh` `MemGuard` 强杀重启多次；`/proc/net/nf_conntrack` 暴涨至 `12,204 / 16,384`，不可回收内核 `SUnreclaim` Slab 达 `57.3 MB`。
+- **根因排查**：
+  - 检查 `nf_conntrack` 明细发现 **`9,969` 条**全部为 `src=127.0.0.1 dst=127.0.0.1 dport=12345`。
+  - `proxy.go` `localPortOpen(12345)` 通过 `net.DialTimeout("tcp", "127.0.0.1:12345")` 检查监听状态；裸 TCP 连接无 `iptables REDIRECT` 原始目的地址映射，`sing-box` 的 `redirect-in` 读到 `SO_ORIGINAL_DST=127.0.0.1:12345`，随后命中 `ip_is_private -> direct` 规则再次拨号连接 `127.0.0.1:12345`，形成指数级递归自连风暴；叠加 `GOMEMLIMIT=26MiB` 低于规则集常驻堆导致 Go GC 持续狂转。
+- **解决方法与验证**：
+  - `proxy.go` 新增 `isProcTCPListening()` 读取 `/proc/net/tcp` 与 `/proc/net/tcp6` `0A (LISTEN)` 状态，禁止向透明代理口发起 TCP 探测；
+  - `singbox_config.go` 与 `xray_config.go` 在路由规则头部加入 `redirect-in` / `transparent-tcp` 对 `127.0.0.0/8`、`::1/128` 及私有地址 `12345` 端口的 `reject`/`block` 防回环铁闸，同时调整 `sing-box` `GOMEMLIMIT=48MiB`、`Xray` `36MiB`，并调优 `nf_conntrack_tcp_timeout_established=1800` 与 `time_wait=30`。
+  - 重启验收：`12345` 回环连接降为 **`0`**，`nf_conntrack` 降至 `296~381`，空载 CPU 闲置率恢复至 **`86.1% idle`**，隔夜连续运行 `9h51m` `admin-gateway` 零重启、`loop12345=0`。
+
+### 9.3 /mnt/data/yocto.log 持续暴涨耗尽 Flash：BusyBox syslogd 优先解析 /etc/syslog.conf 与 tmpfs 内存盘防膨胀截断
+- **现象表现**：
+  - `/mnt/userdata` 可用空间仅剩 `14.5 MB`，`/mnt/data/yocto.log` 每分钟增长 ~30 KB（与 `.0/.1` 合计占 `9.58 MB` Flash），全是 `sc2355 sprd-wlan` 驱动调试刷屏。
+- **根因排查**：
+  - 系统进程虽以 `syslogd -n -O /tmp/yocto.log` 启动，但 BusyBox `syslogd` 检测到 `/etc/syslog.conf` 存在时优先按其内 `*.warn /mnt/data/yocto.log` 路径写入 NAND Flash，导致全天持续磨损擦写；且 `system.go` 一键清理命令未截断已被占用的活跃 `yocto.log` 本体。
+- **解决方法与验证**：
+  - 修改真机 `/etc/syslog.conf` 与 `/mnt/data/syslog.conf` 将日志写入内存盘 `/var/volatile/yocto.log` 与 `/var/volatile/cirt.log`；在 `supervise.sh` 新增 `trim_tmpfs_logs()` 对超过 `512 KB` 的 tmpfs 日志通过 `tail -n 200` + `cat >` 原地截断（保持 inode 不变防句柄泄漏）并清理 `.tmp` 残留；`system.go` 一键清理同步加入 `: > /mnt/data/yocto.log`。`/mnt/userdata` 释放至 `20.3~20.6 MB` 可用，且 `/mnt/data/yocto.log` 隔夜零增长（停留在 `76B`），tmpfs 日志截断至 `23.4 KB`。
+
+### 9.4 校园网可用节点在电信蜂窝卡下超时：海外直连 IP 的 TCP RST / 丢包差异实证
+- **现象表现**：
+  - 电脑接入校园网用 Clash Verge 可正常使用的多条节点，在随身 WiFi 设备侧无论切换 `sing-box` 还是 `Xray` 均报真穿透超时或失败（部分节点 TCP 握手仅 80~120ms 仍穿透失败）。
+- **根因排查**：
+  - 在设备端以 `sing-box` `debug` 日志复测：`vless` 与 `anytls` 超时节点均解析为海外直连 IP，在设备完成 TCP 握手并发送首包后，1 个 RTT 内收到 **`read: connection reset by peer`（TCP RST 重置）**；另一组 `vmess` 节点解析为海外 IP 后则直接 **`i/o timeout`**；而同在电脑校园网直连同批 IP/端口则可正常完成 `TLSv1.3` 握手，同设备换用国内中转入口或未受阻断节点则 `0.13s~0.18s` 返回 `204`。
+- **结论与建议**：
+  - 属于中国电信蜂窝网出口与校园网/教育网（CERNET）出口对海外直连 IP/端口的阻断策略差异，非代理内核故障。建议蜂窝网环境下选用带国内中转或 `穿透` 测速通过的节点，或通过「链式代理」以前置稳定节点中转绕行。

@@ -37,12 +37,13 @@ type TrafficCgiStats struct {
 
 type trafficGatewayManager struct {
 	mu           sync.RWMutex
-	statsCache   TrafficCgiStats
-	wifiCache    map[string]string
-	netModeCache map[string]string
-	lastUpdate   time.Time
-	clientsMu    sync.Mutex
-	sseClients   map[chan []byte]bool
+	statsCache    TrafficCgiStats
+	wifiCache     map[string]string
+	netModeCache  map[string]string
+	lastUpdate    time.Time
+	lastCgiUpdate time.Time
+	clientsMu     sync.Mutex
+	sseClients    map[chan []byte]bool
 
 	// 速度采样（独立锁防止后台 ticker 与 HandleCGI 异步调用产生并发读写竞争）
 	sampleMu       sync.Mutex
@@ -63,7 +64,14 @@ func (m *trafficGatewayManager) start() {
 	go m.backgroundLoop()
 }
 
-// 后台定期采集流量与 WiFi 状态，保持内存热点最新
+func (m *trafficGatewayManager) hasSSEClients() bool {
+	m.clientsMu.Lock()
+	n := len(m.sseClients)
+	m.clientsMu.Unlock()
+	return n > 0
+}
+
+// 后台定期采集流量与 WiFi 状态；无人浏览后台时自动降频，消除全天候高频子进程 fork
 func (m *trafficGatewayManager) backgroundLoop() {
 	ticker := time.NewTicker(1500 * time.Millisecond)
 	defer ticker.Stop()
@@ -71,10 +79,18 @@ func (m *trafficGatewayManager) backgroundLoop() {
 	// 初始先跑一次
 	m.updateOnce()
 
+	idleTick := 0
 	for range ticker.C {
 		if systemManager != nil && systemManager.shouldPauseNonSpeedPolling() {
 			continue
 		}
+		if !m.hasSSEClients() && !isWebUIActive(30*time.Second) {
+			idleTick++
+			if idleTick < 4 {
+				continue
+			}
+		}
+		idleTick = 0
 		m.updateOnce()
 	}
 }
@@ -236,19 +252,31 @@ func (m *trafficGatewayManager) updateOnce() {
 		usagePct = "使用情况：--"
 	}
 
-	// 带 4 秒超时调用原生 traffic.cgi 获取精确统计，避免卡死采样循环
-	cgiCtx, cgiCancel := context.WithTimeout(context.Background(), 4*time.Second)
-	cgiCmd := exec.CommandContext(cgiCtx, "/bin/sh", "-c", "cd /webui && QUERY_STRING='action=get_stats' ./cgi-bin/traffic.cgi 2>/dev/null")
-	out, err := cgiCmd.Output()
-	cgiCancel()
-	if err == nil {
-		if idx := bytes.Index(out, []byte("{")); idx >= 0 {
-			var orig TrafficCgiStats
-			if json.Unmarshal(out[idx:], &orig) == nil && orig.TodayResult != "" {
-				todayStr = orig.TodayResult
-				monthStr = orig.MonthResult
-				usagePct = orig.CompareResult
-				limit = orig.CurrentLimit
+	// 按需节流调用原生 traffic.cgi 获取统计（活跃浏览时 >=4.5s 一次，空闲待机 >=60s 一次），消除日均 5.7 万次 fork
+	cgiInterval := 60 * time.Second
+	if m.hasSSEClients() || isWebUIActive(30*time.Second) {
+		cgiInterval = 4500 * time.Millisecond
+	}
+	m.mu.RLock()
+	needCgi := m.lastCgiUpdate.IsZero() || time.Since(m.lastCgiUpdate) >= cgiInterval
+	m.mu.RUnlock()
+	if needCgi {
+		cgiCtx, cgiCancel := context.WithTimeout(context.Background(), 4*time.Second)
+		cgiCmd := exec.CommandContext(cgiCtx, "/bin/sh", "-c", "cd /webui && QUERY_STRING='action=get_stats' ./cgi-bin/traffic.cgi 2>/dev/null")
+		out, err := cgiCmd.Output()
+		cgiCancel()
+		m.mu.Lock()
+		m.lastCgiUpdate = time.Now()
+		m.mu.Unlock()
+		if err == nil {
+			if idx := bytes.Index(out, []byte("{")); idx >= 0 {
+				var orig TrafficCgiStats
+				if json.Unmarshal(out[idx:], &orig) == nil && orig.TodayResult != "" {
+					todayStr = orig.TodayResult
+					monthStr = orig.MonthResult
+					usagePct = orig.CompareResult
+					limit = orig.CurrentLimit
+				}
 			}
 		}
 	}
@@ -384,6 +412,7 @@ func (m *trafficGatewayManager) HandleCGI(w http.ResponseWriter, r *http.Request
 		_, _ = atEngine.ExecAT("AT+SFUN=2")
 		go func() {
 			time.Sleep(2500 * time.Millisecond)
+			_, _ = atEngine.ExecAT("AT+SFUN=5")
 			_, _ = atEngine.ExecAT("AT+CFUN=1")
 			syncOfonoDataConnection()
 			m.updateOnce()

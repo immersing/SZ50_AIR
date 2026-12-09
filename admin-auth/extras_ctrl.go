@@ -35,13 +35,15 @@ type ExtrasConfig struct {
 }
 
 type ExtrasManager struct {
-	mu           sync.Mutex
-	cfg          ExtrasConfig
-	configPath   string
-	settingsPath string
-	ledRoot      string
-	started      bool
-	inputFd      uintptr
+	mu             sync.Mutex
+	cfg            ExtrasConfig
+	configPath     string
+	settingsPath   string
+	ledRoot        string
+	started        bool
+	inputFd        uintptr
+	lastCellHealAt time.Time
+	cellHealActive bool
 }
 
 var extrasManager = newExtrasManager(extrasConfigPath, connmanSettingsPath, "/sys/class/leds")
@@ -81,8 +83,13 @@ func (em *ExtrasManager) start() {
 	go func() {
 		ticker := time.NewTicker(5 * time.Second)
 		defer ticker.Stop()
+		startedAt := time.Now()
 		for now := range ticker.C {
 			em.syncLEDWithTime(now)
+			// 启动 10 秒后若蜂窝口仍无 IPv4，每 20 秒节流触发一次轻量自愈
+			if now.Sub(startedAt) >= 10*time.Second && !hasIfaceIPv4("sipa_eth0") {
+				em.maybeScheduleCellularHeal(now)
+			}
 		}
 	}()
 
@@ -91,6 +98,26 @@ func (em *ExtrasManager) start() {
 
 func (em *ExtrasManager) syncLED() {
 	em.syncLEDWithTime(time.Now())
+}
+
+func (em *ExtrasManager) maybeScheduleCellularHeal(now time.Time) {
+	em.mu.Lock()
+	if em.cellHealActive || (!em.lastCellHealAt.IsZero() && now.Sub(em.lastCellHealAt) < 20*time.Second) {
+		em.mu.Unlock()
+		return
+	}
+	em.cellHealActive = true
+	em.lastCellHealAt = now
+	em.mu.Unlock()
+
+	go func() {
+		defer func() {
+			em.mu.Lock()
+			em.cellHealActive = false
+			em.mu.Unlock()
+		}()
+		healCellularDataIfNeeded()
+	}()
 }
 
 func (em *ExtrasManager) syncLEDWithTime(now time.Time) {

@@ -685,7 +685,11 @@
       }
     });
 
-    protoFilterChipsEl.innerHTML = '';
+    const protoFilterSig = currentProtoFilter + '|' + items.map(it => it.key + ':' + it.label).join(',');
+    if (protoFilterChipsEl.dataset.sig === protoFilterSig) return;
+    protoFilterChipsEl.dataset.sig = protoFilterSig;
+
+    const frag = document.createDocumentFragment();
     items.forEach(it => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -696,8 +700,14 @@
         renderProtoFilterBar(currentNodes);
         renderNodeList(currentNodes, activeNodeId, currentSubURL, lastStatusSnapshot ? lastStatusSnapshot.sub_updated_at : '', currentSubscriptions);
       });
-      protoFilterChipsEl.appendChild(btn);
+      frag.appendChild(btn);
     });
+    if (typeof protoFilterChipsEl.replaceChildren === 'function') {
+      protoFilterChipsEl.replaceChildren(frag);
+    } else {
+      protoFilterChipsEl.innerHTML = '';
+      protoFilterChipsEl.appendChild(frag);
+    }
   }
 
   function nodeMatchesFilters(node) {
@@ -1055,6 +1065,120 @@
     return card;
   }
 
+  let lastNodeListStructureSig = '';
+
+  function buildNodeListStructureSig(nodes, subsList, filtering, subURL, subUpdatedAt) {
+    const subsSig = (subsList || []).map(s => `${s.id}:${s.name || ''}:${s.url || ''}:${s.updated_at || ''}`).join('|');
+    const nodesSig = (nodes || []).map(n => {
+      const id = n.id || n.ID || '';
+      const name = n.name || n.Name || '';
+      const proto = (n.protocol || n.Protocol || '').toLowerCase();
+      const srv = n.server || n.Server || '';
+      const port = n.port || n.Port || 0;
+      const src = n.source || '';
+      const subId = n.sub_id || '';
+      const healthyBit = healthyOnlyFilter ? ((n.latency_ms > 0) ? '1' : '0') : '';
+      return `${id}~${name}~${proto}~${srv}:${port}~${src}~${subId}~${healthyBit}`;
+    }).join(';');
+    return `${currentEngine}|${currentCategory}|${currentProtoFilter}|${healthyOnlyFilter ? 1 : 0}|${currentSearchQuery}|${filtering ? 1 : 0}|${subURL || ''}|${subUpdatedAt || ''}|${subsSig}||${nodesSig}`;
+  }
+
+  function replaceContainerWithFrag(container, frag) {
+    if (!container) return;
+    if (typeof container.replaceChildren === 'function') {
+      container.replaceChildren(frag);
+    } else {
+      container.innerHTML = '';
+      container.appendChild(frag);
+    }
+  }
+
+  function patchRenderedNodesInPlace(nodes, activeId) {
+    const nodeMap = new Map();
+    (nodes || []).forEach(n => {
+      const id = n.id || n.ID || '';
+      if (id) nodeMap.set(id, n);
+    });
+
+    document.querySelectorAll('.node-item[data-id]').forEach(item => {
+      const id = item.dataset.id || '';
+      const node = nodeMap.get(id);
+      if (!node) return;
+      const nodeProto = (node.protocol || node.Protocol || 'vless').toLowerCase();
+      const unsupportedOnXray = (currentEngine === 'xray' && !XRAY_SUPPORTED_PROTOS.has(nodeProto));
+      const isActive = !!(id && id === activeId);
+
+      item.classList.toggle('is-active', isActive);
+      item.classList.toggle('is-engine-unsupported', unsupportedOnXray);
+
+      const radio = item.querySelector('.active-radio');
+      if (radio) {
+        radio.title = unsupportedOnXray ? 'Xray 不支持此协议' : (isActive ? '当前使用中' : '选择节点');
+      }
+
+      const right = item.querySelector('.node-right');
+      if (!right) return;
+
+      const oldTag = right.querySelector('.latency-tag');
+      if (oldTag) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = buildNodeLatencyHTML(node);
+        const newTag = tmp.firstElementChild;
+        if (newTag && (oldTag.className !== newTag.className || oldTag.textContent !== newTag.textContent || oldTag.title !== newTag.title)) {
+          oldTag.replaceWith(newTag);
+        }
+      }
+
+      const inUseEl = right.querySelector('.in-use-tag');
+      const selectBtn = right.querySelector('.btn-select');
+      if (isActive) {
+        if (selectBtn) {
+          const span = document.createElement('span');
+          span.className = 'in-use-tag';
+          span.textContent = '使用中';
+          selectBtn.replaceWith(span);
+        }
+      } else {
+        if (inUseEl) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'node-btn btn-select';
+          btn.dataset.id = id;
+          btn.textContent = '使用';
+          if (unsupportedOnXray) btn.disabled = true;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectNode(id);
+          });
+          inUseEl.replaceWith(btn);
+        } else if (selectBtn) {
+          selectBtn.disabled = unsupportedOnXray;
+        }
+      }
+    });
+
+    document.querySelectorAll('.sub-folder-card[data-sub-id]').forEach(card => {
+      const hasActive = !!card.querySelector('.node-item.is-active');
+      card.classList.toggle('has-active', hasActive);
+      const titleRow = card.querySelector('.sub-folder-title-row');
+      if (!titleRow) return;
+      const badge = titleRow.querySelector('.sub-active-badge');
+      if (hasActive && !badge) {
+        const span = document.createElement('span');
+        span.className = 'sub-active-badge';
+        span.textContent = '使用中';
+        const renameBtn = titleRow.querySelector('.btn-sub-rename');
+        if (renameBtn && renameBtn.nextSibling) {
+          titleRow.insertBefore(span, renameBtn.nextSibling);
+        } else {
+          titleRow.appendChild(span);
+        }
+      } else if (!hasActive && badge) {
+        badge.remove();
+      }
+    });
+  }
+
   function renderNodeList(nodes, activeId, subURL, subUpdatedAt, subscriptions) {
     if (nodeCountEl) nodeCountEl.textContent = String((nodes || []).length);
     const subNodes = (nodes || []).filter(n => n.source === 'subscription');
@@ -1093,10 +1217,35 @@
 
     const filtering = hasActiveFilter();
     const targetSubContainer = subFoldersContainer || subNodesContainer;
+    const nextStructureSig = buildNodeListStructureSig(nodes, subsList, filtering, subURL, subUpdatedAt);
+    if (lastNodeListStructureSig && nextStructureSig === lastNodeListStructureSig && !isDraggingSub) {
+      patchRenderedNodesInPlace(nodes, activeId);
+      return;
+    }
+    lastNodeListStructureSig = nextStructureSig;
+
+    // 发生结构变化需要重建时，记录页面与各滚动容器的滚动条位置，并在原子替换后精确恢复
+    const savedWinX = window.scrollX;
+    const savedWinY = window.scrollY;
+    const savedFolderScroll = new Map();
+    if (targetSubContainer) {
+      targetSubContainer.querySelectorAll('.sub-folder-card[data-sub-id]').forEach(card => {
+        const body = card.querySelector('.sub-folder-body');
+        if (body && body.scrollTop > 0) {
+          savedFolderScroll.set(card.dataset.subId, body.scrollTop);
+        }
+      });
+    }
+    const savedCustomScroll = customNodesContainer ? customNodesContainer.scrollTop : 0;
+    const savedNodesScroll = nodesContainer ? nodesContainer.scrollTop : 0;
+
     if (targetSubContainer && !isDraggingSub) {
-      targetSubContainer.innerHTML = '';
+      const subFrag = document.createDocumentFragment();
       if (subsList.length === 0 && subNodes.length === 0) {
-        targetSubContainer.innerHTML = '<div class="empty-nodes">暂无订阅</div>';
+        const empty = document.createElement('div');
+        empty.className = 'empty-nodes';
+        empty.textContent = '暂无订阅';
+        subFrag.appendChild(empty);
       } else if (subsList.length > 0) {
         let renderedCount = 0;
         subsList.forEach(sub => {
@@ -1104,44 +1253,74 @@
           const filtered = filtering ? rawSubNodes.filter(nodeMatchesFilters) : rawSubNodes;
           if (filtering && filtered.length === 0) return;
           renderedCount++;
-          targetSubContainer.appendChild(renderSubFolderCard(sub, filtered, rawSubNodes.length, activeId, filtering));
+          subFrag.appendChild(renderSubFolderCard(sub, filtered, rawSubNodes.length, activeId, filtering));
         });
         const orphanNodes = subNodes.filter(n => n.sub_id && !subsList.some(s => s.id === n.sub_id));
         if (orphanNodes.length > 0) {
           const filteredOrphans = filtering ? orphanNodes.filter(nodeMatchesFilters) : orphanNodes;
           if (!filtering || filteredOrphans.length > 0) {
             renderedCount++;
-            targetSubContainer.appendChild(renderSubFolderCard({ id: 'orphan', name: '其他订阅', url: '', updated_at: '' }, filteredOrphans, orphanNodes.length, activeId, filtering));
+            subFrag.appendChild(renderSubFolderCard({ id: 'orphan', name: '其他订阅', url: '', updated_at: '' }, filteredOrphans, orphanNodes.length, activeId, filtering));
           }
         }
         if (filtering && renderedCount === 0) {
-          targetSubContainer.innerHTML = '<div class="empty-nodes">无匹配节点</div>';
+          const empty = document.createElement('div');
+          empty.className = 'empty-nodes';
+          empty.textContent = '无匹配节点';
+          subFrag.appendChild(empty);
         }
       } else {
         const filteredLegacy = filtering ? subNodes.filter(nodeMatchesFilters) : subNodes;
         if (filtering && filteredLegacy.length === 0) {
-          targetSubContainer.innerHTML = '<div class="empty-nodes">无匹配节点</div>';
+          const empty = document.createElement('div');
+          empty.className = 'empty-nodes';
+          empty.textContent = '无匹配节点';
+          subFrag.appendChild(empty);
         } else {
-          targetSubContainer.appendChild(renderSubFolderCard({ id: 'legacy-sub', name: '默认订阅', url: subURL || '', updated_at: subUpdatedAt || '' }, filteredLegacy, subNodes.length, activeId, filtering));
+          subFrag.appendChild(renderSubFolderCard({ id: 'legacy-sub', name: '默认订阅', url: subURL || '', updated_at: subUpdatedAt || '' }, filteredLegacy, subNodes.length, activeId, filtering));
         }
+      }
+      replaceContainerWithFrag(targetSubContainer, subFrag);
+      if (savedFolderScroll.size > 0) {
+        targetSubContainer.querySelectorAll('.sub-folder-card[data-sub-id]').forEach(card => {
+          const st = savedFolderScroll.get(card.dataset.subId);
+          if (st > 0) {
+            const body = card.querySelector('.sub-folder-body');
+            if (body) body.scrollTop = st;
+          }
+        });
       }
     }
 
     if (customNodesContainer) {
-      customNodesContainer.innerHTML = '';
+      const customFrag = document.createDocumentFragment();
       const filteredCustom = filtering ? customNodes.filter(nodeMatchesFilters) : customNodes;
       if (customNodes.length === 0) {
-        customNodesContainer.innerHTML = '<div class="empty-nodes">暂无自定义节点</div>';
+        const empty = document.createElement('div');
+        empty.className = 'empty-nodes';
+        empty.textContent = '暂无自定义节点';
+        customFrag.appendChild(empty);
       } else if (filteredCustom.length === 0) {
-        customNodesContainer.innerHTML = '<div class="empty-nodes">无匹配节点</div>';
+        const empty = document.createElement('div');
+        empty.className = 'empty-nodes';
+        empty.textContent = '无匹配节点';
+        customFrag.appendChild(empty);
       } else {
-        filteredCustom.forEach(node => customNodesContainer.appendChild(createNodeItem(node, activeId, currentCategory === 'all')));
+        filteredCustom.forEach(node => customFrag.appendChild(createNodeItem(node, activeId, currentCategory === 'all')));
       }
+      replaceContainerWithFrag(customNodesContainer, customFrag);
+      if (savedCustomScroll > 0) customNodesContainer.scrollTop = savedCustomScroll;
     }
 
     if (nodesContainer) {
-      nodesContainer.innerHTML = '';
-      (nodes || []).forEach(node => nodesContainer.appendChild(createNodeItem(node, activeId, true)));
+      const nodesFrag = document.createDocumentFragment();
+      (nodes || []).forEach(node => nodesFrag.appendChild(createNodeItem(node, activeId, true)));
+      replaceContainerWithFrag(nodesContainer, nodesFrag);
+      if (savedNodesScroll > 0) nodesContainer.scrollTop = savedNodesScroll;
+    }
+
+    if (window.scrollX !== savedWinX || window.scrollY !== savedWinY) {
+      window.scrollTo(savedWinX, savedWinY);
     }
   }
 

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/immersing/SZ50_AIR/releases/tag/v2.5.1-20261207"><img src="https://img.shields.io/badge/Release-v2.5.1-blue.svg?style=flat-square" alt="Latest Release"/></a>
+  <a href="https://github.com/immersing/SZ50_AIR/releases/tag/v2.5.2-20261209"><img src="https://img.shields.io/badge/Release-v2.5.2-blue.svg?style=flat-square" alt="Latest Release"/></a>
   <img src="https://img.shields.io/badge/Platform-Unisoc%20UDX710-orange.svg?style=flat-square" alt="Platform"/>
   <img src="https://img.shields.io/badge/Arch-ARM64%20(A55%20Dual--Core)-green.svg?style=flat-square" alt="Architecture"/>
   <img src="https://img.shields.io/badge/Engine-Xray%20%2B%20sing--box-brightgreen.svg?style=flat-square" alt="Dual Core Engine"/>
@@ -34,11 +34,11 @@
 | 模块 | 特性亮点 | 技术说明 |
 | :--- | :--- | :--- |
 | 🚀 **透明代理与分流** | **免配置入网代理**<br>7 视图置顶导航 + 流量运行拓扑 | 基于 iptables PREROUTING 劫持 TCP 12345 端口与 1054 DNS；顶部选择栏集成 7 个独立视图与 `IP Connectivity / IP Quality` 快捷入口，内置补全的国内主流 App/CDN 域名及云厂商直连网段，支持排除名单、`bypass_cn`、局域网混合入口（`:10808`）、QUIC 收口与 TCP / HTTP 204 穿透双测速。 |
-| 🛡️ **双核心协同调度** | **Xray-core + sing-box 1.13.21**<br>单页热切与 RSS 内存守卫 | 支持 **Xray-core**（60MB 阈值、多 IP 排序防漂移）与 **sing-box**（70MB 阈值、AnyTLS/Hy2、`URLTest` 自动容灾）；Linux 4.14 `TCPMSS` 钳制保障满速吞吐。 |
+| 🛡️ **双核心协同调度** | **Xray-core + sing-box 1.13.21**<br>零回环铁闸 + `GOMEMLIMIT` 调优 | 支持 **Xray-core**（`GOMEMLIMIT=36MiB`、60MB 熔断）与 **sing-box**（`GOMEMLIMIT=48MiB`、70MB 熔断、AnyTLS/Hy2）；采用 `/proc/net/tcp*` 零连接端口检测并在双核注入 `redirect` 防 `12345` 回环铁闸，配合 Linux 4.14 `TCPMSS` 与 `nf_conntrack` 超时调优根除自连风暴。 |
 | 🌐 **智能 IPv6 优化** | **终结双栈超时卡顿**<br>保留完整 IPv6 协议栈 | FORWARD 链对失效蜂窝 IPv6 DNS 秒级回退（0.01ms ICMPv6 快速拒止），彻底消灭移动终端 7.2 秒超时死锁，B站/淘宝 0.4s 秒开。 |
 | 🔌 **USB 多模式热切换** | **多平台即插即用**<br>免重启快速切换 + ADB 提醒 | 适配 **RNDIS**（Windows 极速免驱）、**NCM**（Win11/macOS/Linux）、**ECM**（macOS/Linux）及 **MBIM** 直通，切回自动自愈 `sprdrild` 与网桥。 |
-| 📡 **射频重构与 SIM 接管** | **官方序列锁频/切卡**<br>彻底消除切卡红灯断网 | 逆向原厂 `8080` 与 `traffic.cgi`，由 `at_engine` + `oFono` 接管锁频/锁小区/切卡/4G5G 切换，自动重激活数据上下文；去除虚假邻区上报。 |
-| 📊 **平滑流动数据看板** | **硬件加速流动画**<br>零 fork 直读 `/proc` 统计 | 实时折线图采用 CSS `translateX` 硬件加速流动推移，动态识别 USB 真实 MAC，消除高频外部 `pidof/pgrep` 开销。 |
+| 📡 **射频重构与 SIM 接管** | **官方序列锁频/切卡**<br>`[CellHeal]` 双卡开机/切卡拨号自愈 | 逆向原厂 `8080` 与 `traffic.cgi`，切卡序列补全 `AT+SFUN=5` 协议栈恢复与 18s 轮询拨号；新增 20s 节流 `[CellHeal]` 自动破解原厂 `connmand` 卡死 `association` 导致的开机双红灯无网。 |
+| 📊 **平滑流动看板与极速 WebUI** | **内存 Gzip + 节点零闪烁保位**<br>后台空闲按需降频 + Flash 护盘 | 前端内嵌静态资源启用一次压缩驻留内存 Gzip（传输减 ~75%）与 7 天版本强缓存，节点列表支持结构签名原地刷新不跳顶；无人浏览后台自动降频 `traffic.cgi`/采样并收敛 10 分钟写盘，日志移入内存盘 512KB 自动截断彻底止血 Flash 刷写。 |
 | 🔋 **智能电池与前置温控** | **回滞断充 + 高温提前降温**<br>防鼓包与防过热断网 | 支持电量回滞断充保护；新增 `48°C(电池)/60°C(SoC)` 前置暂停充电协同，并适度放宽系统过热降频/断网死线，UI 实时显示温控状态。 |
 | 💡 **全量接管 LED 与按键** | **替代原厂 `/sbin/test`**<br>0 僵尸进程 + 客制交互 | 停用原厂 `/sbin/test`；由 Go 独立驱动 13 路 LED（4G/5G/充电闪烁/代理黄灯常亮/夜间熄灯）与 `EVIOCGRAB` 按键（单按休眠、三击切代理、长按关机）。 |
 | 🛡️ **Wi-Fi 隔离与双核分流** | **访客隔离 + 连接数解锁**<br>IRQ/RPS 双核均衡 | 支持 `4–16` 台最大连接数调整与无线访客隔离（禁访后台与互访）；修正高频 IRQ 绑核（`24`→CPU0，`30/103`→CPU1）与全网口双核 RPS 分流。 |
@@ -201,7 +201,7 @@ adb shell "killall -9 admin-gateway 2>/dev/null; /home/root/admin-auth/supervise
 
 ## 📚 详细文档导航
 
-- 📋 [**更新报告 (更新报告.md)**](更新报告.md) —— v2.4.0、v2.3.0、v2.2.0、v2.1.0 与 v2.0.0 核心改动、性能指标实测对比与避坑总结。
+- 📋 [**更新报告 (更新报告.md)**](docs/更新报告.md) —— v2.5.2、v2.5.1、v2.5.0、v2.4.0、v2.3.0、v2.2.0、v2.1.0 与 v2.0.0 核心改动、性能指标实测对比与避坑总结。
 - 🛠️ [**排错与自愈手册 (TROUBLESHOOTING.md)**](docs/TROUBLESHOOTING.md) —— 深入剖析 209MB 内存路由器 OOM、DNS 劫持超时、进程看门狗等异常排障方案。
 - 📜 [**完整历史演进记录 (CHANGELOG_FULL.md)**](docs/CHANGELOG_FULL.md) —— 包含 1180 余行从项目初创至今的所有底层击穿技术细节全量记录。
 

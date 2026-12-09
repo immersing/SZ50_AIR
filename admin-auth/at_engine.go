@@ -6,7 +6,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/ioutil"
+	"log"
 	"net/http"
+	"os"
 	"os/exec"
 	"regexp"
 	"strconv"
@@ -651,7 +653,7 @@ func (e *ATEngine) execRadioSequence(cmds []string) (string, error) {
 	return lastOut, firstErr
 }
 
-// syncOfonoDataConnection 触发 oFono 刷新 Modem Online 与数据上下文，恢复蜂窝拨号
+// syncOfonoDataConnection 触发 oFono 刷新 Modem Online 与数据上下文，并轮询等待蜂窝拨号获取 IP
 func syncOfonoDataConnection() {
 	time.Sleep(1500 * time.Millisecond)
 	runDbus := func(args ...string) {
@@ -659,14 +661,97 @@ func syncOfonoDataConnection() {
 		defer cancel()
 		_ = exec.CommandContext(ctx, "dbus-send", args...).Run()
 	}
+	// 单通模式下先释放 /ril_1 占用，避免抢占或阻塞 /ril_0 上线
+	runDbus("--system", "--print-reply", "--dest=org.ofono", "/ril_1",
+		"org.ofono.Modem.SetProperty", "string:Online", "variant:boolean:false")
+	time.Sleep(300 * time.Millisecond)
 	runDbus("--system", "--print-reply", "--dest=org.ofono", "/ril_0",
 		"org.ofono.Modem.SetProperty", "string:Online", "variant:boolean:false")
 	time.Sleep(800 * time.Millisecond)
 	runDbus("--system", "--print-reply", "--dest=org.ofono", "/ril_0",
 		"org.ofono.Modem.SetProperty", "string:Online", "variant:boolean:true")
-	time.Sleep(4 * time.Second)
-	runDbus("--system", "--print-reply", "--dest=org.ofono", "/ril_0/context1",
-		"org.ofono.ConnectionContext.SetProperty", "string:Active", "variant:boolean:true")
+
+	// 切卡或重置射频后搜网通常需要 6~15 秒，轮询尝试激活 context1 直至拿到 IP
+	for i := 0; i < 6; i++ {
+		time.Sleep(3 * time.Second)
+		if hasIfaceIPv4("sipa_eth0") {
+			return
+		}
+		runDbus("--system", "--print-reply", "--dest=org.ofono", "/ril_0/context1",
+			"org.ofono.ConnectionContext.SetProperty", "string:Active", "variant:boolean:true")
+	}
+}
+
+func isFlightModeActive() bool {
+	b, err := os.ReadFile("/webui/traffic.ini")
+	if err != nil {
+		return false
+	}
+	for _, line := range strings.Split(string(b), "\n") {
+		if strings.TrimSpace(line) == "feixing=1" {
+			return true
+		}
+	}
+	return false
+}
+
+// healCellularDataIfNeeded 在非飞行模式且 sipa_eth0 无 IP 时检查卡槽、射频与 oFono 拨号状态并自动恢复
+func healCellularDataIfNeeded() {
+	if isFlightModeActive() || hasIfaceIPv4("sipa_eth0") {
+		return
+	}
+	dbusOutput := func(args ...string) (string, error) {
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		out, err := exec.CommandContext(ctx, "dbus-send", args...).Output()
+		return string(out), err
+	}
+
+	// 仅在 /ril_0 确认插卡就绪时才执行自愈，避免无卡空槽频繁触发
+	simOut, err := dbusOutput("--system", "--print-reply", "--dest=org.ofono", "/ril_0",
+		"org.ofono.SimManager.GetProperties")
+	if err != nil || !strings.Contains(simOut, "\"Present\"") {
+		return
+	}
+	// 检查 Present 是否为 true（剔除空白后匹配 boolean true）
+	simCompact := strings.Join(strings.Fields(simOut), " ")
+	if !strings.Contains(simCompact, "\"Present\" variant boolean true") {
+		return
+	}
+
+	// 若 /ril_0 离线则释放 /ril_1 并上线 /ril_0
+	modemOut, err := dbusOutput("--system", "--print-reply", "--dest=org.ofono", "/ril_0",
+		"org.ofono.Modem.GetProperties")
+	if err == nil {
+		modemCompact := strings.Join(strings.Fields(modemOut), " ")
+		if strings.Contains(modemCompact, "\"Online\" variant boolean false") {
+			log.Printf("[CellHeal] /ril_0 is offline while SIM present, restoring Online=true")
+			_, _ = dbusOutput("--system", "--print-reply", "--dest=org.ofono", "/ril_1",
+				"org.ofono.Modem.SetProperty", "string:Online", "variant:boolean:false")
+			_, _ = dbusOutput("--system", "--print-reply", "--dest=org.ofono", "/ril_0",
+				"org.ofono.Modem.SetProperty", "string:Online", "variant:boolean:true")
+		}
+	}
+
+	// 若基带射频停留在 CFUN: 0，补发 SFUN=5 + CFUN=1 唤醒
+	if cfunOut, err := atEngine.ExecAT("AT+CFUN?"); err == nil && strings.Contains(cfunOut, "+CFUN: 0") {
+		log.Printf("[CellHeal] Modem is in +CFUN: 0, waking up via SFUN=5 + CFUN=1")
+		_, _ = atEngine.ExecAT("AT+SFUN=5")
+		_, _ = atEngine.ExecAT("AT+CFUN=1")
+		time.Sleep(3 * time.Second)
+	}
+
+	// 若已附着但 connman 卡在 association 导致 context1 未激活，直接激活数据上下文
+	cmOut, err := dbusOutput("--system", "--print-reply", "--dest=org.ofono", "/ril_0",
+		"org.ofono.ConnectionManager.GetProperties")
+	if err == nil {
+		cmCompact := strings.Join(strings.Fields(cmOut), " ")
+		if strings.Contains(cmCompact, "\"Attached\" variant boolean true") && !hasIfaceIPv4("sipa_eth0") {
+			log.Printf("[CellHeal] Attached=true but sipa_eth0 has no IPv4, activating /ril_0/context1")
+			_, _ = dbusOutput("--system", "--print-reply", "--dest=org.ofono", "/ril_0/context1",
+				"org.ofono.ConnectionContext.SetProperty", "string:Active", "variant:boolean:true")
+		}
+	}
 }
 
 // GetBandInfo 获取系统实时频段状态表（通过 AT+SPLBAND=0 与 AT+SPLBAND=3 真实查询）

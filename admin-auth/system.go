@@ -561,8 +561,8 @@ func (s *systemService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// 4. 设备空间深度清理 API (/air-api/system/clean)
 	if r.URL.Path == "/air-api/system/clean" {
 		if r.Method == http.MethodPost {
-			// 清理历史旧日志、轮转归档与前端残留碎片
-			_ = exec.Command("sh", "-c", "rm -f /mnt/data/yocto.log.[0-9]* /mnt/data/fy/log/* /home/root/admin-auth/*.bak* /webui/*.bak* /webui/air-devi /webui/air-devic /webui/inde /tmp/*.log; [ -f /var/volatile/admin-auth.log ] && [ $(wc -c < /var/volatile/admin-auth.log) -gt 1048576 ] && tail -n 500 /var/volatile/admin-auth.log > /var/volatile/admin-auth.log.tmp && mv /var/volatile/admin-auth.log.tmp /var/volatile/admin-auth.log || true").Run()
+			// 清理历史旧日志、截断活跃驱动日志释放 Flash 空间，并清理前端残留碎片
+			_ = exec.Command("sh", "-c", "[ -f /mnt/data/yocto.log ] && : > /mnt/data/yocto.log; rm -f /mnt/data/yocto.log.[0-9]* /mnt/data/fy/log/* /home/root/admin-auth/*.bak* /webui/*.bak* /webui/air-devi /webui/air-devic /webui/inde /tmp/*.log; [ -f /var/volatile/admin-auth.log ] && [ $(wc -c < /var/volatile/admin-auth.log) -gt 1048576 ] && tail -n 500 /var/volatile/admin-auth.log > /var/volatile/admin-auth.log.tmp && mv /var/volatile/admin-auth.log.tmp /var/volatile/admin-auth.log || true").Run()
 			_ = json.NewEncoder(w).Encode(map[string]interface{}{
 				"ok":      true,
 				"message": "已成功清理设备历史旧日志与临时文件",

@@ -185,6 +185,7 @@ type proxyManager struct {
 	dailyRecordPath   string
 	dailyProxyRecords []ProxyDayRecord
 	lastDailySave     time.Time
+	dailyDirty        bool
 
 	// 蜂窝网卡基准偏移（用于「清空统计」时对底层网卡累计流量做差值，实现真正清零）
 	cellularBasePath  string
@@ -340,9 +341,21 @@ func (m *proxyManager) recordProxyTrafficDeltaLocked(deltaRx, deltaTx uint64) {
 	if len(m.dailyProxyRecords) > 30 {
 		m.dailyProxyRecords = m.dailyProxyRecords[len(m.dailyProxyRecords)-30:]
 	}
-	if time.Since(m.lastDailySave) > 30*time.Second {
+	m.dailyDirty = true
+	if !found || m.lastDailySave.IsZero() || time.Since(m.lastDailySave) >= 10*time.Minute {
 		m.saveDailyRecordsLocked()
 		m.lastDailySave = time.Now()
+		m.dailyDirty = false
+	}
+}
+
+func (m *proxyManager) flushDailyRecords() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.dailyDirty {
+		m.saveDailyRecordsLocked()
+		m.lastDailySave = time.Now()
+		m.dailyDirty = false
 	}
 }
 
@@ -716,7 +729,7 @@ func (m *proxyManager) ipv6UDPBlocked() bool {
 func (m *proxyManager) saveState() error {
 	m.syncActiveNodeFieldsLocked()
 	m.state.UpdatedAt = time.Now()
-	data, err := json.MarshalIndent(m.state, "", "  ")
+	data, err := json.Marshal(m.state)
 	if err != nil {
 		return err
 	}
@@ -1363,8 +1376,36 @@ func cloneShallowMap(src map[string]interface{}) map[string]interface{} {
 	return dst
 }
 
-// localPortOpen 探测本机回环端口是否有进程监听（sing-box 入口就绪判定用）
+// isProcTCPListening 通过读取 Linux /proc/net/tcp 与 /proc/net/tcp6 零连接检测端口是否处于 LISTEN(0A) 状态
+// 返回 (listening, procSupported)，严禁向 redirect 透明代理端口发起裸 TCP 探测以免引发 SO_ORIGINAL_DST 自连风暴
+func isProcTCPListening(port int) (bool, bool) {
+	suffix := fmt.Sprintf(":%04X", port)
+	supported := false
+	for _, procPath := range []string{"/proc/net/tcp", "/proc/net/tcp6"} {
+		data, err := os.ReadFile(procPath)
+		if err != nil {
+			continue
+		}
+		supported = true
+		lines := strings.Split(string(data), "\n")
+		for i := 1; i < len(lines); i++ {
+			fields := strings.Fields(lines[i])
+			if len(fields) >= 4 && fields[3] == "0A" && strings.HasSuffix(strings.ToUpper(fields[1]), suffix) {
+				return true, true
+			}
+		}
+	}
+	return false, supported
+}
+
+// localPortOpen 探测本机端口是否有进程监听（Linux 下走 /proc/net/tcp* 零连接检查，杜绝触发 redirect-in 回环）
 func localPortOpen(port int) bool {
+	if listening, supported := isProcTCPListening(port); supported {
+		return listening
+	}
+	if port == proxyTCPPort {
+		return false
+	}
 	conn, err := net.DialTimeout("tcp", fmt.Sprintf("127.0.0.1:%d", port), 200*time.Millisecond)
 	if err != nil {
 		return false
@@ -1626,15 +1667,15 @@ func (m *proxyManager) applyLocked() error {
 		startCmd := exec.Command("/sbin/start-stop-daemon", "-S", "-b", "-m", "-p", pidPath, "-x", binPath, "--", "run", "-c", m.configPath)
 		if engine == "singbox" {
 			startCmd.Env = append(os.Environ(),
-				"GOGC=10",
-				"GOMEMLIMIT=26MiB",
+				"GOGC=20",
+				"GOMEMLIMIT=48MiB",
 				"GOMAXPROCS=2",
 				"GODEBUG=madvdontneed=1",
 			)
 		} else {
 			startCmd.Env = append(os.Environ(),
-				"GOGC=10",
-				"GOMEMLIMIT=20MiB",
+				"GOGC=20",
+				"GOMEMLIMIT=36MiB",
 				"GOMAXPROCS=2",
 				"GODEBUG=madvdontneed=1",
 				"XRAY_RAY_BUFFER_SIZE=4",
@@ -2047,8 +2088,8 @@ func (m *proxyManager) probeRealHTTPDelays(nodes []ProxyNode) map[string]int {
 		ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
 		cmd := exec.CommandContext(ctx, bin, "run", "-c", tmpPath)
 		cmd.Env = append(os.Environ(),
-			"GOGC=10",
-			"GOMEMLIMIT=20MiB",
+			"GOGC=20",
+			"GOMEMLIMIT=28MiB",
 			"GOMAXPROCS=2",
 			"GODEBUG=madvdontneed=1",
 		)
@@ -2332,9 +2373,19 @@ func (m *proxyManager) speedSamplerLoop() {
 	defer ticker.Stop()
 
 	tickCount := 0
+	idleSkip := 0
 	for range ticker.C {
 		if systemManager == nil || !systemManager.shouldPauseAllPolling() {
-			m.sampleSpeed()
+			if isWebUIActive(30 * time.Second) {
+				idleSkip = 0
+				m.sampleSpeed()
+			} else {
+				idleSkip++
+				if idleSkip >= 5 {
+					idleSkip = 0
+					m.sampleSpeed()
+				}
+			}
 		}
 		tickCount++
 		if tickCount >= 5 {

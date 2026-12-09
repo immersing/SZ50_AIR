@@ -13,16 +13,18 @@ import (
 
 // BridgeManager 负责通过 Linux 原生 Netlink 事件驱动与网桥自愈，彻底替代每 3 秒死循环轮询脚本
 type BridgeManager struct {
-	mu           sync.Mutex
-	monitoredIfs []string
-	bridgeName   string
-	stopCh       chan struct{}
+	mu               sync.Mutex
+	monitoredIfs     []string
+	bridgeName       string
+	stopCh           chan struct{}
+	unsupportedUntil map[string]time.Time
 }
 
 var bridgeManager = &BridgeManager{
-	monitoredIfs: []string{"wlan0", "usb0", "sipa_usb0"},
-	bridgeName:   "tether",
-	stopCh:       make(chan struct{}),
+	monitoredIfs:     []string{"wlan0", "usb0", "sipa_usb0"},
+	bridgeName:       "tether",
+	stopCh:           make(chan struct{}),
+	unsupportedUntil: make(map[string]time.Time),
 }
 
 // isInterfaceInBridge 检查接口是否已加入 tether 网桥
@@ -49,8 +51,14 @@ func (m *BridgeManager) addInterfaceToBridge(ifname string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	// 再次检查避免重复添加
+	// 再次检查避免重复添加或网桥尚未创建
 	if m.isInterfaceInBridge(ifname) {
+		return nil
+	}
+	if _, err := os.Stat("/sys/class/net/" + m.bridgeName + "/bridge"); err != nil {
+		return nil
+	}
+	if until, ok := m.unsupportedUntil[ifname]; ok && time.Now().Before(until) {
 		return nil
 	}
 
@@ -58,22 +66,37 @@ func (m *BridgeManager) addInterfaceToBridge(ifname string) error {
 	c := exec.Command("brctl", "addif", m.bridgeName, ifname)
 	out, err := c.CombinedOutput()
 	if err != nil {
-		return fmt.Errorf("brctl addif error: %v, out: %s", err, string(out))
+		outStr := string(out)
+		if strings.Contains(outStr, "Operation not supported") || strings.Contains(outStr, "does not exist") {
+			m.unsupportedUntil[ifname] = time.Now().Add(60 * time.Second)
+		}
+		return fmt.Errorf("brctl addif error: %v, out: %s", err, outStr)
 	}
+	delete(m.unsupportedUntil, ifname)
 	return nil
 }
 
 // reconcileAll 检查并自愈所有监控接口，返回是否实际执行过网桥修复
 func (m *BridgeManager) reconcileAll() bool {
+	if _, err := os.Stat("/sys/class/net/" + m.bridgeName + "/bridge"); err != nil {
+		return false
+	}
 	healed := false
+	now := time.Now()
 	for _, ifname := range m.monitoredIfs {
 		// 检查接口是否存在
 		if _, err := os.Stat("/sys/class/net/" + ifname); err == nil {
 			if !m.isInterfaceInBridge(ifname) {
+				m.mu.Lock()
+				backoff := now.Before(m.unsupportedUntil[ifname])
+				m.mu.Unlock()
+				if backoff {
+					continue
+				}
 				log.Printf("[NetlinkBridge] Interface %s is missing from %s, auto-healing...", ifname, m.bridgeName)
 				if err := m.addInterfaceToBridge(ifname); err != nil {
 					log.Printf("[NetlinkBridge] Failed to add %s to %s: %v", ifname, m.bridgeName, err)
-				} else {
+				} else if m.isInterfaceInBridge(ifname) {
 					healed = true
 				}
 			}

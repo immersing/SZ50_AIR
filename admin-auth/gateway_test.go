@@ -1,5 +1,5 @@
 package main
-import("io";"net/http";"net/http/httptest";"strings";"testing";"time")
+import("compress/gzip";"io";"net/http";"net/http/httptest";"strings";"testing";"time")
 func TestAuthenticationBoundary(t *testing.T){
  calls:=0
  upstream:=httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){calls++;if r.Header.Get("Authorization")!="" {t.Error("credentials forwarded")};w.Write([]byte("backend"))}));defer upstream.Close()
@@ -146,5 +146,58 @@ func TestBandMaskCodecMatchesOfficial8080(t *testing.T){
  tdd,fdd,nr0,nr2,enabled:=encodeBandMasks(body)
  if tdd!=482 || fdd!=149 || nr0!=0x201 || nr2!=0x110 || enabled==0{
   t.Fatalf("roundtrip mismatch: tdd=%d fdd=%d nr0=%#x nr2=%#x enabled=%d",tdd,fdd,nr0,nr2,enabled)
+ }
+}
+
+func TestRedirectAntiLoopAndStaticGzip(t *testing.T){
+ // 1. 验证 sing-box 配置包含 redirect-in 防回环阻断铁闸，且第 0 条仍是 dns-in hijack-dns
+ sbCfg:=buildSingBoxConfig(&ParsedOutbound{Config:map[string]interface{}{"tag":"proxy","type":"direct"}},"bypass_cn",nil,false)
+ routeMap,_:=sbCfg["route"].(map[string]interface{})
+ sbRules,_:=routeMap["rules"].([]map[string]interface{})
+ if len(sbRules)<3 || sbRules[0]["action"]!="hijack-dns"{
+  t.Fatalf("expected first sing-box rule hijack-dns, got %+v",sbRules)
+ }
+ foundLoopReject:=false
+ for _,rl:=range sbRules{
+  if rl["action"]=="reject"{
+   if inbs,ok:=rl["inbound"].([]string);ok && len(inbs)==1 && inbs[0]=="redirect-in"{
+    foundLoopReject=true
+   }
+  }
+ }
+ if !foundLoopReject{t.Fatalf("missing sing-box redirect-in anti-loop reject rule")}
+
+ // 2. 验证 Xray 配置包含 transparent-tcp 防回环 block 规则
+ xrCfg:=buildXrayConfig(&ParsedOutbound{XrayConfig:map[string]interface{}{"tag":"proxy","protocol":"freedom"}},"bypass_cn",nil,false)
+ xrRouting,_:=xrCfg["routing"].(map[string]interface{})
+ xrRules,_:=xrRouting["rules"].([]map[string]interface{})
+ foundXrBlock:=false
+ for _,rl:=range xrRules{
+  if rl["outboundTag"]=="block"{
+   if inbs,ok:=rl["inboundTag"].([]string);ok && len(inbs)==1 && inbs[0]=="transparent-tcp"{
+    foundXrBlock=true
+   }
+  }
+ }
+ if !foundXrBlock{t.Fatalf("missing xray transparent-tcp anti-loop block rule")}
+
+ // 3. 验证内嵌静态资源透明 Gzip 压缩与带版本号强缓存头
+ req:=httptest.NewRequest("GET","/air-proxy.js?v=6.7",nil)
+ req.Header.Set("Accept-Encoding","gzip, deflate")
+ rec:=httptest.NewRecorder()
+ serveEmbeddedStatic(rec,req)
+ if rec.Code!=200{t.Fatalf("expected 200, got %d",rec.Code)}
+ if rec.Header().Get("Content-Encoding")!="gzip"{
+  t.Fatalf("expected Content-Encoding=gzip, got %q",rec.Header().Get("Content-Encoding"))
+ }
+ if !strings.Contains(rec.Header().Get("Cache-Control"),"max-age=604800"){
+  t.Fatalf("expected versioned asset long cache, got %q",rec.Header().Get("Cache-Control"))
+ }
+ gzr,err:=gzip.NewReader(rec.Body)
+ if err!=nil{t.Fatalf("gzip reader failed: %v",err)}
+ defer gzr.Close()
+ plain,err:=io.ReadAll(gzr)
+ if err!=nil || !strings.Contains(string(plain),"patchRenderedNodesInPlace"){
+  t.Fatalf("decompressed content mismatch, err=%v len=%d",err,len(plain))
  }
 }

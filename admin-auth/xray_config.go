@@ -283,6 +283,22 @@ func buildXrayConfigWithOptions(outbound *ParsedOutbound, chainOutbound *ParsedO
 			"outboundTag": "proxy",
 		})
 	}
+	// 防回环铁闸：严禁透明重定向入口将裸回环连接或自身端口转发至 direct 造成无限自连风暴
+	rules = append(rules,
+		map[string]interface{}{
+			"type":        "field",
+			"inboundTag":  []string{"transparent-tcp"},
+			"ip":          []string{"127.0.0.0/8", "::1/128"},
+			"outboundTag": "block",
+		},
+		map[string]interface{}{
+			"type":        "field",
+			"inboundTag":  []string{"transparent-tcp"},
+			"port":        fmt.Sprintf("%d", proxyTCPPort),
+			"ip":          privateCIDRs,
+			"outboundTag": "block",
+		},
+	)
 	rules = append(rules, map[string]interface{}{
 		"type":        "field",
 		"ip":          privateCIDRs,

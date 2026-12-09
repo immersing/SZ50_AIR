@@ -8,6 +8,19 @@ if ! lsmod | grep -q sprdwl_ng; then
 fi
 (connmanctl disable offline; connmanctl enable wifi; connmanctl enable cellular) </dev/null >/dev/null 2>&1 &
 
+# 209MB RAM 网关协议栈调优：加快断开连接的 conntrack 回收，压低内核 SUnreclaim Slab 占用
+for KV in \
+    "net/netfilter/nf_conntrack_tcp_timeout_established=1800" \
+    "net/netfilter/nf_conntrack_tcp_timeout_time_wait=30" \
+    "net/netfilter/nf_conntrack_tcp_timeout_close_wait=30" \
+    "net/netfilter/nf_conntrack_tcp_timeout_fin_wait=30" \
+    "net/ipv4/tcp_fin_timeout=30" \
+    "net/ipv4/tcp_tw_reuse=1"; do
+    P="/proc/sys/${KV%=*}"
+    V="${KV#*=}"
+    [ -w "$P" ] && echo "$V" > "$P" 2>/dev/null || true
+done
+
 MANAGED_PORTS=80,8080,7681,9998,5555,18080,18081,17681,19998,1054,12345
 # Filter originals even if redirection or the authentication process fails.
 for FW in iptables ip6tables; do

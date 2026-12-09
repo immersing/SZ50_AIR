@@ -1,8 +1,8 @@
 #!/bin/sh
 
 # 嵌入式 209MB 内存路由器专用 Go 运行时优化：
-export GOGC=10
-export GOMEMLIMIT=20MiB
+export GOGC=20
+export GOMEMLIMIT=24MiB
 export GOMAXPROCS=2
 export GODEBUG=madvdontneed=1
 
@@ -38,8 +38,35 @@ check_proxy_memory() {
     done
 }
 
+apply_conntrack_tuning() {
+    est="/proc/sys/net/netfilter/nf_conntrack_tcp_timeout_established"
+    if [ -w "$est" ] && [ "$(cat "$est" 2>/dev/null)" != "1800" ]; then
+        echo 1800 > "$est" 2>/dev/null || true
+        echo 30 > /proc/sys/net/netfilter/nf_conntrack_tcp_timeout_time_wait 2>/dev/null || true
+        echo 30 > /proc/sys/net/netfilter/nf_conntrack_tcp_timeout_close_wait 2>/dev/null || true
+        echo 30 > /proc/sys/net/netfilter/nf_conntrack_tcp_timeout_fin_wait 2>/dev/null || true
+        echo 30 > /proc/sys/net/ipv4/tcp_fin_timeout 2>/dev/null || true
+        echo 1 > /proc/sys/net/ipv4/tcp_tw_reuse 2>/dev/null || true
+    fi
+}
+
+trim_tmpfs_logs() {
+    rm -f /var/volatile/yocto.log.tmp /var/volatile/cirt.log.tmp 2>/dev/null
+    for f in /var/volatile/yocto.log /var/volatile/cirt.log /var/volatile/admin-auth.log; do
+        if [ -f "$f" ]; then
+            sz=$(wc -c < "$f" 2>/dev/null || echo 0)
+            if [ -n "$sz" ] && [ "$sz" -gt 524288 ]; then
+                tail -n 200 "$f" > "${f}.cut" 2>/dev/null && cat "${f}.cut" > "$f" 2>/dev/null
+                rm -f "${f}.cut" 2>/dev/null
+            fi
+        fi
+    done
+}
+
 while true; do
     check_wifi_driver
+    apply_conntrack_tuning
+    trim_tmpfs_logs
     check_proxy_memory
 
     if ! pidof admin-gateway >/dev/null 2>&1; then

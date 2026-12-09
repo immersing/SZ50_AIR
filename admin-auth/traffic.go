@@ -867,15 +867,31 @@ func (s *trafficService) persistLocked() error {
 	return nil
 }
 
+func (s *trafficService) flushToDisk() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(s.clients) > 0 {
+		_ = s.persistLocked()
+	}
+}
+
 func (s *trafficService) start() {
 	go func() {
 		s.refresh()
 		ticker := time.NewTicker(2 * time.Second)
 		defer ticker.Stop()
+		idleSkip := 0
 		for range ticker.C {
 			if systemManager != nil && systemManager.shouldPauseAllPolling() {
 				continue
 			}
+			if !isWebUIActive(30 * time.Second) {
+				idleSkip++
+				if idleSkip < 5 {
+					continue
+				}
+			}
+			idleSkip = 0
 			s.refresh()
 		}
 	}()

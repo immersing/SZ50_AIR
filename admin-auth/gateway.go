@@ -16,11 +16,28 @@ import (
  "net/http/httputil"
  "net/url"
  "os"
+ "os/signal"
  "path/filepath"
  "strings"
  "sync"
+ "sync/atomic"
+ "syscall"
  "time"
 )
+
+var lastWebActiveUnix int64
+
+func markWebUIActive() {
+ atomic.StoreInt64(&lastWebActiveUnix, time.Now().Unix())
+}
+
+func isWebUIActive(window time.Duration) bool {
+ ts := atomic.LoadInt64(&lastWebActiveUnix)
+ if ts == 0 {
+  return false
+ }
+ return time.Since(time.Unix(ts, 0)) <= window
+}
 
 type credentials struct { Username string `json:"username"`; Password string `json:"password"` }
 
@@ -348,6 +365,7 @@ func createAuthHandler(c credentials, upstream, api string, isWebPortal bool) ht
     }
    }
   }
+  markWebUIActive()
   if strings.HasPrefix(r.URL.Path,"/air-api/whoami") {jsonReply(w,200,map[string]string{"role":role});return}
   if r.URL.Path=="/air-api/credentials" {credentialsHandler(w,r);return}
   if r.URL.Path=="/air-api/speedtest" {internetSpeed.ServeHTTP(w,r);return}
@@ -447,5 +465,10 @@ func main() {
   srv:= &http.Server{Handler:s.handler, ReadHeaderTimeout:10*time.Second,ReadTimeout:60*time.Second, IdleTimeout:30*time.Second,MaxHeaderBytes:32768}
   go func(srv *http.Server,l net.Listener){ log.Fatal(srv.Serve(l)) }(srv,s.listener)
  }
- select{}
+ sigCh := make(chan os.Signal, 1)
+ signal.Notify(sigCh, os.Interrupt, syscall.SIGTERM)
+ <-sigCh
+ proxyService.flushDailyRecords()
+ trafficStats.flushToDisk()
+ os.Exit(0)
 }

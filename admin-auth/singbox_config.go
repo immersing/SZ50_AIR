@@ -273,6 +273,9 @@ func buildSingBoxConfigWithOptions(outbound *ParsedOutbound, chainOutbound *Pars
 	// 6. 构建 Route Rules（使用 v1.13+ action: hijack-dns / sniff）
 	routeRules := []map[string]interface{}{
 		{"inbound": []string{"dns-in"}, "action": "hijack-dns"},
+		// 防回环铁闸：严禁透明重定向入口将裸回环连接或自身端口转发至 direct 造成无限自连风暴
+		{"inbound": []string{"redirect-in"}, "ip_cidr": []string{"127.0.0.0/8", "::1/128"}, "action": "reject"},
+		{"inbound": []string{"redirect-in"}, "port": proxyTCPPort, "ip_is_private": true, "action": "reject"},
 		{"action": "sniff", "timeout": "300ms"},
 		{"protocol": "dns", "action": "hijack-dns"},
 		{"ip_is_private": true, "outbound": "direct"},
