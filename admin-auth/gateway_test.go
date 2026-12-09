@@ -1,5 +1,5 @@
 package main
-import("compress/gzip";"io";"net/http";"net/http/httptest";"strings";"testing";"time")
+import("compress/gzip";"io";"net/http";"net/http/httptest";"os";"path/filepath";"strings";"testing";"time")
 func TestAuthenticationBoundary(t *testing.T){
  calls:=0
  upstream:=httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){calls++;if r.Header.Get("Authorization")!="" {t.Error("credentials forwarded")};w.Write([]byte("backend"))}));defer upstream.Close()
@@ -199,5 +199,54 @@ func TestRedirectAntiLoopAndStaticGzip(t *testing.T){
  plain,err:=io.ReadAll(gzr)
  if err!=nil || !strings.Contains(string(plain),"patchRenderedNodesInPlace"){
   t.Fatalf("decompressed content mismatch, err=%v len=%d",err,len(plain))
+ }
+}
+
+func TestProxyAuditFixes(t *testing.T){
+ // 1. 验证 global 模式下开启 DnsTunnel 不强制中国域名后缀走 dns-cn，而 bypass_cn 模式会走 dns-cn
+ stub:=&ParsedOutbound{Server:"1.2.3.4",Config:map[string]interface{}{"tag":"proxy","type":"direct"}}
+ hasCNDNSRule:=func(cfg map[string]interface{})bool{
+  dnsCfg,_:=cfg["dns"].(map[string]interface{})
+  rules,_:=dnsCfg["rules"].([]map[string]interface{})
+  for _,rl:=range rules{
+   if rl["server"]=="dns-cn"{
+    if _,ok:=rl["domain_suffix"];ok{return true}
+   }
+  }
+  return false
+ }
+ if hasCNDNSRule(buildSingBoxConfig(stub,"global",nil,true)){
+  t.Fatalf("global mode with DnsTunnel should not force China domain_suffix onto dns-cn")
+ }
+ if !hasCNDNSRule(buildSingBoxConfig(stub,"bypass_cn",nil,true)){
+  t.Fatalf("bypass_cn mode with DnsTunnel must route China domain_suffix to dns-cn")
+ }
+
+ // 2. 验证 writeFileAtomic 原子写入且无残留 .tmp 文件
+ tmpDir:=t.TempDir()
+ target:=filepath.Join(tmpDir,"state.json")
+ if err:=writeFileAtomic(target,[]byte(`{"ok":1}`),0600);err!=nil{
+  t.Fatalf("writeFileAtomic failed: %v",err)
+ }
+ if b,err:=os.ReadFile(target);err!=nil || string(b)!=`{"ok":1}`{
+  t.Fatalf("unexpected written content: %q err=%v",string(b),err)
+ }
+ if _,err:=os.Stat(target+".tmp");!os.IsNotExist(err){
+  t.Fatalf("unexpected leftover temp file")
+ }
+
+ // 3. 验证 proxy_iptables.sh 使用 RETURN 计数且 start 时不清空 AIR_PROXY_BYPASS
+ shBytes,err:=os.ReadFile("proxy_iptables.sh")
+ if err!=nil{t.Fatalf("read proxy_iptables.sh failed: %v",err)}
+ shText:=string(shBytes)
+ if !strings.Contains(shText,"AIR_PROXY_STATS -p tcp --dport 12345 -j RETURN"){
+  t.Fatalf("expected AIR_PROXY_STATS to use -j RETURN")
+ }
+ startIdx:=strings.Index(shText,"  start)")
+ stopIdx:=strings.Index(shText,"  stop)")
+ if startIdx<0 || stopIdx<=startIdx{t.Fatalf("missing start/stop block")}
+ startSec:=shText[startIdx:stopIdx]
+ if strings.Contains(startSec,"-F AIR_PROXY_BYPASS"){
+  t.Fatalf("start section must not flush AIR_PROXY_BYPASS")
  }
 }

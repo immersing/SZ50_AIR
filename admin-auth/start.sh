@@ -21,24 +21,30 @@ for KV in \
     [ -w "$P" ] && echo "$V" > "$P" 2>/dev/null || true
 done
 
-MANAGED_PORTS=80,8080,7681,9998,5555,18080,18081,17681,19998,1054,12345
+MANAGED_PORTS=80,8080,7681,9998,5555,18080,18081,17681,19998,1054,12345,10808
 # Filter originals even if redirection or the authentication process fails.
 for FW in iptables ip6tables; do
     for PORT in 80 8080 7681 9998 5555; do
         $FW -C INPUT ! -i lo -p tcp --dport "$PORT" -j DROP 2>/dev/null ||
             $FW -I INPUT 1 ! -i lo -p tcp --dport "$PORT" -j DROP
     done
-    # 透明代理与 DNS 入口仅允许本地回环与内网网桥 tether 访问
-    $FW -C INPUT ! -i lo ! -i tether -p tcp --dport 12345 -j DROP 2>/dev/null ||
-        $FW -I INPUT 1 ! -i lo ! -i tether -p tcp --dport 12345 -j DROP
-    for PROTO in tcp udp; do
-        $FW -C INPUT ! -i lo ! -i tether -p "$PROTO" --dport 1054 -j DROP 2>/dev/null ||
-            $FW -I INPUT 1 ! -i lo ! -i tether -p "$PROTO" --dport 1054 -j DROP
+    # 透明代理、局域网混合代理与 DNS 入口仅允许本地回环与内网网桥 tether 访问（使用独立链兼容 iptables 1.6.2 单 -i 限制）
+    $FW -N AIR_PORT_GUARD 2>/dev/null || true
+    $FW -F AIR_PORT_GUARD
+    $FW -A AIR_PORT_GUARD -i lo -j RETURN
+    $FW -A AIR_PORT_GUARD -i tether -j RETURN
+    for PORT in 12345 10808 1054; do
+        $FW -A AIR_PORT_GUARD -p tcp --dport "$PORT" -j DROP
     done
+    for PORT in 1054 10808; do
+        $FW -A AIR_PORT_GUARD -p udp --dport "$PORT" -j DROP
+    done
+    $FW -D INPUT -j AIR_PORT_GUARD 2>/dev/null || true
+    $FW -I INPUT 1 -j AIR_PORT_GUARD
     $FW -t mangle -C PREROUTING -i sipa_eth+ -p tcp -m addrtype --dst-type LOCAL -m multiport --dports "$MANAGED_PORTS" -j DROP 2>/dev/null ||
         $FW -t mangle -I PREROUTING 1 -i sipa_eth+ -p tcp -m addrtype --dst-type LOCAL -m multiport --dports "$MANAGED_PORTS" -j DROP
-    $FW -t mangle -C PREROUTING -i sipa_eth+ -p udp -m addrtype --dst-type LOCAL --dport 1054 -j DROP 2>/dev/null ||
-        $FW -t mangle -I PREROUTING 1 -i sipa_eth+ -p udp -m addrtype --dst-type LOCAL --dport 1054 -j DROP
+    $FW -t mangle -C PREROUTING -i sipa_eth+ -p udp -m addrtype --dst-type LOCAL -m multiport --dports 1054,10808 -j DROP 2>/dev/null ||
+        $FW -t mangle -I PREROUTING 1 -i sipa_eth+ -p udp -m addrtype --dst-type LOCAL -m multiport --dports 1054,10808 -j DROP
     for PAIR in 80:18080 8080:18081 7681:17681 9998:19998; do
         PORT=${PAIR%:*}
         TARGET=${PAIR#*:}

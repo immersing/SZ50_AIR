@@ -70,8 +70,8 @@ case "$ACTION" in
 
     iptables -w 10 -t nat -N AIR_PROXY
 
-    # (1) 单设备代理开关 OFF：整条链路（含 DNS）直接跳过，走原生直连
-    iptables -w 10 -t nat -N AIR_PROXY_BYPASS 2>/dev/null || iptables -w 10 -t nat -F AIR_PROXY_BYPASS
+    # (1) 单设备代理开关 OFF：保留现有规则不被重载清空，整条链路（含 DNS）直接跳过走原生直连
+    iptables -w 10 -t nat -N AIR_PROXY_BYPASS 2>/dev/null || true
     iptables -w 10 -t nat -A AIR_PROXY -j AIR_PROXY_BYPASS
 
     # (2) DNS 劫持 —— 必须排在私有网段 RETURN 之前
@@ -117,20 +117,19 @@ case "$ACTION" in
     iptables -w 10 -t mangle -D OUTPUT -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || true
     iptables -w 10 -t mangle -I OUTPUT 1 -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || true
 
-    # 代理上下行吞吐计数链（供速率曲线与日流量统计精准读数）
+    # 代理上下行吞吐计数链（供速率曲线与日流量统计精准读数，必须使用 RETURN 避免提前放行绕过 INPUT DROP）
     iptables -w 10 -t filter -N AIR_PROXY_STATS 2>/dev/null || true
     iptables -w 10 -t filter -F AIR_PROXY_STATS 2>/dev/null || true
     iptables -w 10 -t filter -N AIR_CLIENT_PROXY_STATS 2>/dev/null || true
-    iptables -w 10 -t filter -F AIR_CLIENT_PROXY_STATS 2>/dev/null || true
     iptables -w 10 -t filter -A AIR_PROXY_STATS -j AIR_CLIENT_PROXY_STATS
     if [ -n "$SERVER_IP" ]; then
       for ip in $SERVER_IP; do
-        iptables -w 10 -t filter -A AIR_PROXY_STATS -s "$ip" -j ACCEPT
-        iptables -w 10 -t filter -A AIR_PROXY_STATS -d "$ip" -j ACCEPT
+        iptables -w 10 -t filter -A AIR_PROXY_STATS -s "$ip" -j RETURN
+        iptables -w 10 -t filter -A AIR_PROXY_STATS -d "$ip" -j RETURN
       done
     fi
-    iptables -w 10 -t filter -A AIR_PROXY_STATS -p tcp --sport 12345 -j ACCEPT
-    iptables -w 10 -t filter -A AIR_PROXY_STATS -p tcp --dport 12345 -j ACCEPT
+    iptables -w 10 -t filter -A AIR_PROXY_STATS -p tcp --sport 12345 -j RETURN
+    iptables -w 10 -t filter -A AIR_PROXY_STATS -p tcp --dport 12345 -j RETURN
     iptables -w 10 -t filter -D INPUT -j AIR_PROXY_STATS 2>/dev/null || true
     iptables -w 10 -t filter -D OUTPUT -j AIR_PROXY_STATS 2>/dev/null || true
     iptables -w 10 -t filter -I INPUT 1 -j AIR_PROXY_STATS

@@ -254,18 +254,34 @@ func (m *proxyManager) loadCellularBaseLocked() {
 	}
 }
 
+// writeFileAtomic 先写入同目录临时文件再原子 Rename 覆盖目标，防止随身设备掉电截断导致配置/节点全量丢失
+func writeFileAtomic(path string, data []byte, perm os.FileMode) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+		return err
+	}
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, data, perm); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	return nil
+}
+
 func (m *proxyManager) saveCellularBaseLocked() {
 	if m.cellularBasePath == "" {
 		m.cellularBasePath = "/home/root/admin-auth/proxy/cellular_base.json"
 	}
-	_ = os.MkdirAll(filepath.Dir(m.cellularBasePath), 0755)
 	data, err := json.Marshal(map[string]interface{}{
 		"date": m.cellularBaseDate,
 		"rx":   m.cellularBaseRx,
 		"tx":   m.cellularBaseTx,
 	})
 	if err == nil {
-		_ = os.WriteFile(m.cellularBasePath, data, 0644)
+		_ = writeFileAtomic(m.cellularBasePath, data, 0644)
 	}
 }
 
@@ -304,15 +320,11 @@ func (m *proxyManager) saveDailyRecordsLocked() {
 	if m.dailyRecordPath == "" {
 		m.dailyRecordPath = "/home/root/admin-auth/proxy/daily_traffic.json"
 	}
-	_ = os.MkdirAll(filepath.Dir(m.dailyRecordPath), 0755)
 	data, err := json.MarshalIndent(m.dailyProxyRecords, "", "  ")
 	if err != nil {
 		return
 	}
-	tmp := m.dailyRecordPath + ".tmp"
-	if err := os.WriteFile(tmp, data, 0644); err == nil {
-		_ = os.Rename(tmp, m.dailyRecordPath)
-	}
+	_ = writeFileAtomic(m.dailyRecordPath, data, 0644)
 }
 
 func (m *proxyManager) recordProxyTrafficDeltaLocked(deltaRx, deltaTx uint64) {
@@ -733,7 +745,7 @@ func (m *proxyManager) saveState() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(m.statePath, data, 0600)
+	return writeFileAtomic(m.statePath, data, 0600)
 }
 
 // ParsedOutbound represents a single node outbound config for both sing-box and Xray-core
@@ -1656,7 +1668,7 @@ func (m *proxyManager) applyLocked() error {
 	}
 
 	if !reuse {
-		if err := os.WriteFile(m.configPath, cfgBytes, 0644); err != nil {
+		if err := writeFileAtomic(m.configPath, cfgBytes, 0644); err != nil {
 			return fmt.Errorf("写入配置失败: %v", err)
 		}
 
@@ -1687,12 +1699,15 @@ func (m *proxyManager) applyLocked() error {
 		}
 	}
 
-	// 等透明 TCP 入口与 DNS 入口就绪后再下发 iptables 重定向
+	// 等透明 TCP 入口与 DNS 入口就绪后再下发 iptables 重定向（最长 8s，若进程早退 1s 后即快速失败释放全局锁）
 	ready := false
-	for i := 0; i < 60; i++ {
-		time.Sleep(500 * time.Millisecond)
+	for i := 0; i < 32; i++ {
+		time.Sleep(250 * time.Millisecond)
 		if localPortOpen(proxyTCPPort) && localPortOpen(dnsPort) {
 			ready = true
+			break
+		}
+		if !reuse && i >= 4 && !m.isRunningLocked() {
 			break
 		}
 	}
@@ -1706,10 +1721,15 @@ func (m *proxyManager) applyLocked() error {
 	serverIP, serverIPv6 := m.collectBypassIPsWithModeLocked(outbound, chainOutbound, failoverNodes, effectiveIPv6Mode)
 	args := m.iptablesArgsWithIPv6AndModeLocked(serverIP, serverIPv6, effectiveIPv6Mode)
 
-	if err := exec.Command(m.iptables, args...).Run(); err != nil {
-		_ = exec.Command(m.iptables, "stop").Run()
+	iptCtx, iptCancel := context.WithTimeout(context.Background(), 15*time.Second)
+	iptErr := exec.CommandContext(iptCtx, m.iptables, args...).Run()
+	iptCancel()
+	if iptErr != nil {
+		stopCtx, stopCancel := context.WithTimeout(context.Background(), 10*time.Second)
+		_ = exec.CommandContext(stopCtx, m.iptables, "stop").Run()
+		stopCancel()
 		m.stopAllCoresLocked()
-		return fmt.Errorf("启用透明代理 iptables 规则失败: %v", err)
+		return fmt.Errorf("启用透明代理 iptables 规则失败: %v", iptErr)
 	}
 	m.lastBypassIPs = serverIP
 	m.lastBypassIPv6s = serverIPv6
@@ -1917,6 +1937,7 @@ func (m *proxyManager) syncBypassIPsIfNeeded() {
 	server := m.state.Server
 	chainEnabled := m.state.ChainEnabled
 	chainNodeID := m.state.ChainNodeID
+	autoFailover := m.state.AutoFailover
 	lastIPs := m.lastBypassIPs
 	lastSync := m.lastIPSync
 	running := m.isRunningLocked()
@@ -1925,9 +1946,24 @@ func (m *proxyManager) syncBypassIPsIfNeeded() {
 	if eng == "xray" && effIPv6Mode == "proxy" {
 		effIPv6Mode = "reject"
 	}
+	var extraServers []string
+	if chainEnabled && chainNodeID != "" {
+		if cn := m.findNodeByIDLocked(chainNodeID); cn != nil && cn.Server != "" {
+			extraServers = append(extraServers, cn.Server)
+		}
+	}
+	if eng == "singbox" && autoFailover {
+		if active := m.getActiveNodeLocked(); active != nil {
+			for _, cand := range m.buildFailoverCandidatesLocked(active) {
+				if cand != nil && cand.Server != "" && cand.Server != server {
+					extraServers = append(extraServers, cand.Server)
+				}
+			}
+		}
+	}
 	m.mu.RUnlock()
 
-	if !enabled || !running || server == "" || net.ParseIP(server) != nil {
+	if !enabled || !running || server == "" || (net.ParseIP(server) != nil && len(extraServers) == 0) {
 		return
 	}
 	if time.Since(lastSync) < 60*time.Second {
@@ -1939,15 +1975,15 @@ func (m *proxyManager) syncBypassIPsIfNeeded() {
 	if needV6 {
 		newIPv6s = resolveServerIPv6s(server)
 	}
-	if chainEnabled && chainNodeID != "" {
-		m.mu.RLock()
-		cn := m.findNodeByIDLocked(chainNodeID)
-		m.mu.RUnlock()
-		if cn != nil && cn.Server != "" {
-			newIPs = mergeServerIPStrings(newIPs, resolveServerIPs(cn.Server))
-			if needV6 {
-				newIPv6s = mergeServerIPStrings(newIPv6s, resolveServerIPv6s(cn.Server))
-			}
+	seenSrv := map[string]bool{server: true}
+	for _, es := range extraServers {
+		if seenSrv[es] {
+			continue
+		}
+		seenSrv[es] = true
+		newIPs = mergeServerIPStrings(newIPs, resolveServerIPs(es))
+		if needV6 {
+			newIPv6s = mergeServerIPStrings(newIPv6s, resolveServerIPv6s(es))
 		}
 	}
 
@@ -1966,13 +2002,13 @@ func (m *proxyManager) syncBypassIPsIfNeeded() {
 		curMode = "reject"
 	}
 	args := m.iptablesArgsWithIPv6AndModeLocked(newIPs, newIPv6s, curMode)
-	if err := exec.Command(m.iptables, args...).Run(); err == nil {
-		log.Printf("[Proxy-DNS] 检测到节点域名 %s IP 漂移 (%s -> %s)，已刷新 AIR_PROXY 白名单并重载 %s", server, m.lastBypassIPs, newIPs, curEng)
+	iptCtx, iptCancel := context.WithTimeout(context.Background(), 15*time.Second)
+	iptErr := exec.CommandContext(iptCtx, m.iptables, args...).Run()
+	iptCancel()
+	if iptErr == nil {
+		log.Printf("[Proxy-DNS] 检测到节点域名 %s IP 漂移 (%s -> %s)，已零断流刷新 AIR_PROXY 白名单", server, m.lastBypassIPs, newIPs)
 		m.lastBypassIPs = newIPs
 		m.lastBypassIPv6s = newIPv6s
-		m.stopAllCoresLocked()
-		time.Sleep(200 * time.Millisecond)
-		_ = m.applyLocked()
 	}
 }
 
@@ -2406,11 +2442,12 @@ func (m *proxyManager) sampleSpeed() {
 	var proxyRx, proxyTx uint64
 	m.mu.RLock()
 	proxyEnabled := m.state.Enabled
-	serverHost := m.state.Server
+	serverHost := m.effectiveTrafficServerLocked()
+	cachedBypassIPs := m.lastBypassIPs
 	m.mu.RUnlock()
 
 	if proxyEnabled && m.isRunning() {
-		proxyRx, proxyTx = readIptablesProxyBytes(m.iptables, serverHost)
+		proxyRx, proxyTx = readIptablesProxyBytes(m.iptables, serverHost, cachedBypassIPs)
 	}
 
 	m.mu.Lock()
@@ -2531,19 +2568,29 @@ func readNetDevWAN() (rx uint64, tx uint64) {
 	return 0, 0
 }
 
+func (m *proxyManager) effectiveTrafficServerLocked() string {
+	if m.state.ChainEnabled && m.state.ChainNodeID != "" {
+		if cn := m.findNodeByIDLocked(m.state.ChainNodeID); cn != nil && cn.Server != "" {
+			return cn.Server
+		}
+	}
+	return m.state.Server
+}
+
 func (m *proxyManager) getRealProxyBytes() (rx uint64, tx uint64) {
 	m.mu.RLock()
-	serverHost := m.state.Server
+	serverHost := m.effectiveTrafficServerLocked()
+	cachedBypassIPs := m.lastBypassIPs
 	enabled := m.state.Enabled
 	iptables := m.iptables
 	m.mu.RUnlock()
 	if !enabled || !m.isRunning() {
 		return 0, 0
 	}
-	return readIptablesProxyBytes(iptables, serverHost)
+	return readIptablesProxyBytes(iptables, serverHost, cachedBypassIPs)
 }
 
-func readIptablesProxyBytes(iptablesPath string, serverHost string) (rx uint64, tx uint64) {
+func readIptablesProxyBytes(iptablesPath string, serverHost string, cachedBypassIPs string) (rx uint64, tx uint64) {
 	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
 	defer cancel()
 	out, err := exec.CommandContext(ctx, "iptables", "-t", "filter", "-L", "AIR_PROXY_STATS", "-v", "-n", "-x").Output()
@@ -2555,21 +2602,27 @@ func readIptablesProxyBytes(iptablesPath string, serverHost string) (rx uint64, 
 	var foundIPRule bool
 	var portRx, portTx uint64
 
-	// 准备针对代理节点 IP 的匹配目标
+	// 优先复用已缓存的代理节点 IPv4 列表，避免每次采样都做无超时同步 DNS 查询阻塞循环
 	matchTargets := make(map[string]bool)
+	for _, tok := range strings.Fields(cachedBypassIPs) {
+		if ip := net.ParseIP(tok); ip != nil && ip.To4() != nil {
+			matchTargets[ip.String()] = true
+		}
+	}
 	if serverHost != "" {
 		matchTargets[serverHost] = true
 		if ip := net.ParseIP(serverHost); ip != nil {
 			matchTargets[ip.String()] = true
-		} else {
-			// serverHost 是域名时，解析出对应的 IPv4 地址加入匹配
-			if ips, err := net.LookupIP(serverHost); err == nil {
-				for _, ip := range ips {
-					if ip.To4() != nil {
-						matchTargets[ip.String()] = true
+		} else if len(matchTargets) <= 1 {
+			dnsCtx, dnsCancel := context.WithTimeout(context.Background(), 1500*time.Millisecond)
+			if addrs, derr := net.DefaultResolver.LookupIPAddr(dnsCtx, serverHost); derr == nil {
+				for _, a := range addrs {
+					if v4 := a.IP.To4(); v4 != nil {
+						matchTargets[v4.String()] = true
 					}
 				}
 			}
+			dnsCancel()
 		}
 	}
 
@@ -2591,8 +2644,8 @@ func readIptablesProxyBytes(iptablesPath string, serverHost string) (rx uint64, 
 		src := fields[7]
 		dst := fields[8]
 
-		// 核心判定：识别针对外部具体代理节点 IP 的 ACCEPT 规则（过滤掉通配 0.0.0.0/0 与端口规则）
-		if target == "ACCEPT" && !strings.Contains(l, "12345") {
+		// 核心判定：识别针对外部具体代理节点 IP 的 RETURN/ACCEPT 规则（过滤掉通配 0.0.0.0/0 与端口规则）
+		if (target == "RETURN" || target == "ACCEPT") && !strings.Contains(l, "12345") {
 			// 1. 如果能精确匹配 matchTargets (serverHost 或其解析 IP)
 			if len(matchTargets) > 0 {
 				if matchTargets[src] {

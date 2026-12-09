@@ -57,6 +57,7 @@
   - [9.2 sing-box 空载 90% CPU 与 1.2 万条 conntrack 爆表：localPortOpen(12345) 触发 redirect-in 无限自连回环风暴](#92-sing-box-空载-90-cpu-与-12-万条-conntrack-爆表localportopen12345-触发-redirect-in-无限自连回环风暴)
   - [9.3 /mnt/data/yocto.log 持续暴涨耗尽 Flash：BusyBox syslogd 优先解析 /etc/syslog.conf 与 tmpfs 内存盘防膨胀截断](#93-mntdatayoctolog-持续暴涨耗尽-flashbusybox-syslogd-优先解析-etcsyslogconf-与-tmpfs-内存盘防膨胀截断)
   - [9.4 校园网可用节点在电信蜂窝卡下超时：海外直连 IP 的 TCP RST / 丢包差异实证](#94-校园网可用节点在电信蜂窝卡下超时海外直连-ip-的-tcp-rst--丢包差异实证)
+  - [9.5 透明代理安全边界与重载稳定性加固（2026-12-09）](#95-透明代理安全边界与重载稳定性加固2026-12-09)
 
 ---
 
@@ -671,3 +672,11 @@ netstat -tuln | grep -E '12345|1054'
   - 在设备端以 `sing-box` `debug` 日志复测：`vless` 与 `anytls` 超时节点均解析为海外直连 IP，在设备完成 TCP 握手并发送首包后，1 个 RTT 内收到 **`read: connection reset by peer`（TCP RST 重置）**；另一组 `vmess` 节点解析为海外 IP 后则直接 **`i/o timeout`**；而同在电脑校园网直连同批 IP/端口则可正常完成 `TLSv1.3` 握手，同设备换用国内中转入口或未受阻断节点则 `0.13s~0.18s` 返回 `204`。
 - **结论与建议**：
   - 属于中国电信蜂窝网出口与校园网/教育网（CERNET）出口对海外直连 IP/端口的阻断策略差异，非代理内核故障。建议蜂窝网环境下选用带国内中转或 `穿透` 测速通过的节点，或通过「链式代理」以前置稳定节点中转绕行。
+
+### 9.5 透明代理安全边界与重载稳定性加固（2026-12-09）
+- **问题表现**：
+  - ① 设备端 `iptables v1.6.2` 执行 `! -i lo ! -i tether` 报错 `multiple -i flags not allowed` 导致启动端口防护规则未生效；② `10808` 混合代理端口未纳入外网 `sipa_eth+` 封堵清单；③ `AIR_PROXY_STATS` 规则使用 `-j ACCEPT` 存在绕过 `FORWARD` 后续隔离策略的越权风险；④ `proxy_iptables.sh start` 阶段误清空单设备排除名单；⑤ 突发断电写入配置文件存在半截损坏隐患。
+- **根因排查与解决**：
+  - **单 `-i` 防护链 `AIR_PORT_GUARD`**：`start.sh` 与 `/etc/rcS.d/S38admin-auth` 将 `10808` 加入 `MANAGED_PORTS` 及双栈 `sipa_eth+` `mangle PREROUTING`，并拆分为 `AIR_PORT_GUARD` 子链先 `RETURN` `lo`/`tether` 再 `DROP` 其他来源访问 `12345/10808/1054`，彻底规避 `iptables v1.6.2` 多 `-i` 限制。
+  - **统计链与排除名单隔离**：`proxy_iptables.sh` 将 `AIR_PROXY_STATS` 改为 `-j RETURN`，并移除 `start` 时的 `-F AIR_PROXY_BYPASS` / `-F AIR_CLIENT_PROXY_STATS`，切换模式或重启核心时单设备排除列表保持有效。
+  - **原子落盘与 DNS/白名单稳态**：`proxy.go` 引入 `writeFileAtomic()` 保护 `state.json`/`config.json`/`daily_traffic.json`/`cellular_base.json`；`singbox_config.go` 仅在 `bypass_cn` 下令国内域名走 `dns-cn` 避免 `global` 模式漏出本地 DNS；容灾白名单同步改用非破坏性刷新并合并 `AutoFailover` 节点 IP。

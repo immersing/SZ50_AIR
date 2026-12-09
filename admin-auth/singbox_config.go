@@ -226,10 +226,12 @@ func buildSingBoxConfigWithOptions(outbound *ParsedOutbound, chainOutbound *Pars
 			"server": proxyDNSIntlUpstream,
 			"detour": finalOutboundTag,
 		})
-		dnsRules = append(dnsRules, map[string]interface{}{
-			"domain_suffix": buildChinaDomainSuffixes(),
-			"server":        "dns-cn",
-		})
+		if routingMode == "bypass_cn" {
+			dnsRules = append(dnsRules, map[string]interface{}{
+				"domain_suffix": buildChinaDomainSuffixes(),
+				"server":        "dns-cn",
+			})
+		}
 		dnsFinal = "dns-remote"
 	}
 
