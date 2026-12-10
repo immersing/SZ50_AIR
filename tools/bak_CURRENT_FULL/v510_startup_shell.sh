@@ -3,8 +3,8 @@
 filepre="V510-"
 binpre="/mnt/data/fy" 
 cfgpre="/mnt/data/fy" 
-logpre="/mnt/data/fy/log"
-logfile=$cfgpre/log/fylog
+logpre="/tmp/fy/log"
+logfile="$logpre/fylog"
 comcfg=$cfgpre/config/commoncfg
 
 tmpdir="/tmp/fy/syslog/"
@@ -78,7 +78,8 @@ iptables -A INPUT -s 120.77.87.131 -j DROP
 iptables -A OUTPUT -d 120.77.87.131 -j DROP
 iptables -A FORWARD -s 120.77.87.131 -j DROP
 iptables -A FORWARD -d 120.77.87.131 -j DROP
-/sbin/test &
+# 原厂 /sbin/test 已被 Go admin-gateway 的 13 路 LED + EVIOCGRAB 按键模块全面接管，禁启防冲突与僵尸进程
+# /sbin/test &
 
 sleep 10
 MOD_VALUE=$(cat /var/mod 2>/dev/null | grep -o '[0-9]' | head -n1)

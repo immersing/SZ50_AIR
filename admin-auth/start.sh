@@ -15,7 +15,11 @@ for KV in \
     "net/netfilter/nf_conntrack_tcp_timeout_close_wait=30" \
     "net/netfilter/nf_conntrack_tcp_timeout_fin_wait=30" \
     "net/ipv4/tcp_fin_timeout=30" \
-    "net/ipv4/tcp_tw_reuse=1"; do
+    "net/ipv4/tcp_tw_reuse=1" \
+    "net/ipv4/tcp_keepalive_time=180" \
+    "net/ipv4/tcp_keepalive_intvl=15" \
+    "net/ipv4/tcp_keepalive_probes=3" \
+    "net/ipv4/tcp_retries2=6"; do
     P="/proc/sys/${KV%=*}"
     V="${KV#*=}"
     [ -w "$P" ] && echo "$V" > "$P" 2>/dev/null || true

@@ -58,6 +58,7 @@
   - [9.3 /mnt/data/yocto.log 持续暴涨耗尽 Flash：BusyBox syslogd 优先解析 /etc/syslog.conf 与 tmpfs 内存盘防膨胀截断](#93-mntdatayoctolog-持续暴涨耗尽-flashbusybox-syslogd-优先解析-etcsyslogconf-与-tmpfs-内存盘防膨胀截断)
   - [9.4 校园网可用节点在电信蜂窝卡下超时：海外直连 IP 的 TCP RST / 丢包差异实证](#94-校园网可用节点在电信蜂窝卡下超时海外直连-ip-的-tcp-rst--丢包差异实证)
   - [9.5 透明代理安全边界与重载稳定性加固（2026-12-09）](#95-透明代理安全边界与重载稳定性加固2026-12-09)
+  - [9.6 长时间空闲切回卡顿（TCP KeepAlive 180s）、iptables 锁冲突与前端强缓存刷新（2026-12-09 ~ 2026-12-10）](#96-长时间空闲切回卡顿tcp-keepalive-180siptables-锁冲突与前端强缓存刷新2026-12-09--2026-12-10)
 
 ---
 
@@ -680,3 +681,14 @@ netstat -tuln | grep -E '12345|1054'
   - **单 `-i` 防护链 `AIR_PORT_GUARD`**：`start.sh` 与 `/etc/rcS.d/S38admin-auth` 将 `10808` 加入 `MANAGED_PORTS` 及双栈 `sipa_eth+` `mangle PREROUTING`，并拆分为 `AIR_PORT_GUARD` 子链先 `RETURN` `lo`/`tether` 再 `DROP` 其他来源访问 `12345/10808/1054`，彻底规避 `iptables v1.6.2` 多 `-i` 限制。
   - **统计链与排除名单隔离**：`proxy_iptables.sh` 将 `AIR_PROXY_STATS` 改为 `-j RETURN`，并移除 `start` 时的 `-F AIR_PROXY_BYPASS` / `-F AIR_CLIENT_PROXY_STATS`，切换模式或重启核心时单设备排除列表保持有效。
   - **原子落盘与 DNS/白名单稳态**：`proxy.go` 引入 `writeFileAtomic()` 保护 `state.json`/`config.json`/`daily_traffic.json`/`cellular_base.json`；`singbox_config.go` 仅在 `bypass_cn` 下令国内域名走 `dns-cn` 避免 `global` 模式漏出本地 DNS；容灾白名单同步改用非破坏性刷新并合并 `AutoFailover` 节点 IP。
+
+### 9.6 长时间空闲切回卡顿（TCP KeepAlive 180s）、iptables 锁冲突与前端强缓存刷新（2026-12-09 ~ 2026-12-10）
+- **① 长时间不操作后重开 B 站等网页先卡死数秒随后秒开**：
+  - **根因**：透明代理将数据连接拆为「终端↔路由器:12345」与「路由器↔蜂窝 CGNAT↔服务端」两段，运营商蜂窝 CGNAT 会在数分钟内静默回收空闲 TCP 映射，而系统默认 `tcp_keepalive_time=7200`（2 小时）与 `tcp_retries2=15`，导致旧连接沦为静默黑洞直至重传超时重建。
+  - **修复**：在 `start.sh` 与 `supervise.sh` 写入 `tcp_keepalive_time=180`、`tcp_keepalive_intvl=15`、`tcp_keepalive_probes=3`、`tcp_retries2=6`，在不增加高频唤醒功耗的前提下 3 分钟自动保活或及时收口僵死连接。
+- **② 诊断接口偶发 `mangle=exit status 4` 提醒**：
+  - **根因**：Linux `iptables` 退出码 `4` 表示 `xtables` 并发锁冲突；后台流量采样与体检并发读表时，漏加 `-w` 参数的调用不等待锁而直接退出。
+  - **修复**：为 `proxy_diag.go`、`proxy.go`、`net_hub.go`、`extras_ctrl.go` 及 `traffic.go`（`trafficCommand` 自动补齐）全部加入 `"-w", "5"`（或 `-w 3`），真机连续多次复测 0 冲突。
+- **③ WebUI 修改子模块脚本后普通刷新无效**：
+  - **根因**：`embedded_webui.go` 对带 `?v=` 的静态 JS/CSS 启用 `public, max-age=604800`（7 天强缓存）；仅升级 `air-proxy.js?v=6.9` 而未同步升级 `index.html` 对 `air-ui.js?v=` 的引用版本时，浏览器仍从本地缓存加载旧版路由表。
+  - **规范**：修改任一按需加载页面模块时，必须同步递增 `air-ui.js` 中的子脚本版本号及 `index.html` 中 `/air-ui.js?v=` 版本号，彻底击穿浏览器旧缓存。

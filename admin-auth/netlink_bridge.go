@@ -2,10 +2,8 @@ package main
 
 import (
 	"fmt"
-	"io/ioutil"
 	"log"
 	"os"
-	"os/exec"
 	"strings"
 	"sync"
 	"time"
@@ -38,7 +36,7 @@ func (m *BridgeManager) isInterfaceInBridge(ifname string) bool {
 // isInterfaceUp 检查接口是否存在且处于 UP 状态
 func (m *BridgeManager) isInterfaceUp(ifname string) bool {
 	path := fmt.Sprintf("/sys/class/net/%s/operstate", ifname)
-	content, err := ioutil.ReadFile(path)
+	content, err := os.ReadFile(path)
 	if err != nil {
 		return false
 	}
@@ -63,8 +61,7 @@ func (m *BridgeManager) addInterfaceToBridge(ifname string) error {
 	}
 
 	log.Printf("[NetlinkBridge] Adding interface %s to bridge %s", ifname, m.bridgeName)
-	c := exec.Command("brctl", "addif", m.bridgeName, ifname)
-	out, err := c.CombinedOutput()
+	out, err := runCmdTimeout(5*time.Second, "brctl", "addif", m.bridgeName, ifname)
 	if err != nil {
 		outStr := string(out)
 		if strings.Contains(outStr, "Operation not supported") || strings.Contains(outStr, "does not exist") {

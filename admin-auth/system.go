@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"os/exec"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -43,7 +42,7 @@ var systemManager = &systemService{
 	modeFile:   "/home/root/admin-auth/system_mode.json",
 	mode:       ModeNormal,
 	runCmd: func(name string, args ...string) (string, error) {
-		out, err := exec.Command(name, args...).CombinedOutput()
+		out, err := runCmdTimeout(15*time.Second, name, args...)
 		return string(out), err
 	},
 }
@@ -150,7 +149,7 @@ func (s *systemService) applySFPCurrentLocked() {
 		enabled = false
 		cfg := sfpConfig{Enabled: false}
 		if d, e := json.Marshal(cfg); e == nil {
-			_ = os.WriteFile(s.configFile, d, 0644)
+			_ = writeFileAtomic(s.configFile, d, 0644)
 		}
 	}
 
@@ -178,7 +177,7 @@ func (s *systemService) setSFPEnabled(enabled bool) error {
 	cfg := sfpConfig{Enabled: enabled}
 	data, err := json.Marshal(cfg)
 	if err == nil {
-		_ = os.WriteFile(s.configFile, data, 0644)
+		_ = writeFileAtomic(s.configFile, data, 0644)
 	}
 	return nil
 }
@@ -190,7 +189,7 @@ func (s *systemService) setSFPStateLocked(enabled bool) {
 	}
 	_ = os.WriteFile("/proc/net/sfp/enable", []byte(val), 0644)
 	if d, err := json.Marshal(sfpConfig{Enabled: enabled}); err == nil {
-		_ = os.WriteFile(s.configFile, d, 0644)
+		_ = writeFileAtomic(s.configFile, d, 0644)
 	}
 }
 
@@ -245,7 +244,7 @@ func (s *systemService) applyModeLocked(targetMode SystemMode) {
 	// 持久化当前模式
 	mcfg := modeConfig{Mode: targetMode}
 	if d, err := json.Marshal(mcfg); err == nil {
-		_ = os.WriteFile(s.modeFile, d, 0644)
+		_ = writeFileAtomic(s.modeFile, d, 0644)
 	}
 
 	switch targetMode {
@@ -562,7 +561,7 @@ func (s *systemService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path == "/air-api/system/clean" {
 		if r.Method == http.MethodPost {
 			// 清理历史旧日志、截断活跃驱动日志释放 Flash 空间，并清理前端残留碎片
-			_ = exec.Command("sh", "-c", "[ -f /mnt/data/yocto.log ] && : > /mnt/data/yocto.log; rm -f /mnt/data/yocto.log.[0-9]* /mnt/data/fy/log/* /home/root/admin-auth/*.bak* /webui/*.bak* /webui/air-devi /webui/air-devic /webui/inde /tmp/*.log; [ -f /var/volatile/admin-auth.log ] && [ $(wc -c < /var/volatile/admin-auth.log) -gt 1048576 ] && tail -n 500 /var/volatile/admin-auth.log > /var/volatile/admin-auth.log.tmp && mv /var/volatile/admin-auth.log.tmp /var/volatile/admin-auth.log || true").Run()
+			_, _ = runCmdTimeout(15*time.Second, "sh", "-c", "[ -f /mnt/data/yocto.log ] && : > /mnt/data/yocto.log; rm -f /mnt/data/yocto.log.[0-9]* /mnt/data/fy/log/* /home/root/admin-auth/*.bak* /webui/*.bak* /webui/air-devi /webui/air-devic /webui/inde /tmp/*.log; [ -f /var/volatile/admin-auth.log ] && [ $(wc -c < /var/volatile/admin-auth.log) -gt 1048576 ] && tail -n 500 /var/volatile/admin-auth.log > /var/volatile/admin-auth.log.tmp && mv /var/volatile/admin-auth.log.tmp /var/volatile/admin-auth.log || true")
 			_ = json.NewEncoder(w).Encode(map[string]interface{}{
 				"ok":      true,
 				"message": "已成功清理设备历史旧日志与临时文件",
@@ -663,7 +662,7 @@ connmanctl enable gadget 2>/dev/null
 `, extraRestore, modeNum)
 
 		_ = os.WriteFile("/tmp/apply_usb_mode.sh", []byte(script), 0755)
-		_ = exec.Command("sh", "/tmp/apply_usb_mode.sh").Run()
+		_, _ = runCmdTimeout(20*time.Second, "sh", "/tmp/apply_usb_mode.sh")
 		if mode != "mbim" {
 			syncOfonoDataConnection()
 		}

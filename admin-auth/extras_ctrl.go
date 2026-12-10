@@ -152,7 +152,7 @@ func (em *ExtrasManager) loadLocked() {
 
 func (em *ExtrasManager) saveLocked() {
 	if b, err := json.MarshalIndent(em.cfg, "", "  "); err == nil {
-		_ = os.WriteFile(em.configPath, b, 0644)
+		_ = writeFileAtomic(em.configPath, b, 0644)
 	}
 }
 
@@ -198,11 +198,11 @@ func (em *ExtrasManager) applyGuestIsolation(enabled bool) {
 	ports := "80,8080,7681,9998,5555,18080,18081,17681,19998"
 	for _, fw := range []string{"iptables", "ip6tables"} {
 		// 先清理旧规则，保证幂等
-		_, _ = exec.Command(fw, "-D", "INPUT", "-m", "physdev", "--physdev-in", "wlan0", "-p", "tcp", "-m", "multiport", "--dports", ports, "-j", "DROP").CombinedOutput()
-		_, _ = exec.Command(fw, "-D", "FORWARD", "-m", "physdev", "--physdev-in", "wlan0", "--physdev-out", "wlan0", "-j", "DROP").CombinedOutput()
+		_, _ = runCmdTimeout(8*time.Second, fw, "-w", "5", "-D", "INPUT", "-m", "physdev", "--physdev-in", "wlan0", "-p", "tcp", "-m", "multiport", "--dports", ports, "-j", "DROP")
+		_, _ = runCmdTimeout(8*time.Second, fw, "-w", "5", "-D", "FORWARD", "-m", "physdev", "--physdev-in", "wlan0", "--physdev-out", "wlan0", "-j", "DROP")
 		if enabled {
-			_, _ = exec.Command(fw, "-I", "INPUT", "1", "-m", "physdev", "--physdev-in", "wlan0", "-p", "tcp", "-m", "multiport", "--dports", ports, "-j", "DROP").CombinedOutput()
-			_, _ = exec.Command(fw, "-I", "FORWARD", "1", "-m", "physdev", "--physdev-in", "wlan0", "--physdev-out", "wlan0", "-j", "DROP").CombinedOutput()
+			_, _ = runCmdTimeout(8*time.Second, fw, "-w", "5", "-I", "INPUT", "1", "-m", "physdev", "--physdev-in", "wlan0", "-p", "tcp", "-m", "multiport", "--dports", ports, "-j", "DROP")
+			_, _ = runCmdTimeout(8*time.Second, fw, "-w", "5", "-I", "FORWARD", "1", "-m", "physdev", "--physdev-in", "wlan0", "--physdev-out", "wlan0", "-j", "DROP")
 		}
 	}
 }
@@ -537,13 +537,13 @@ func (em *ExtrasManager) execButtonAction(action string) {
 			em.applyLEDs(cfg, time.Now())
 		}
 	case "toggle_wifi":
-		out, err := exec.Command("connmanctl", "technologies").Output()
+		out, err := runCmdTimeout(8*time.Second, "connmanctl", "technologies")
 		if err == nil {
 			txt := string(out)
 			if strings.Contains(txt, "Powered = True") {
-				_ = exec.Command("connmanctl", "disable", "wifi").Run()
+				_, _ = runCmdTimeout(8*time.Second, "connmanctl", "disable", "wifi")
 			} else {
-				_ = exec.Command("connmanctl", "enable", "wifi").Run()
+				_, _ = runCmdTimeout(8*time.Second, "connmanctl", "enable", "wifi")
 			}
 		}
 	}

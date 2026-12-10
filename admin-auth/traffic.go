@@ -182,6 +182,18 @@ func (c *clientTraffic) checkDayRollover(now time.Time) {
 }
 
 func trafficCommand(name string, args ...string) (string, error) {
+	if strings.HasSuffix(name, "iptables") || strings.HasSuffix(name, "ip6tables") {
+		hasWait := false
+		for _, a := range args {
+			if a == "-w" || strings.HasPrefix(a, "--wait") {
+				hasWait = true
+				break
+			}
+		}
+		if !hasWait {
+			args = append([]string{"-w", "5"}, args...)
+		}
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
 	defer cancel()
 	b, e := exec.CommandContext(ctx, name, args...).Output()
@@ -656,6 +668,9 @@ func (s *trafficService) syncProxyBypass(online []*clientTraffic, pruneStale boo
 	outStats, errStats := s.run(iptablesBin, "-t", "filter", "-L", "AIR_CLIENT_PROXY_STATS", "-n")
 	hasStatsChain := errStats == nil && strings.Contains(outStats, "Chain AIR_CLIENT_PROXY_STATS")
 
+	outFwd, errFwd := s.run(iptablesBin, "-t", "filter", "-L", "AIR_PROXY_FWD", "-n")
+	hasFwdChain := errFwd == nil && strings.Contains(outFwd, "Chain AIR_PROXY_FWD")
+
 	bypassIPs := map[string]bool{}
 	if hasBypassChain {
 		bypassIPs = parseIptablesRuleIPs(outBypass)
@@ -663,6 +678,10 @@ func (s *trafficService) syncProxyBypass(online []*clientTraffic, pruneStale boo
 	statsIPs := map[string]bool{}
 	if hasStatsChain {
 		statsIPs = parseIptablesRuleIPs(outStats)
+	}
+	fwdBypassIPs := map[string]bool{}
+	if hasFwdChain {
+		fwdBypassIPs = parseIptablesRuleIPs(outFwd)
 	}
 
 	activeDisabled := make(map[string]bool)
@@ -677,6 +696,9 @@ func (s *trafficService) syncProxyBypass(online []*clientTraffic, pruneStale boo
 			if hasBypassChain && !bypassIPs[c.IP] {
 				_, _ = s.run(iptablesBin, "-t", "nat", "-I", "AIR_PROXY_BYPASS", "1", "-s", c.IP, "-j", "ACCEPT")
 			}
+			if hasFwdChain && !fwdBypassIPs[c.IP] {
+				_, _ = s.run(iptablesBin, "-t", "filter", "-I", "AIR_PROXY_FWD", "1", "-s", c.IP, "-j", "RETURN")
+			}
 			if hasStatsChain && statsIPs[c.IP] {
 				_, _ = s.run(iptablesBin, "-t", "filter", "-D", "AIR_CLIENT_PROXY_STATS", "-d", c.IP, "-p", "tcp", "--sport", "12345", "-j", "RETURN")
 				_, _ = s.run(iptablesBin, "-t", "filter", "-D", "AIR_CLIENT_PROXY_STATS", "-s", c.IP, "-p", "tcp", "--dport", "12345", "-j", "RETURN")
@@ -686,6 +708,13 @@ func (s *trafficService) syncProxyBypass(online []*clientTraffic, pruneStale boo
 			if hasBypassChain && bypassIPs[c.IP] {
 				for {
 					if _, err := s.run(iptablesBin, "-t", "nat", "-D", "AIR_PROXY_BYPASS", "-s", c.IP, "-j", "ACCEPT"); err != nil {
+						break
+					}
+				}
+			}
+			if hasFwdChain && fwdBypassIPs[c.IP] {
+				for {
+					if _, err := s.run(iptablesBin, "-t", "filter", "-D", "AIR_PROXY_FWD", "-s", c.IP, "-j", "RETURN"); err != nil {
 						break
 					}
 				}
@@ -704,6 +733,17 @@ func (s *trafficService) syncProxyBypass(online []*clientTraffic, pruneStale boo
 				if !activeDisabled[ip] {
 					for {
 						if _, err := s.run(iptablesBin, "-t", "nat", "-D", "AIR_PROXY_BYPASS", "-s", ip, "-j", "ACCEPT"); err != nil {
+							break
+						}
+					}
+				}
+			}
+		}
+		if hasFwdChain {
+			for ip := range fwdBypassIPs {
+				if !activeDisabled[ip] {
+					for {
+						if _, err := s.run(iptablesBin, "-t", "filter", "-D", "AIR_PROXY_FWD", "-s", ip, "-j", "RETURN"); err != nil {
 							break
 						}
 					}
@@ -1101,14 +1141,13 @@ func (s *trafficService) ServeVnstatdHTTP(w http.ResponseWriter, r *http.Request
 		}
 		if *input.Enabled {
 			if !isVnstatdRunning() {
-				cmd := exec.Command("/webui/vnstatd", "-d")
-				if err := cmd.Run(); err != nil {
-					_ = exec.Command("vnstatd", "-d").Run()
+				if _, err := runCmdTimeout(5*time.Second, "/webui/vnstatd", "-d"); err != nil {
+					_, _ = runCmdTimeout(5*time.Second, "vnstatd", "-d")
 				}
 				time.Sleep(300 * time.Millisecond)
 			}
 		} else {
-			_ = exec.Command("pkill", "vnstatd").Run()
+			_, _ = runCmdTimeout(5*time.Second, "pkill", "vnstatd")
 			time.Sleep(300 * time.Millisecond)
 		}
 		running := isVnstatdRunning()

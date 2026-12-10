@@ -3342,3 +3342,463 @@ html[data-theme="dark"] .node-btn.btn-real {
 .pipeline-focus-flash {
   animation: airPipeFlash 1.2s ease-out;
 }
+
+/* ==== 链路诊断与日志视图 ==== */
+.diag-snap-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.diag-snap-chip {
+  font-size: 11.5px;
+  color: #475569;
+  background: rgba(241, 245, 249, 0.9);
+  border: 1px solid rgba(203, 213, 225, 0.72);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.diag-snap-chip strong {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+html[data-theme="dark"] .diag-snap-chip {
+  color: #94a3b8;
+  background: rgba(15, 23, 42, 0.7);
+  border-color: rgba(51, 65, 85, 0.75);
+}
+
+html[data-theme="dark"] .diag-snap-chip strong {
+  color: #e2e8f0;
+}
+
+.diag-checks-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.diag-stage-group {
+  border-radius: 12px;
+  padding: 11px 12px;
+  background: rgba(241, 245, 249, 0.55);
+  border: 1px solid rgba(203, 213, 225, 0.6);
+}
+
+html[data-theme="dark"] .diag-stage-group {
+  background: rgba(15, 23, 42, 0.48);
+  border-color: rgba(51, 65, 85, 0.65);
+}
+
+.diag-stage-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.diag-stage-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(59, 130, 246, 0.14);
+  color: #1d4ed8;
+}
+
+.diag-stage-tag.is-dns {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0369a1;
+}
+
+.diag-stage-tag.is-egress {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+.diag-stage-tag.is-core {
+  background: rgba(139, 92, 246, 0.14);
+  color: #6d28d9;
+}
+
+html[data-theme="dark"] .diag-stage-tag {
+  background: rgba(59, 130, 246, 0.24);
+  color: #93c5fd;
+}
+
+html[data-theme="dark"] .diag-stage-tag.is-dns {
+  background: rgba(14, 165, 233, 0.24);
+  color: #7dd3fc;
+}
+
+html[data-theme="dark"] .diag-stage-tag.is-egress {
+  background: rgba(16, 185, 129, 0.24);
+  color: #6ee7b7;
+}
+
+html[data-theme="dark"] .diag-stage-tag.is-core {
+  background: rgba(139, 92, 246, 0.24);
+  color: #c4b5fd;
+}
+
+.diag-stage-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+
+html[data-theme="dark"] .diag-stage-title {
+  color: #94a3b8;
+}
+
+.diag-stage-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.diag-stage-cards.is-single {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 980px) {
+  .diag-stage-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .diag-stage-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+.diag-item-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.diag-retest-btn {
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  background: rgba(255, 255, 255, 0.85);
+  color: #334155;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.3;
+  transition: all 0.15s ease;
+}
+
+.diag-retest-btn:hover:not(:disabled) {
+  border-color: #2563eb;
+  color: #2563eb;
+}
+
+.diag-retest-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+html[data-theme="dark"] .diag-retest-btn {
+  background: rgba(30, 41, 59, 0.9);
+  border-color: rgba(71, 85, 105, 0.85);
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .diag-retest-btn:hover:not(:disabled) {
+  border-color: #60a5fa;
+  color: #93c5fd;
+}
+
+.diag-empty-hint {
+  grid-column: 1 / -1;
+  padding: 18px;
+  text-align: center;
+  border-radius: 10px;
+  border: 1px dashed rgba(148, 163, 184, 0.5);
+  color: #64748b;
+  font-size: 13px;
+}
+
+.diag-item-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  background: rgba(248, 250, 252, 0.88);
+  border: 1px solid rgba(203, 213, 225, 0.75);
+}
+
+.diag-item-card.is-ok {
+  border-color: rgba(16, 185, 129, 0.42);
+}
+
+.diag-item-card.is-warn {
+  border-color: rgba(245, 158, 11, 0.48);
+}
+
+.diag-item-card.is-fail {
+  border-color: rgba(239, 68, 68, 0.55);
+  background: rgba(254, 242, 242, 0.65);
+}
+
+html[data-theme="dark"] .diag-item-card {
+  background: rgba(15, 23, 42, 0.68);
+  border-color: rgba(51, 65, 85, 0.75);
+}
+
+html[data-theme="dark"] .diag-item-card.is-ok {
+  border-color: rgba(16, 185, 129, 0.42);
+}
+
+html[data-theme="dark"] .diag-item-card.is-warn {
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+html[data-theme="dark"] .diag-item-card.is-fail {
+  border-color: rgba(248, 113, 113, 0.52);
+  background: rgba(69, 10, 10, 0.35);
+}
+
+.diag-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.diag-item-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+html[data-theme="dark"] .diag-item-name {
+  color: #f1f5f9;
+}
+
+.diag-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.diag-badge.is-ok {
+  background: rgba(16, 185, 129, 0.16);
+  color: #047857;
+}
+
+.diag-badge.is-warn {
+  background: rgba(245, 158, 11, 0.18);
+  color: #b45309;
+}
+
+.diag-badge.is-fail {
+  background: rgba(239, 68, 68, 0.16);
+  color: #b91c1c;
+}
+
+html[data-theme="dark"] .diag-badge.is-ok {
+  background: rgba(16, 185, 129, 0.24);
+  color: #34d399;
+}
+
+html[data-theme="dark"] .diag-badge.is-warn {
+  background: rgba(245, 158, 11, 0.24);
+  color: #fbbf24;
+}
+
+html[data-theme="dark"] .diag-badge.is-fail {
+  background: rgba(239, 68, 68, 0.24);
+  color: #f87171;
+}
+
+.diag-item-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme="dark"] .diag-item-val {
+  color: #e2e8f0;
+}
+
+.diag-item-detail {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #64748b;
+  word-break: break-word;
+}
+
+html[data-theme="dark"] .diag-item-detail {
+  color: #94a3b8;
+}
+
+.diag-log-block {
+  border-top: 1px solid rgba(203, 213, 225, 0.58);
+  padding-top: 16px;
+}
+
+html[data-theme="dark"] .diag-log-block {
+  border-top-color: rgba(51, 65, 85, 0.72);
+}
+
+.diag-log-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.diag-log-title-wrap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.diag-log-title-wrap h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+html[data-theme="dark"] .diag-log-title-wrap h3 {
+  color: #f1f5f9;
+}
+
+.diag-log-meta {
+  font-size: 11.5px;
+  color: #64748b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html[data-theme="dark"] .diag-log-meta {
+  color: #94a3b8;
+}
+
+.diag-log-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.diag-source-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.diag-src-btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  background: rgba(248, 250, 252, 0.9);
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.diag-src-btn.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .diag-src-btn {
+  background: rgba(30, 41, 59, 0.85);
+  border-color: rgba(71, 85, 105, 0.8);
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .diag-src-btn.active {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+.diag-log-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.diag-lines-select {
+  width: auto !important;
+  min-width: 78px;
+  padding: 5px 8px !important;
+  font-size: 12px !important;
+}
+
+.diag-filter-input {
+  height: 30px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f172a;
+  font-size: 12px;
+  width: 148px;
+}
+
+html[data-theme="dark"] .diag-filter-input {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: rgba(71, 85, 105, 0.8);
+  color: #e2e8f0;
+}
+
+.diag-auto-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #475569;
+  cursor: pointer;
+  user-select: none;
+}
+
+html[data-theme="dark"] .diag-auto-label {
+  color: #cbd5e1;
+}
+
+.diag-log-viewer {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid rgba(51, 65, 85, 0.85);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  max-height: 360px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+@media (max-width: 720px) {
+  .diag-filter-input {
+    width: 120px;
+  }
+}

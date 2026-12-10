@@ -94,7 +94,7 @@ func (v *vpsService) saveLocked() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(v.cfgPath, data, 0600)
+	return writeFileAtomic(v.cfgPath, data, 0600)
 }
 
 func (v *vpsService) getSafeSnapshot() (vpsConfig, bool) {

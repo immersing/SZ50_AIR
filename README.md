@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/immersing/SZ50_AIR/releases/tag/v2.5.3-20261209"><img src="https://img.shields.io/badge/Release-v2.5.3-blue.svg?style=flat-square" alt="Latest Release"/></a>
+  <a href="https://github.com/immersing/SZ50_AIR/releases/tag/v2.6.0-20261210"><img src="https://img.shields.io/badge/Release-v2.6.0-blue.svg?style=flat-square" alt="Latest Release"/></a>
   <img src="https://img.shields.io/badge/Platform-Unisoc%20UDX710-orange.svg?style=flat-square" alt="Platform"/>
   <img src="https://img.shields.io/badge/Arch-ARM64%20(A55%20Dual--Core)-green.svg?style=flat-square" alt="Architecture"/>
   <img src="https://img.shields.io/badge/Engine-Xray%20%2B%20sing--box-brightgreen.svg?style=flat-square" alt="Dual Core Engine"/>
@@ -33,8 +33,8 @@
 
 | 模块 | 特性亮点 | 技术说明 |
 | :--- | :--- | :--- |
-| 🚀 **透明代理与分流** | **免配置入网代理**<br>7 视图置顶导航 + 流量运行拓扑 | 基于 iptables PREROUTING 劫持 TCP 12345 端口与 1054 DNS；顶部选择栏集成 7 个独立视图与 `IP Connectivity / IP Quality` 快捷入口，内置补全的国内主流 App/CDN 域名及云厂商直连网段，支持排除名单跨重载保留、`bypass_cn`、局域网混合入口（`:10808`）、`AIR_PORT_GUARD` 单 `-i` 端口防护（含 `10808` 防公网暴露）、QUIC 收口与 TCP / HTTP 204 穿透双测速。 |
-| 🛡️ **双核心协同调度** | **Xray-core + sing-box 1.13.21**<br>零回环铁闸 + `GOMEMLIMIT` 调优 | 支持 **Xray-core**（`GOMEMLIMIT=36MiB`、60MB 熔断）与 **sing-box**（`GOMEMLIMIT=48MiB`、70MB 熔断、AnyTLS/Hy2）；采用 `/proc/net/tcp*` 零连接端口检测、双核 `redirect` 防 `12345` 回环铁闸及核心状态文件原子写盘，配合 Linux 4.14 `TCPMSS` 与 `nf_conntrack` 超时调优根除自连风暴与断电损坏风险。 |
+| 🚀 **透明代理与分流** | **免配置入网代理**<br>8 视图置顶导航 + 链路诊断 | 基于 iptables PREROUTING 劫持 TCP 12345 端口与 1054 DNS；顶部选择栏集成 8 个独立视图（含流量运行拓扑及分级「链路诊断与日志」）与 `IP Connectivity / IP Quality` 快捷入口，内置补全的国内主流 App/CDN 域名及云厂商直连网段，支持排除名单跨重载与 `AIR_PROXY_FWD` 豁免、`bypass_cn`、局域网混合入口（`:10808`）、`AIR_PORT_GUARD` 单 `-i` 端口防护、QUIC 收口与 TCP / HTTP 204 穿透双测速。 |
+| 🛡️ **双核心协同调度** | **Xray-core + sing-box 1.13.21**<br>三重看门狗 + 原子落盘 | 支持 **Xray-core**（`GOMEMLIMIT=36MiB`、60MB/512 FD 熔断）与 **sing-box**（`GOMEMLIMIT=48MiB`、70MB/512 FD 熔断、AnyTLS/Hy2）；采用 `/proc/net/tcp*` 零连接检测、防回环铁闸、`supervise.sh` HTTP 探活 + `Fail-Open` 断网兜底、全业务模块原子写盘（`config.json` `0600`）及 Linux 4.14 `TCPMSS` / `nf_conntrack` / KeepAlive `180s` 调优。 |
 | 🌐 **智能 IPv6 优化** | **终结双栈超时卡顿**<br>保留完整 IPv6 协议栈 | FORWARD 链对失效蜂窝 IPv6 DNS 秒级回退（0.01ms ICMPv6 快速拒止），彻底消灭移动终端 7.2 秒超时死锁，B站/淘宝 0.4s 秒开。 |
 | 🔌 **USB 多模式热切换** | **多平台即插即用**<br>免重启快速切换 + ADB 提醒 | 适配 **RNDIS**（Windows 极速免驱）、**NCM**（Win11/macOS/Linux）、**ECM**（macOS/Linux）及 **MBIM** 直通，切回自动自愈 `sprdrild` 与网桥。 |
 | 📡 **射频重构与 SIM 接管** | **官方序列锁频/切卡**<br>`[CellHeal]` 双卡开机/切卡拨号自愈 | 逆向原厂 `8080` 与 `traffic.cgi`，切卡序列补全 `AT+SFUN=5` 协议栈恢复与 18s 轮询拨号；新增 20s 节流 `[CellHeal]` 自动破解原厂 `connmand` 卡死 `association` 导致的开机双红灯无网。 |
@@ -201,7 +201,7 @@ adb shell "killall -9 admin-gateway 2>/dev/null; /home/root/admin-auth/supervise
 
 ## 📚 详细文档导航
 
-- 📋 [**更新报告 (更新报告.md)**](docs/更新报告.md) —— v2.5.3、v2.5.2、v2.5.1、v2.5.0、v2.4.0、v2.3.0、v2.2.0、v2.1.0 与 v2.0.0 核心改动、性能指标实测对比与避坑总结。
+- 📋 [**更新报告 (更新报告.md)**](docs/更新报告.md) —— v2.6.0、v2.5.3、v2.5.2、v2.5.1、v2.5.0、v2.4.0、v2.3.0、v2.2.0、v2.1.0 与 v2.0.0 核心改动、性能指标实测对比与避坑总结。
 - 🛠️ [**排错与自愈手册 (TROUBLESHOOTING.md)**](docs/TROUBLESHOOTING.md) —— 深入剖析 209MB 内存路由器 OOM、DNS 劫持超时、进程看门狗等异常排障方案。
 - 📜 [**完整历史演进记录 (CHANGELOG_FULL.md)**](docs/CHANGELOG_FULL.md) —— 包含 1180 余行从项目初创至今的所有底层击穿技术细节全量记录。
 

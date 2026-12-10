@@ -135,12 +135,18 @@ case "$ACTION" in
     iptables -w 10 -t filter -I INPUT 1 -j AIR_PROXY_STATS
     iptables -w 10 -t filter -I OUTPUT 1 -j AIR_PROXY_STATS
 
+    # ---- FORWARD 统一策略入口链（先匹配单设备免代理 RETURN，再执行 QUIC 收口 / UDP 严格拒止）----
+    iptables -w 10 -t filter -N AIR_PROXY_FWD 2>/dev/null || true
+    iptables -w 10 -t filter -D AIR_PROXY_FWD -j AIR_PROXY_QUIC 2>/dev/null || true
+    iptables -w 10 -t filter -D AIR_PROXY_FWD -j AIR_PROXY_STRICT 2>/dev/null || true
+    iptables -w 10 -t filter -D FORWARD -i tether -j AIR_PROXY_FWD 2>/dev/null || true
+
     # ---- QUIC 收口（独立开关）----
     reset_quic_chain
     if [ "$QUIC_REJECT" = "1" ]; then
       iptables -w 10 -t filter -N AIR_PROXY_QUIC
       iptables -w 10 -t filter -A AIR_PROXY_QUIC -p udp --dport 443 -j REJECT --reject-with icmp-port-unreachable
-      iptables -w 10 -t filter -I FORWARD 1 -i tether -j AIR_PROXY_QUIC
+      iptables -w 10 -t filter -A AIR_PROXY_FWD -j AIR_PROXY_QUIC
     fi
 
     # ---- IPv6 策略：reject（快速拒止并回退 IPv4）/ direct（原生直通）----
@@ -160,8 +166,10 @@ case "$ACTION" in
     if [ "$UDP_STRICT" = "1" ]; then
       iptables -w 10 -t filter -N AIR_PROXY_STRICT
       iptables -w 10 -t filter -A AIR_PROXY_STRICT -p udp -j REJECT --reject-with icmp-port-unreachable
-      iptables -w 10 -t filter -I FORWARD 1 -i tether -j AIR_PROXY_STRICT
+      iptables -w 10 -t filter -A AIR_PROXY_FWD -j AIR_PROXY_STRICT
     fi
+
+    iptables -w 10 -t filter -I FORWARD 1 -i tether -j AIR_PROXY_FWD
 
     echo "AIR_PROXY started: dns=$DNS_PORT ipv6_mode=$IPV6_MODE ipv6udp=$IPV6_UDP_REJECT quic=$QUIC_REJECT udp_strict=$UDP_STRICT"
     ;;
@@ -186,8 +194,11 @@ case "$ACTION" in
     ip6tables -w 10 -t filter -D FORWARD -i tether -p tcp --dport 53 -j REJECT --reject-with tcp-reset 2>/dev/null || true
     while ip6tables -w 10 -t nat -D PREROUTING -i tether -p udp --dport 53 -j REDIRECT --to-ports 1054 2>/dev/null; do :; done
     while ip6tables -w 10 -t nat -D PREROUTING -i tether -p tcp --dport 53 -j REDIRECT --to-ports 1054 2>/dev/null; do :; done
+    iptables -w 10 -t filter -D FORWARD -i tether -j AIR_PROXY_FWD 2>/dev/null || true
+    iptables -w 10 -t filter -F AIR_PROXY_FWD 2>/dev/null || true
     reset_strict_chain
     reset_quic_chain
+    iptables -w 10 -t filter -X AIR_PROXY_FWD 2>/dev/null || true
     reset_ipv6_chain
     reset_ipv6_nat_chain
 
@@ -211,12 +222,12 @@ case "$ACTION" in
     else
       echo "IPV6_MODE:DIRECT"
     fi
-    if iptables -w 10 -t filter -C FORWARD -i tether -j AIR_PROXY_QUIC 2>/dev/null; then
+    if iptables -w 10 -t filter -C AIR_PROXY_FWD -j AIR_PROXY_QUIC 2>/dev/null || iptables -w 10 -t filter -C FORWARD -i tether -j AIR_PROXY_QUIC 2>/dev/null; then
       echo "QUIC_REJECT:ON"
     else
       echo "QUIC_REJECT:OFF"
     fi
-    if iptables -w 10 -t filter -C FORWARD -i tether -j AIR_PROXY_STRICT 2>/dev/null; then
+    if iptables -w 10 -t filter -C AIR_PROXY_FWD -j AIR_PROXY_STRICT 2>/dev/null || iptables -w 10 -t filter -C FORWARD -i tether -j AIR_PROXY_STRICT 2>/dev/null; then
       echo "UDP_STRICT:ON"
     else
       echo "UDP_STRICT:OFF"

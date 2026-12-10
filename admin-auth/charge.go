@@ -130,7 +130,7 @@ func (cm *ChargeManager) save() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(cm.configPath, data, 0644)
+	return writeFileAtomic(cm.configPath, data, 0644)
 }
 
 func (cm *ChargeManager) setHardwareStop(stop bool) {
@@ -233,7 +233,7 @@ func (cm *ChargeManager) syncTrafficIni() {
 	if !hasMax {
 		newLines = append(newLines, fmt.Sprintf("charge_max=%d", cm.rule.StopPercent))
 	}
-	_ = os.WriteFile(cm.trafficIni, []byte(strings.Join(newLines, "\n")+"\n"), 0644)
+	_ = writeFileAtomic(cm.trafficIni, []byte(strings.Join(newLines, "\n")+"\n"), 0644)
 }
 
 func readThermalZoneC(path string) float64 {

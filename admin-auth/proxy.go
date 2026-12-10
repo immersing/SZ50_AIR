@@ -226,7 +226,7 @@ func (m *proxyManager) start() {
 		}
 	} else {
 		// Ensure clean iptables state
-		_ = exec.Command(m.iptables, "stop").Run()
+		_, _ = runCmdTimeout(10*time.Second, m.iptables, "stop")
 	}
 	m.loadCellularBaseLocked()
 	m.mu.Unlock()
@@ -254,13 +254,28 @@ func (m *proxyManager) loadCellularBaseLocked() {
 	}
 }
 
-// writeFileAtomic 先写入同目录临时文件再原子 Rename 覆盖目标，防止随身设备掉电截断导致配置/节点全量丢失
+// writeFileAtomic 先写入同目录临时文件、强制校正权限并 Sync 刷盘，再原子 Rename 覆盖目标，防止随身设备掉电截断
 func writeFileAtomic(path string, data []byte, perm os.FileMode) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 		return err
 	}
 	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, data, perm); err != nil {
+	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, perm)
+	if err != nil {
+		return err
+	}
+	if _, err := f.Write(data); err != nil {
+		_ = f.Close()
+		_ = os.Remove(tmp)
+		return err
+	}
+	_ = f.Chmod(perm)
+	if err := f.Sync(); err != nil {
+		_ = f.Close()
+		_ = os.Remove(tmp)
+		return err
+	}
+	if err := f.Close(); err != nil {
 		_ = os.Remove(tmp)
 		return err
 	}
@@ -269,6 +284,16 @@ func writeFileAtomic(path string, data []byte, perm os.FileMode) error {
 		return err
 	}
 	return nil
+}
+
+// runCmdTimeout 带上下文超时执行外部系统命令，防止内核或系统工具偶发挂起拖死服务协程
+func runCmdTimeout(timeout time.Duration, name string, args ...string) ([]byte, error) {
+	if timeout <= 0 {
+		timeout = 10 * time.Second
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	return exec.CommandContext(ctx, name, args...).CombinedOutput()
 }
 
 func (m *proxyManager) saveCellularBaseLocked() {
@@ -1508,7 +1533,7 @@ func (m *proxyManager) stopAllCoresLocked() {
 			continue
 		}
 		seen[key] = true
-		_ = exec.Command("/sbin/start-stop-daemon", "-K", "-p", c.pid, "-x", c.bin).Run()
+		_, _ = runCmdTimeout(5*time.Second, "/sbin/start-stop-daemon", "-K", "-p", c.pid, "-x", c.bin)
 		_ = os.Remove(c.pid)
 	}
 }
@@ -1568,7 +1593,7 @@ func (m *proxyManager) buildFailoverCandidatesLocked(active *ProxyNode) []*Parse
 
 func (m *proxyManager) applyLocked() error {
 	if !m.state.Enabled {
-		_ = exec.Command(m.iptables, "stop").Run()
+		_, _ = runCmdTimeout(10*time.Second, m.iptables, "stop")
 		go trafficStats.refresh()
 		m.stopAllCoresLocked()
 		return nil
@@ -1576,7 +1601,7 @@ func (m *proxyManager) applyLocked() error {
 
 	active := m.getActiveNodeLocked()
 	if active == nil {
-		_ = exec.Command(m.iptables, "stop").Run()
+		_, _ = runCmdTimeout(10*time.Second, m.iptables, "stop")
 		go trafficStats.refresh()
 		m.stopAllCoresLocked()
 		return fmt.Errorf("未选择可用代理节点")
@@ -1668,7 +1693,7 @@ func (m *proxyManager) applyLocked() error {
 	}
 
 	if !reuse {
-		if err := writeFileAtomic(m.configPath, cfgBytes, 0644); err != nil {
+		if err := writeFileAtomic(m.configPath, cfgBytes, 0600); err != nil {
 			return fmt.Errorf("写入配置失败: %v", err)
 		}
 
@@ -1676,7 +1701,9 @@ func (m *proxyManager) applyLocked() error {
 		m.stopAllCoresLocked()
 		time.Sleep(250 * time.Millisecond)
 
-		startCmd := exec.Command("/sbin/start-stop-daemon", "-S", "-b", "-m", "-p", pidPath, "-x", binPath, "--", "run", "-c", m.configPath)
+		startCtx, startCancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer startCancel()
+		startCmd := exec.CommandContext(startCtx, "/sbin/start-stop-daemon", "-S", "-b", "-m", "-p", pidPath, "-x", binPath, "--", "run", "-c", m.configPath)
 		if engine == "singbox" {
 			startCmd.Env = append(os.Environ(),
 				"GOGC=20",
@@ -1891,20 +1918,20 @@ func (m *proxyManager) ensureIptablesLinked() {
 	if !m.state.Enabled || m.getActiveNodeLocked() == nil || !m.isRunningLocked() {
 		return
 	}
-	if exec.Command("iptables", "-t", "nat", "-C", "PREROUTING", "-i", "tether", "-j", "AIR_PROXY").Run() == nil {
+	if _, err := runCmdTimeout(6*time.Second, "iptables", "-w", "5", "-t", "nat", "-C", "PREROUTING", "-i", "tether", "-j", "AIR_PROXY"); err == nil {
 		return
 	}
+	active := m.getActiveNodeLocked()
 	server := m.state.Server
-	if server == "" {
-		if active := m.getActiveNodeLocked(); active != nil {
-			server = active.Server
-		}
+	if server == "" && active != nil {
+		server = active.Server
 	}
 	if server == "" {
 		return
 	}
+	eng := m.effectiveEngineLocked()
 	effIPv6Mode := m.ipv6ModeEffective()
-	if m.effectiveEngineLocked() == "xray" && effIPv6Mode == "proxy" {
+	if eng == "xray" && effIPv6Mode == "proxy" {
 		effIPv6Mode = "reject"
 	}
 	serverIP := resolveServerIPs(server)
@@ -1912,16 +1939,32 @@ func (m *proxyManager) ensureIptablesLinked() {
 	if effIPv6Mode == "proxy" {
 		serverIPv6 = resolveServerIPv6s(server)
 	}
+	seenSrv := map[string]bool{server: true}
+	var extraServers []string
 	if m.state.ChainEnabled && m.state.ChainNodeID != "" {
 		if cn := m.findNodeByIDLocked(m.state.ChainNodeID); cn != nil && cn.Server != "" {
-			serverIP = mergeServerIPStrings(serverIP, resolveServerIPs(cn.Server))
-			if effIPv6Mode == "proxy" {
-				serverIPv6 = mergeServerIPStrings(serverIPv6, resolveServerIPv6s(cn.Server))
+			extraServers = append(extraServers, cn.Server)
+		}
+	}
+	if eng == "singbox" && m.state.AutoFailover && active != nil {
+		for _, cand := range m.buildFailoverCandidatesLocked(active) {
+			if cand != nil && cand.Server != "" {
+				extraServers = append(extraServers, cand.Server)
 			}
 		}
 	}
+	for _, es := range extraServers {
+		if seenSrv[es] {
+			continue
+		}
+		seenSrv[es] = true
+		serverIP = mergeServerIPStrings(serverIP, resolveServerIPs(es))
+		if effIPv6Mode == "proxy" {
+			serverIPv6 = mergeServerIPStrings(serverIPv6, resolveServerIPv6s(es))
+		}
+	}
 	args := m.iptablesArgsWithIPv6AndModeLocked(serverIP, serverIPv6, effIPv6Mode)
-	if err := exec.Command(m.iptables, args...).Run(); err == nil {
+	if _, err := runCmdTimeout(15*time.Second, m.iptables, args...); err == nil {
 		m.lastBypassIPs = serverIP
 		m.lastBypassIPv6s = serverIPv6
 		m.lastIPSync = time.Now()
@@ -2591,9 +2634,9 @@ func (m *proxyManager) getRealProxyBytes() (rx uint64, tx uint64) {
 }
 
 func readIptablesProxyBytes(iptablesPath string, serverHost string, cachedBypassIPs string) (rx uint64, tx uint64) {
-	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, "iptables", "-t", "filter", "-L", "AIR_PROXY_STATS", "-v", "-n", "-x").Output()
+	out, err := exec.CommandContext(ctx, "iptables", "-w", "3", "-t", "filter", "-L", "AIR_PROXY_STATS", "-v", "-n", "-x").Output()
 	if err != nil {
 		return 0, 0
 	}
@@ -2704,13 +2747,13 @@ func (m *proxyManager) ServeDailyVnstat(w http.ResponseWriter, r *http.Request) 
 		m.mu.Unlock()
 
 		// 重置 vnstat 数据库，停止 vnstatd 并删除数据文件
-		_ = exec.Command("pkill", "vnstatd").Run()
+		_, _ = runCmdTimeout(5*time.Second, "pkill", "vnstatd")
 		_ = os.Remove("/var/lib/vnstat/vnstat.db")
 		_ = os.Remove("/var/lib/vnstat/sipa_eth0")
 		// 重新拉起 vnstatd 初始化空白库
 		go func() {
 			time.Sleep(500 * time.Millisecond)
-			_ = exec.Command("/webui/vnstatd", "-d").Run()
+			_, _ = runCmdTimeout(5*time.Second, "/webui/vnstatd", "-d")
 		}()
 
 		_ = json.NewEncoder(w).Encode(map[string]interface{}{"ok": true, "message": "全机与直连流量统计已清空"})
@@ -3007,6 +3050,20 @@ func (m *proxyManager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	subpath := strings.TrimPrefix(path, "/air-api/proxy")
 
 	switch subpath {
+	case "/diag":
+		if r.Method != http.MethodGet {
+			writeProxyJSONError(w, 405, "Method not allowed")
+			return
+		}
+		m.handleDiagHTTP(w, r)
+		return
+	case "/logs":
+		if r.Method != http.MethodGet {
+			writeProxyJSONError(w, 405, "Method not allowed")
+			return
+		}
+		m.handleLogsHTTP(w, r)
+		return
 	case "/auto-best/toggle":
 		if r.Method != "POST" {
 			writeProxyJSONError(w, 405, "Method not allowed")

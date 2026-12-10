@@ -199,7 +199,7 @@ func loadSnifferRunning() bool {
 func saveSnifferRunning(running bool) {
 	state := snifferState{Running: running}
 	if data, err := json.Marshal(state); err == nil {
-		_ = os.WriteFile(snifferStatePath, data, 0644)
+		_ = writeFileAtomic(snifferStatePath, data, 0644)
 	}
 }
 

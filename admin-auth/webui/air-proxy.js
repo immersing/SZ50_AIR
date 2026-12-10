@@ -1908,7 +1908,245 @@
   if (chainToggleEl) chainToggleEl.addEventListener('change', () => saveChainConfig(chainToggleEl.checked));
   if (chainSaveBtn) chainSaveBtn.addEventListener('click', () => saveChainConfig(chainToggleEl ? chainToggleEl.checked : true));
 
-  const VALID_VIEWS = ['status', 'pipeline', 'nodes', 'chain', 'routing', 'udp', 'bypass'];
+  const btnRunDiag = document.getElementById('btn-run-diag');
+  const diagOverallPill = document.getElementById('diag-overall-pill');
+  const diagSummaryText = document.getElementById('diag-summary-text');
+  const diagChecksGrid = document.getElementById('diag-checks-grid');
+  const diagSnapMem = document.getElementById('diag-snap-mem');
+  const diagSnapCt = document.getElementById('diag-snap-ct');
+  const diagSnapDisk = document.getElementById('diag-snap-disk');
+  const diagSnapCore = document.getElementById('diag-snap-core');
+  const diagSnapTemp = document.getElementById('diag-snap-temp');
+  const diagSnapTime = document.getElementById('diag-snap-time');
+  const diagLogMeta = document.getElementById('diag-log-meta');
+  const diagLogLinesSel = document.getElementById('diag-log-lines');
+  const diagLogFilter = document.getElementById('diag-log-filter');
+  const diagLogAuto = document.getElementById('diag-log-auto');
+  const btnDiagLogRefresh = document.getElementById('btn-diag-log-refresh');
+  const btnDiagLogCopy = document.getElementById('btn-diag-log-copy');
+  const diagLogViewer = document.getElementById('diag-log-viewer');
+
+  let diagInitDone = false;
+  let diagCurrentSource = 'gateway';
+  let diagRawLogLines = [];
+  let diagLogTimer = null;
+  const diagChecksMap = new Map();
+
+  const DIAG_STAGES = [
+    { key: 'entry', tag: '01 · 接入与防火墙', cls: '', title: '蜂窝网卡 · 监听入口 · 双栈防护边界' },
+    { key: 'dns', tag: '02 · DNS 解析层', cls: 'is-dns', title: '直连 DNS · 分流国内 (:1054) · 境外代理 DNS (:1054)' },
+    { key: 'egress', tag: '03 · 链路出站对比', cls: 'is-egress', title: '蜂窝直连 204 · 节点握手 · 代理出口 204' },
+    { key: 'core', tag: '04 · 内核与系统资源', cls: 'is-core', title: '内存 / Swap / 闪存 / 连接跟踪 / 核心负载' }
+  ];
+
+  function applyDiagSnapshot(snap, checkedAt) {
+    const s = snap || {};
+    if (diagSnapMem) diagSnapMem.textContent = `${Number(s.mem_avail_mb || 0).toFixed(1)} MB (Swap ${Number(s.swap_used_mb || 0).toFixed(1)} MB)`;
+    if (diagSnapCt) diagSnapCt.textContent = `${s.conntrack_count || 0} / ${s.conntrack_max || 0}`;
+    if (diagSnapDisk) diagSnapDisk.textContent = `${Number(s.userdata_free_mb || 0).toFixed(1)} MB`;
+    if (diagSnapCore) diagSnapCore.textContent = `${(Number(s.core_rss_kb || 0) / 1024).toFixed(1)} MB · ${s.core_fd_count || 0} FD`;
+    if (diagSnapTemp) diagSnapTemp.textContent = `${Number(s.soc_temp_c || 0).toFixed(1)}°C / ${Number(s.bat_temp_c || 0).toFixed(1)}°C`;
+    if (diagSnapTime && checkedAt) diagSnapTime.textContent = checkedAt;
+  }
+
+  function updateDiagOverallBanner() {
+    const items = Array.from(diagChecksMap.values());
+    if (!items.length) return;
+    let okCnt = 0, warnCnt = 0, failCnt = 0;
+    items.forEach(c => {
+      if (c.status === 'fail') failCnt++;
+      else if (c.status === 'warn') warnCnt++;
+      else okCnt++;
+    });
+    const overall = failCnt > 0 ? 'fail' : (warnCnt > 0 ? 'warn' : 'ok');
+    if (diagOverallPill) {
+      diagOverallPill.className = 'status-pill ' + (overall === 'ok' ? 'status-on' : (overall === 'fail' ? 'status-off' : ''));
+      diagOverallPill.textContent = overall === 'ok' ? '全链路健康' : (overall === 'fail' ? '发现异常' : '存在提醒');
+    }
+    if (diagSummaryText) {
+      diagSummaryText.textContent = `共 ${items.length} 项：${okCnt} 正常 · ${warnCnt} 警告 · ${failCnt} 异常`;
+    }
+  }
+
+  function renderDiagChecks() {
+    if (!diagChecksGrid) return;
+    const allItems = Array.from(diagChecksMap.values());
+    if (!allItems.length) return;
+
+    const html = DIAG_STAGES.map(st => {
+      const stageItems = allItems.filter(c => (c.stage || 'entry') === st.key);
+      if (!stageItems.length) return '';
+      const singleCls = stageItems.length === 1 ? ' is-single' : '';
+      const cardsHtml = stageItems.map(c => {
+        const statusCls = c.status === 'ok' || c.status === 'fail' ? c.status : 'warn';
+        const label = statusCls === 'ok' ? '正常' : (statusCls === 'fail' ? '异常' : '提醒');
+        const msText = (c.kind === 'net' && c.ms > 0) ? ` · ${c.ms}ms` : '';
+        return `
+          <div class="diag-item-card is-${statusCls}" data-diag-card="${escapeHtml(c.id)}">
+            <div class="diag-item-top">
+              <span class="diag-item-name">${escapeHtml(c.name)}</span>
+              <div class="diag-item-actions">
+                <span class="diag-badge is-${statusCls}">${label}${msText}</span>
+                <button type="button" class="diag-retest-btn" data-diag-node="${escapeHtml(c.id)}" title="单独重测此节点">测</button>
+              </div>
+            </div>
+            <div class="diag-item-val">${escapeHtml(c.value || '--')}</div>
+            <div class="diag-item-detail">${escapeHtml(c.detail || '')}</div>
+          </div>`;
+      }).join('');
+      return `
+        <div class="diag-stage-group">
+          <div class="diag-stage-head">
+            <span class="diag-stage-tag ${st.cls}">${escapeHtml(st.tag)}</span>
+            <span class="diag-stage-title">${escapeHtml(st.title)}</span>
+          </div>
+          <div class="diag-stage-cards${singleCls}">${cardsHtml}</div>
+        </div>`;
+    }).join('');
+    diagChecksGrid.innerHTML = html;
+  }
+
+  async function runSingleDiagNode(nodeId, btn) {
+    if (!nodeId) return;
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = '…';
+    }
+    try {
+      const res = await fetch(`/air-api/proxy/diag?node=${encodeURIComponent(nodeId)}`, { cache: 'no-store' });
+      const data = await parseResponseJSON(res);
+      if (!data || !data.ok || !data.item) {
+        throw new Error((data && data.error) || '节点诊断返回异常');
+      }
+      diagChecksMap.set(data.item.id, data.item);
+      applyDiagSnapshot(data.snapshot, data.checked_at);
+      renderDiagChecks();
+      updateDiagOverallBanner();
+    } catch (e) {
+      showAlert('单节点测速失败: ' + e.message, 'error');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = '测';
+      }
+    }
+  }
+
+  function renderDiagLogLines() {
+    if (!diagLogViewer) return;
+    const kw = (diagLogFilter && diagLogFilter.value || '').trim().toLowerCase();
+    const filtered = kw
+      ? diagRawLogLines.filter(l => String(l).toLowerCase().includes(kw))
+      : diagRawLogLines;
+    if (!filtered.length) {
+      diagLogViewer.textContent = kw ? `未找到匹配 "${kw}" 的日志行` : '当前日志源暂无日志输出';
+      return;
+    }
+    diagLogViewer.textContent = filtered.join('\n');
+    diagLogViewer.scrollTop = diagLogViewer.scrollHeight;
+  }
+
+  async function runProxyDiag() {
+    if (!btnRunDiag || !diagChecksGrid) return;
+    btnRunDiag.disabled = true;
+    const origText = btnRunDiag.textContent;
+    btnRunDiag.textContent = '体检中…';
+    try {
+      const res = await fetch('/air-api/proxy/diag', { cache: 'no-store' });
+      const data = await parseResponseJSON(res);
+      if (!data || !data.ok) {
+        throw new Error((data && data.error) || '诊断接口返回异常');
+      }
+      applyDiagSnapshot(data.snapshot, data.checked_at);
+      const checks = Array.isArray(data.checks) ? data.checks : [];
+      diagChecksMap.clear();
+      checks.forEach(c => { if (c && c.id) diagChecksMap.set(c.id, c); });
+      renderDiagChecks();
+      if (diagOverallPill) {
+        const st = data.overall || 'warn';
+        diagOverallPill.className = 'status-pill ' + (st === 'ok' ? 'status-on' : (st === 'fail' ? 'status-off' : ''));
+        diagOverallPill.textContent = st === 'ok' ? '全链路健康' : (st === 'fail' ? '发现异常' : '存在提醒');
+      }
+      if (diagSummaryText && data.summary) {
+        diagSummaryText.textContent = data.summary;
+      }
+    } catch (e) {
+      showAlert('体检失败: ' + e.message, 'error');
+    } finally {
+      btnRunDiag.disabled = false;
+      btnRunDiag.textContent = origText;
+    }
+  }
+
+  if (diagChecksGrid) {
+    diagChecksGrid.addEventListener('click', (ev) => {
+      const btn = ev.target && ev.target.closest ? ev.target.closest('.diag-retest-btn[data-diag-node]') : null;
+      if (!btn) return;
+      runSingleDiagNode(btn.getAttribute('data-diag-node'), btn);
+    });
+  }
+
+  async function loadProxyLogs(silent) {
+    if (!diagLogViewer) return;
+    const lines = diagLogLinesSel ? diagLogLinesSel.value : '100';
+    try {
+      const res = await fetch(`/air-api/proxy/logs?source=${encodeURIComponent(diagCurrentSource)}&lines=${encodeURIComponent(lines)}`, { cache: 'no-store' });
+      const data = await parseResponseJSON(res);
+      if (!data || !data.ok) {
+        throw new Error((data && data.error) || '日志读取失败');
+      }
+      diagRawLogLines = Array.isArray(data.lines) ? data.lines : [];
+      if (diagLogMeta) {
+        const kb = (Number(data.size || 0) / 1024).toFixed(1);
+        diagLogMeta.textContent = `${data.path || diagCurrentSource} · ${diagRawLogLines.length} 行 (${kb} KB) · ${data.updated_at || ''}`;
+      }
+      if (!diagRawLogLines.length && data.message) {
+        diagLogViewer.textContent = data.message;
+      } else {
+        renderDiagLogLines();
+      }
+    } catch (e) {
+      if (!silent) showAlert('读取日志失败: ' + e.message, 'error');
+    }
+  }
+
+  function syncDiagAutoTimer(viewName) {
+    if (diagLogTimer) {
+      clearInterval(diagLogTimer);
+      diagLogTimer = null;
+    }
+    if (viewName === 'diag' && diagLogAuto && diagLogAuto.checked) {
+      diagLogTimer = setInterval(() => {
+        const sec = document.getElementById('proxyweb-section');
+        if ((!sec || !sec.hidden) && !document.hidden && currentView === 'diag') {
+          loadProxyLogs(true);
+        }
+      }, 5000);
+    }
+  }
+
+  if (btnRunDiag) btnRunDiag.addEventListener('click', runProxyDiag);
+  if (btnDiagLogRefresh) btnDiagLogRefresh.addEventListener('click', () => loadProxyLogs(false));
+  if (diagLogLinesSel) diagLogLinesSel.addEventListener('change', () => loadProxyLogs(false));
+  if (diagLogFilter) diagLogFilter.addEventListener('input', renderDiagLogLines);
+  if (diagLogAuto) diagLogAuto.addEventListener('change', () => syncDiagAutoTimer(currentView));
+  if (btnDiagLogCopy) {
+    btnDiagLogCopy.addEventListener('click', () => {
+      const txt = diagLogViewer ? diagLogViewer.textContent : '';
+      if (!txt) return showAlert('暂无可复制的日志内容', 'error');
+      copyText(txt, '日志内容已复制');
+    });
+  }
+  document.querySelectorAll('#diag-log-sources .diag-src-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      diagCurrentSource = btn.getAttribute('data-source') || 'gateway';
+      document.querySelectorAll('#diag-log-sources .diag-src-btn').forEach(b => {
+        b.classList.toggle('active', b === btn);
+      });
+      loadProxyLogs(false);
+    });
+  });
+
+  const VALID_VIEWS = ['status', 'pipeline', 'nodes', 'chain', 'routing', 'udp', 'bypass', 'diag'];
   let currentView = localStorage.getItem('air-proxy-view-v2') || 'status';
   if (!VALID_VIEWS.includes(currentView)) currentView = 'status';
 
@@ -1926,6 +2164,12 @@
       const hidden = (grp !== viewName);
       card.setAttribute('data-view-hidden', hidden ? 'true' : 'false');
     });
+    if (viewName === 'diag' && !diagInitDone) {
+      diagInitDone = true;
+      runProxyDiag();
+      loadProxyLogs(true);
+    }
+    syncDiagAutoTimer(viewName);
   }
 
   document.querySelectorAll('#proxy-view-tabs .proxy-view-btn').forEach(b => {

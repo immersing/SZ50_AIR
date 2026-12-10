@@ -1,4 +1,4 @@
-var airFrameLru=[];var airPageJs={devices:"air-devices.js?v=2.45",proxyweb:"air-proxy.js?v=6.7",vpsweb:"air-vps.js?v=1.0",chargeweb:"air-charge.js?v=2.17",clashui:"air-system.js?v=1.8",clashweb:"air-page-sim.js?v=1.3",usbmodeweb:"air-page-wifi.js?v=1.8",tfcweb:"air-page-liuliang.js?v=2.4",atweb:"air-atconsole.js?v=3.3"};
+var airFrameLru=[];var airPageJs={devices:"air-devices.js?v=2.45",proxyweb:"air-proxy.js?v=6.10",vpsweb:"air-vps.js?v=1.0",chargeweb:"air-charge.js?v=2.17",clashui:"air-system.js?v=1.8",clashweb:"air-page-sim.js?v=1.3",usbmodeweb:"air-page-wifi.js?v=1.8",tfcweb:"air-page-liuliang.js?v=2.4",atweb:"air-atconsole.js?v=3.3"};
 
 const airSections={monitor:['状态监测','资源状态与温度历史'],devices:['连接设备','在线状态、IP 与设备备注'],dashboard:['网络概览','连接状态与设备信息'],proxyweb:['代理设置','透明代理与分流'],vpsweb:['VPS 运维','自建节点与服务器维护'],chargeweb:['电池设置','智能充电规则与电池健康'],clashweb:['网络与 SIM','管理网络模式与 SIM 卡槽'],usbmodeweb:['Wi-Fi 设置','管理无线连接与热点配置'],tfcweb:['流量管理','查看流量使用与统计配置'],atweb:['AT 控制台','设备参数与 AT 调试工具'],terminalweb:['网页终端','在浏览器中使用设备终端'],clashui:['系统设置','设备运行与系统管理']};
 
