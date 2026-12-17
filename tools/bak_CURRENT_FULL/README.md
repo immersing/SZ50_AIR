@@ -1,9 +1,9 @@
 # SZ50_AIR 完全体定制系统母盘镜像 (bak_CURRENT_FULL)
 
 ## 镜像说明
-- **更新时间**：2026-12-10（v2.6.0，最终稳定可复用完全体）
+- **更新时间**：2026-12-17（v2.7.0，最终稳定可复用完全体）
 - **硬件平台**：展锐春藤 V510 (UDX710) / 主板 SRB876 / EQ100
-- **镜像来源**：从完成 34h+ 拷机稳定运行的完全体设备（v2.6.0：集成双核透明代理与流量运行拓扑、`v2.5.1` 国内 App/CDN 分流与置顶导航、`v2.5.2` `12345` 防回环铁闸 + Flash 日志迁入 tmpfs + `[CellHeal]` 双卡自愈 + WebUI 内存 Gzip 与节点列表保位、`v2.5.3` 代理 7 项安全加固，以及 `v2.6.0` 全业务原子写盘、`supervise.sh` HTTP 探活 + `Fail-Open` 断网兜底 + FD 保护、代理页第 8 视图「链路诊断与日志」与 TCP KeepAlive `180s` 协议栈调优）完整 Dump 制作。
+- **镜像来源**：从完成全场景稳定性验收的完全体设备（v2.7.0：在 v2.6.0 基础上新增内置 `:1053` 本省运营商 4 上游竞速缓存 DNS 引擎 + 双栈 `AIR_LOCAL_DNS`、上行 `ifb0` 突发队列与双栈分流治理、彻底废除睡眠模式 + `/sys/power/wake_lock` 内核禁眠 + 1 秒 LED 差量守护、`2.4G ↔ 5G` 频段真切换与只读 `softap.ini` 跨频段隔离、`WifiWatchdog` 二级自愈、单行 Clash YAML Reality 修复、Web 诊断对齐 `:1053`、`MASQUERADE` 去重与 `AIR_WAN_GUARD` 独立子链）完整 Dump 制作。
 - **包含文件**：
   - `system`：根文件系统、`/webui`、启动项（已清理冗余历史文件并停用原厂 `/sbin/test`）。
   - `userdata`：用户数据分区，包含 `/home/root/admin-auth/` 全套自研网关服务、Xray 与 sing-box 核心、自愈监控脚本 `supervise.sh`、持久化网络配置等。
