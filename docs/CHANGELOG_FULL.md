@@ -1201,4 +1201,25 @@ POST /air-api/proxy/udp  {"ipv6_reject": null}
   - **原版 UI 系统性精修**：在 `index.html` `<svg class="symbol-library">` 补全线性矢量图标库，将代理设置、快捷锁频、基站雷达、电池设置、低电量横幅、访客认证、Wi-Fi 与系统设置（含 `&#128273;` / `&#128682;` 实体）中的全部静态与动态彩色 Emoji 清零替换为统一描边单色 `.ui-ico` SVG 图标并统一 `.card-badge-icon` / `.card-icon` / `.air-charge-icon-wrap` 磨砂徽章容器；为「代理设置」进阶卡片（UDP 与 IPv6 策略、链式代理、代理排除名单）增加基于 `grid-template-rows` 的丝滑手风琴折叠动画与状态记忆，并紧凑化首屏指标/模式网格；统一全站物理阻尼过渡动画体系（`--ease-spring` / `--ease-snap`、切页淡入、按钮按压回弹、开关轻弹、实时数值 `tabular-nums` 等宽防抖动、运行状态胶囊呼吸灯与选中节点左侧指示竖条）。
   - 全套 Go 单元测试（`.\admin-auth\build.ps1`）通过并推送至设备验证在线运行。
 
+#### 30. v2.7.0 全场景卡顿根治、内置 `:1053` 本省 DNS 引擎、彻底禁眠自愈与频段/订阅修复（2026-12-12 ~ 2026-12-14）
+- **内置高并发本省运营商 DNS 竞速缓存引擎（`local_dns.go`）**：
+  - 在 `gateway.go` 先于代理服务常驻启动 `:1053` UDP/TCP DNS 引擎，每 30 秒从 `oFono` 提取当前 SIM 卡本省运营商原生 IPv4 DNS 作为主上游、`119.29.29.29` / `223.5.5.5` 兜底，具备 2048 条缓存与 `300ms` 竞速快重传。
+  - 双核 `dns-cn` 统一指向 `127.0.0.1:1053`；`supervise.sh` 新增 `sync_local_dns_redirect()`（挂 `AIR_LOCAL_DNS` 于 `nat PREROUTING` 末尾，在关代理直连时接管下游 `:53` 甩开高并发丢包 40%–50% 的 `connmand :53`，异常自动 Fail-Open）；`start.sh` 封堵外网访问 `1053`。
+- **上行队列与双栈分流治理**：
+  - `traffic.go` 将 `ifb0 txqueuelen` 设为 `1000` 并为 HTB 类显式注入 `burst/cburst`（`ifb0 dropped=0`）；新增 `AIR_PROXY6_BYPASS` 实现单设备免代理 IPv4/IPv6 双栈一致。
+  - 双核 `dns-in` 绑定改为双栈 `"::"`，非 `direct` 或启用隧道时拦阻 DoH/DoT（`443/853`）；`Xray` `direct` 出站强制 `"domainStrategy": "UseIPv4"`；`proxy_rules.go` 补全 `goofish.com`、`bilicdn1~5.com`、`acgvideo.com` 等国内规则并移除误伤 `103.0.0.0/8`。
+- **彻底删除睡眠模式、常驻禁眠与自愈升级**：
+  - `extras_ctrl.go` 与 `index.html` 删除单按休眠功能，LED 引入 1 秒轻量差量纠偏压制 `connmand` 写红灯并增加蜂窝制式 10s 缓存；`start.sh` 与 `supervise.sh` 常驻写入 `/sys/power/wake_lock` (`sz50_always_on`)，并注入 `somaxconn=1024`、`tcp_mtu_probing=1`、`icmp/ratelimit=0`。
+  - `wifi_radar.go` 修复 2.4G 兜底信道 `6`、`tetheringUp()` 严格校验 `mode=AP`、新增二级 `deepRecoverConnmanWifi()`；`netlink_bridge.go` 重载持锁期跳过 `wlan0`。
+- **Wi-Fi 频段切换与单行 Clash 解析修复**：
+  - `wifi_radar.go` `switchChannel()` 在设定信道前先调用 `connmanctl tethering_mode <2.4|5>`，打通 `2.4G ↔ 5G` 跨频段真切换；`singbox_config.go` 抽取 `assignClashField()` 统一多行与单行 Clash YAML 字段映射（修复单行 `public-key`/`short-id`/`grpc-service-name` 丢失）。
+- **全机深度巡检 5 项隐患收口**：
+  - `wifi_radar.go` 重构 `getCurrentWifi()` 按同频段真值优先判定并屏蔽 `ro` 分区过期 `softap.ini=6` 跨频段覆写，同步补齐 `TestGetCurrentWifiIgnoresStaleReadonlySoftapIni` 与调整 `TestLiveSwitchChannelRoundTrip` 适应只读驱动 `sprdwl_hook_reset_channel 13 -> 6` 现实行为；
+  - `supervise.sh` `sync_local_dns_redirect()` 扩展为 IPv4/IPv6 双栈 `AIR_LOCAL_DNS -> :1053` 与异常 Fail-Open；
+  - `proxy_diag.go`（`diagCheckDNSDirect` / `diagCheckFirewall` / `diagCheckNodeConnect`）对齐接入 `:1053` 与双栈边界检查；
+  - `local_dns.go` 修复 `startHedge()` `i <= 3` 启用第 4 上游（`223.5.5.5:53`）及 `parseOfonoDNSIPv4()` 遍历全量 `"DomainNameServers"` 块防 `IPv6.Settings` 前置取空；
+  - `net_hub.go` 去重主链与 `connman-POSTROUTING` 重复 `MASQUERADE`，`start.sh` 将蜂窝外网封堵收口至独立子链 `AIR_WAN_GUARD` 消除热升级历史残留。
+- **验证**：`go vet ./...` 零告警，全量 `go test -timeout 45s .` 通过（`ok sz50-admin 19.768s`）；真机完成 S1–S7 多内核多场景测试（DNS `16/16`、HTTPS `20/20`、`AAAA_Leak=0`）、`2.4G ↔ 5G` 硬件切换与 `WifiWatchdog` level-2 现场自愈实证、双栈 `AIR_LOCAL_DNS` / 单份 `MASQUERADE` / 纯净 `AIR_WAN_GUARD` 核查、真机 `TestLocalDNSServiceHedgeAndCache` PASS（`0.15s`）及双卡/跨运营商对照实证。
+
+
 

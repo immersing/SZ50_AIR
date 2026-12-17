@@ -149,3 +149,28 @@ func TestSetWifiPowerRetriesWhenHotspotNotUp(t *testing.T) {
 // 等足 CAC（雷达检测，最长约 60 秒）再广播。曾一度把 DFS 判为「不可用」并加了拒绝逻辑
 // 与其对应的测试，现已按实测回退 —— 这里不再对 DFS 做任何断言。
 
+func TestResolveFallbackChannelAndTetheringUp(t *testing.T) {
+	if got := resolveFallbackChannel("2.4G", 0, 0, 36); got != 6 {
+		t.Fatalf("2.4G with channel=0 expected fallback 6, got %d", got)
+	}
+	if got := resolveFallbackChannel("2.4G", 44, 0, 36); got != 6 {
+		t.Fatalf("2.4G must reject stale 5G channel 44 and return 6, got %d", got)
+	}
+	if got := resolveFallbackChannel("2.4G", 0, 11, 36); got != 11 {
+		t.Fatalf("2.4G expected saved channel 11, got %d", got)
+	}
+	if got := resolveFallbackChannel("5G", 0, 6, 0); got != 44 {
+		t.Fatalf("5G with channel=0 expected fallback 44, got %d", got)
+	}
+
+	apOut := "bssid=e8:6d:98:73:5a:ce\nssid=SZ-test\nmode=AP\nwpa_state=COMPLETED\n"
+	if !tetheringUp(func(string, ...string) (string, error) { return apOut, nil }) {
+		t.Fatalf("expected mode=AP + wpa_state=COMPLETED to be considered up")
+	}
+	staOut := "bssid=11:22:33:44:55:66\nssid=campus\nmode=station\nwpa_state=COMPLETED\n"
+	if tetheringUp(func(string, ...string) (string, error) { return staOut, nil }) {
+		t.Fatalf("expected mode=station + wpa_state=COMPLETED NOT to be considered AP up")
+	}
+}
+
+

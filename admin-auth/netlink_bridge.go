@@ -81,6 +81,12 @@ func (m *BridgeManager) reconcileAll() bool {
 	healed := false
 	now := time.Now()
 	for _, ifname := range m.monitoredIfs {
+		if ifname == "wlan0" {
+			if !tetherReloadMu.TryLock() {
+				continue
+			}
+			tetherReloadMu.Unlock()
+		}
 		// 检查接口是否存在
 		if _, err := os.Stat("/sys/class/net/" + ifname); err == nil {
 			if !m.isInterfaceInBridge(ifname) {

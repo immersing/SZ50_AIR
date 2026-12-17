@@ -78,14 +78,18 @@ case "$ACTION" in
     iptables -w 10 -t nat -A AIR_PROXY -p udp --dport 53 -j REDIRECT --to-ports "$DNS_PORT"
     iptables -w 10 -t nat -A AIR_PROXY -p tcp --dport 53 -j REDIRECT --to-ports "$DNS_PORT"
 
-    # ---- IPv6 DNS 快速拒止（避开内核 4.14 UDP IPv6 REDIRECT 缺陷，秒切 192.168.0.1 DNS）----
+    # ---- IPv6 单设备免代理链与 DNS 透明劫持（保留 AIR_PROXY6_BYPASS，不清空已写入的免代理 IPv6）----
+    ip6tables -w 10 -t nat -N AIR_PROXY6_BYPASS 2>/dev/null || true
+    ip6tables -w 10 -t filter -N AIR_PROXY6_BYPASS 2>/dev/null || true
+    while ip6tables -w 10 -t nat -D PREROUTING -i tether -j AIR_PROXY6_BYPASS 2>/dev/null; do :; done
     while ip6tables -w 10 -t nat -D PREROUTING -i tether -p udp --dport 53 -j REDIRECT --to-ports "$DNS_PORT" 2>/dev/null; do :; done
     while ip6tables -w 10 -t nat -D PREROUTING -i tether -p tcp --dport 53 -j REDIRECT --to-ports "$DNS_PORT" 2>/dev/null; do :; done
     ip6tables -w 10 -t filter -D FORWARD -i tether -p udp --dport 53 -j REJECT --reject-with icmp6-port-unreachable 2>/dev/null || true
     ip6tables -w 10 -t filter -D FORWARD -i tether -p tcp --dport 53 -j REJECT --reject-with tcp-reset 2>/dev/null || true
     if [ "$IPV6_MODE" != "direct" ]; then
-      ip6tables -w 10 -t filter -I FORWARD 1 -i tether -p udp --dport 53 -j REJECT --reject-with icmp6-port-unreachable 2>/dev/null || true
-      ip6tables -w 10 -t filter -I FORWARD 2 -i tether -p tcp --dport 53 -j REJECT --reject-with tcp-reset 2>/dev/null || true
+      ip6tables -w 10 -t nat -I PREROUTING 1 -i tether -j AIR_PROXY6_BYPASS 2>/dev/null || true
+      ip6tables -w 10 -t nat -I PREROUTING 2 -i tether -p udp --dport 53 -j REDIRECT --to-ports "$DNS_PORT" 2>/dev/null || true
+      ip6tables -w 10 -t nat -I PREROUTING 3 -i tether -p tcp --dport 53 -j REDIRECT --to-ports "$DNS_PORT" 2>/dev/null || true
     fi
 
     # (3) 私有 / 本地网段直连（管理后台、局域网 10808、设备互访不受干扰）
@@ -154,6 +158,7 @@ case "$ACTION" in
     reset_ipv6_nat_chain
     if [ "$IPV6_MODE" = "reject" ]; then
       ip6tables -w 10 -t filter -N AIR_PROXY6
+      ip6tables -w 10 -t filter -A AIR_PROXY6 -j AIR_PROXY6_BYPASS 2>/dev/null || true
       ip6tables -w 10 -t filter -A AIR_PROXY6 -p tcp -j REJECT --reject-with tcp-reset
       if [ "$IPV6_UDP_REJECT" = "1" ]; then
         ip6tables -w 10 -t filter -A AIR_PROXY6 -p udp -j REJECT --reject-with icmp6-port-unreachable
@@ -192,6 +197,7 @@ case "$ACTION" in
 
     ip6tables -w 10 -t filter -D FORWARD -i tether -p udp --dport 53 -j REJECT --reject-with icmp6-port-unreachable 2>/dev/null || true
     ip6tables -w 10 -t filter -D FORWARD -i tether -p tcp --dport 53 -j REJECT --reject-with tcp-reset 2>/dev/null || true
+    while ip6tables -w 10 -t nat -D PREROUTING -i tether -j AIR_PROXY6_BYPASS 2>/dev/null; do :; done
     while ip6tables -w 10 -t nat -D PREROUTING -i tether -p udp --dport 53 -j REDIRECT --to-ports 1054 2>/dev/null; do :; done
     while ip6tables -w 10 -t nat -D PREROUTING -i tether -p tcp --dport 53 -j REDIRECT --to-ports 1054 2>/dev/null; do :; done
     iptables -w 10 -t filter -D FORWARD -i tether -j AIR_PROXY_FWD 2>/dev/null || true
@@ -201,6 +207,10 @@ case "$ACTION" in
     iptables -w 10 -t filter -X AIR_PROXY_FWD 2>/dev/null || true
     reset_ipv6_chain
     reset_ipv6_nat_chain
+    ip6tables -w 10 -t nat -F AIR_PROXY6_BYPASS 2>/dev/null || true
+    ip6tables -w 10 -t nat -X AIR_PROXY6_BYPASS 2>/dev/null || true
+    ip6tables -w 10 -t filter -F AIR_PROXY6_BYPASS 2>/dev/null || true
+    ip6tables -w 10 -t filter -X AIR_PROXY6_BYPASS 2>/dev/null || true
 
     echo "AIR_PROXY stopped successfully"
     ;;

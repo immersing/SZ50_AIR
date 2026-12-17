@@ -1672,6 +1672,7 @@ func (m *proxyManager) applyLocked() error {
 			RoutingMode: m.state.RoutingMode,
 			BypassList:  bypassListForConfig,
 			DnsTunnel:   m.dnsTunnelEnabled(),
+			IPv6Mode:    effectiveIPv6Mode,
 			LanProxy:    m.state.LanProxy,
 		})
 	}

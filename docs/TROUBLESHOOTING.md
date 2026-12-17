@@ -1,7 +1,7 @@
 # SZ50-AIR 随身 Wi-Fi 踩坑与系统修补全纪录 (Troubleshooting & Architecture Knowledge Base)
 
 > **文档定位**：记录本机（SZ50-AIR，紫光展锐 SC2355 + UD710 架构）在开发、运行、网络代理、系统优化与多设备适配过程中所有**高技术含量踩坑、深层技术归因、系统级修补方案与验证命令**。以后更换设备、固件升级、排查疑难杂症时可随时查阅复用。
-> **最后更新日期**：2026-12-09
+> **最后更新日期**：2026-12-14
 
 ---
 
@@ -59,6 +59,13 @@
   - [9.4 校园网可用节点在电信蜂窝卡下超时：海外直连 IP 的 TCP RST / 丢包差异实证](#94-校园网可用节点在电信蜂窝卡下超时海外直连-ip-的-tcp-rst--丢包差异实证)
   - [9.5 透明代理安全边界与重载稳定性加固（2026-12-09）](#95-透明代理安全边界与重载稳定性加固2026-12-09)
   - [9.6 长时间空闲切回卡顿（TCP KeepAlive 180s）、iptables 锁冲突与前端强缓存刷新（2026-12-09 ~ 2026-12-10）](#96-长时间空闲切回卡顿tcp-keepalive-180siptables-锁冲突与前端强缓存刷新2026-12-09--2026-12-10)
+- [十、全场景卡顿、睡死断网、Wi-Fi 频段切换与单行 Clash 解析排障纪录 (2026-12-12 ~ 2026-12-14)](#十全场景卡顿睡死断网wi-fi-频段切换与单行-clash-解析排障纪录-2026-12-12--2026-12-14)
+  - [10.1 开不开代理均卡顿：原厂 `connmand :53` 丢包、`ifb0` 零突发队列与公共 DNS 跨网限流](#101-开不开代理均卡顿原厂-connmand-53-丢包ifb0-零突发队列与公共-dns-跨网限流)
+  - [10.2 睡一觉后 Wi-Fi 失联与原厂红灯覆写：内核禁眠、LED 差量守护与 Wi-Fi 二级自愈](#102-睡一觉后-wi-fi-失联与原厂红灯覆写内核禁眠led-差量守护与-wi-fi-二级自愈)
+  - [10.3 `2.4G ↔ 5G` 频段切不动与根分区 `ro` 下 `softap.ini` 只读限制](#103-24g--5g-频段切不动与根分区-ro-下-softapini-只读限制)
+  - [10.4 单行内联 Clash YAML 导入丢失 VLESS Reality 密钥修复](#104-单行内联-clash-yaml-导入丢失-vless-reality-密钥修复)
+  - [10.5 多节点在校园网与电信 5G 间连通性完全相反（TCP 通但长连接断链）：运营商出口差异双向实证](#105-多节点在校园网与电信-5g-间连通性完全相反tcp-通但长连接断链运营商出口差异双向实证)
+  - [10.6 全机巡检 5 项深层隐患治理（只读信道错报、双栈本地 DNS、4 上游截断与防火墙重复规则）](#106-全机巡检-5-项深层隐患治理只读信道错报双栈本地-dns4-上游截断与防火墙重复规则)
 
 ---
 
@@ -692,3 +699,62 @@ netstat -tuln | grep -E '12345|1054'
 - **③ WebUI 修改子模块脚本后普通刷新无效**：
   - **根因**：`embedded_webui.go` 对带 `?v=` 的静态 JS/CSS 启用 `public, max-age=604800`（7 天强缓存）；仅升级 `air-proxy.js?v=6.9` 而未同步升级 `index.html` 对 `air-ui.js?v=` 的引用版本时，浏览器仍从本地缓存加载旧版路由表。
   - **规范**：修改任一按需加载页面模块时，必须同步递增 `air-ui.js` 中的子脚本版本号及 `index.html` 中 `/air-ui.js?v=` 版本号，彻底击穿浏览器旧缓存。
+
+---
+
+## 十、全场景卡顿、睡死断网、Wi-Fi 频段切换与单行 Clash 解析排障纪录 (2026-12-12 ~ 2026-12-14)
+
+### 10.1 开不开代理均卡顿：原厂 `connmand :53` 丢包、`ifb0` 零突发队列与公共 DNS 跨网限流
+- **现象表现**：
+  - 无论开启 `Xray` / `sing-box` 还是彻底关闭透明代理，手机端（如闲鱼商品列表）与电脑端（如 B 站首页/封面）均频繁转圈加载缓慢；`Xray` + `destOverride` 模式下国内冷门页面也会随机卡顿数秒。
+- **根因排查**：
+  1. **原厂 `connmand :53` 高并发丢包**：关闭代理时下游 `:53` DNS 落到原厂 `connmand`，高并发下丢失 40%–50% 请求；且本机脚本若经 `/etc/resolv.conf`（`127.0.0.1:53`）同样受此影响（20 路并发裸 `curl` 实测仅通 `7/20`，走 `:1053` 则 `20/20`）。
+  2. **公共 DNS 跨网调度与限流**：阿里 `tcp://223.5.5.5` 在蜂窝高并发下会触发限流并跨网解析出偏远节点 IP；而直接读取 `oFono` 本省运营商原生 DNS 在本省网关侧响应快且 CDN 调度精准。
+  3. **`ifb0` 队列与单栈缺口**：`ifb0` 默认队列及 HTB 类未配突发缓冲，上行突发易触发丢包/限流；同时 `Xray` `direct` 缺少 `UseIPv4` 导致回退系统 IPv6 停顿，单设备免代理缺少 `ip6tables` 对称规则，且 `103.0.0.0/8` 误纳入直连规则会误伤部分亚太海外节点/服务。
+- **解决方法与验证**：
+  - 新建 `local_dns.go` 启动内置 `:1053` 本省运营商 DNS 竞速缓存引擎（`oFono` 动态取址 + 300ms 重传 + 2048 缓存），`supervise.sh` 新增 `sync_local_dns_redirect()` 经 `AIR_LOCAL_DNS` 接管关代理后的下游 `:53`；`traffic.go` 配置 `ifb0 txqueuelen 1000` 与 HTB 显式 `burst/cburst`；`proxy.go`/`xray_config.go`/`singbox_config.go`/`proxy_rules.go` 完成双栈 `dns-in`、DoH/DoT 降级、`UseIPv4`、`AIR_PROXY6_BYPASS` 与规则纠偏。全场景 S1–S7 实测 DNS `16/16`、国内 20 路 HTTPS `20/20`、`AAAA_Leak=0`、`ifb0 dropped=0`。
+
+### 10.2 睡一觉后 Wi-Fi 失联与原厂红灯覆写：内核禁眠、LED 差量守护与 Wi-Fi 二级自愈
+- **现象表现**：
+  - 设备长时静置或隔夜后 Wi-Fi 热点消失无法搜到（需重启恢复）；原厂 `connmand` 还会周期性往 `/sys/class/leds/wifi_red/brightness` 写值，顶掉网关控制的指示灯状态。
+- **根因排查**：
+  - 设备误触发挂起（`mem` 睡眠）或空闲挂起后，展锐 `sprdwl_ng` 与 `connmand` 偶发 AP 状态僵死（单次 `tether wifi on` 无效）；同时未持有内核唤醒锁且按键还保留了单按休眠逻辑。
+- **解决方法与验证**：
+  - 彻底删除 `extras_ctrl.go` 与 `index.html` 的睡眠模式，`start.sh` 与 `supervise.sh` 常驻写入 `/sys/power/wake_lock` (`sz50_always_on`)；LED 守护改为 1 秒差量纠偏（实测 `connmand` 覆写后 2 秒内自动拉回）；`wifi_radar.go` 新增 `deepRecoverConnmanWifi()` 在僵死时自动重建 `connmand` 并恢复网桥，`netlink_bridge.go` 在重载持锁期避让 `wlan0` 防竞态报错。
+
+### 10.3 `2.4G ↔ 5G` 频段切不动与根分区 `ro` 下 `softap.ini` 只读限制
+- **现象表现**：
+  - 后台调用信道切换接口跨频段切换（`2.4G ↔ 5G`）时，`wpa_cli` 频率纹丝不动，始终停留在原频段。
+- **根因排查**：
+  - `wifi_radar.go` `switchChannel()` 仅调用了 `connmanctl tethering_channel` / `tethering_5g_channel` 并修改磁盘 `/var/lib/connman/settings`，**未调用 `connmanctl tethering_mode 2.4|5`**，导致运行中的 `connmand` 内存状态仍留在旧频段；且前端调用的 `/cgi-bin/traffic.cgi?action=switch_wifi_mode` 在原厂二进制中并无生效实现；同时 `/etc/fstab` 默认 `/` 为 `ro`，`/data/vendor/wifi/hostapd/softap.ini` 写会报错 `Read-only file system`，而 `connmand` 在 5G 模式下重启后会自动回落至 36 信道（`5180MHz`）。
+- **解决方法与验证**：
+  - 在 `switchChannel()` 写入 `connmanctl tethering_mode 2.4` / `5` 作为前置必发指令；补齐 `TestSwitchChannelInvokesTetheringMode` 与真机集成测试 `TestLiveSwitchChannelRoundTrip`。真机端到端实测：`switchChannel(44, "5G")` 实际切至 `freq=5180 (5G)`，随后 `switchChannel(13, "2.4G")` 恢复 `freq=2472 (2.4G)`，`wlan0` 保持在 `tether` 桥内，复测 `:1053` DNS `16/16`、HTTPS `20/20`。
+
+### 10.4 单行内联 Clash YAML 导入丢失 VLESS Reality 密钥修复
+- **现象表现**：
+  - 手动粘贴单行 `{name: ..., type: vless, reality-opts: {public-key: ..., short-id: ...}}` Clash YAML 节点时，转换出的 `vless://` 链接丢失 `pbk` 与 `sid`。
+- **根因排查**：
+  - `singbox_config.go` 中多行分支 `parseClashKV()` 将 `public-key`/`short-id`/`grpc-service-name` 映射到 `pbk`/`sid`/`servicename`，但内联解析 `parseClashInlineFields()` 直接写入原始键名，导致后续 `clashMapToLink()` 读不到 `p["pbk"]`/`p["sid"]`。
+- **解决方法与验证**：
+  - 抽取统一字段映射函数 `assignClashField()` 供多行与单行解析共享调用，补强 `TestParseClashYAMLSubscription` 验证 `sing-box` 与 `Xray` 出站完整保留 `publicKey`/`shortId`/`serverName`/`service_name`。
+
+### 10.5 多节点在校园网与电信 5G 间连通性完全相反（TCP 通但长连接断链）：运营商出口差异双向实证
+- **排查背景与现象**：
+  - 同一份订阅中的节点，电脑接入校园网用 Clash Verge 可顺利连通（~177ms），但随身 WiFi 电信 5G 端却出现 TCP 握手成功但随后立即断链或超时；反之，电脑端在默认路由走校园网 WLAN 时连接自建 VLESS Reality 节点频繁超时，走随身 WiFi 电信 5G 出口则秒通。
+- **双向控制变量实证**：
+  1. **设备端查证排除设备自身故障**：脱敏哈希比对确认真机与 Clash Verge 节点字段 100% 一致；真机电信 5G 下对入口 IP:443 发起 TCP 握手瞬间成功，但发送 TLS `ClientHello` 后立即收到 `SSL_ERROR_SYSCALL` / `connection reset by peer`——甚至将 SNI 替换为普通域名 `www.apple.com` 连该入口 IP:443 仍秒收断开，且 `ping -M do` 全包长均不通；换同订阅 `ws+tls` 备用节点或变更 `spiderX`/`fingerprint` 均被断链或超时，而同机同 `Xray` 连自建 VLESS Reality 则稳定返回 `204`。
+  2. **电脑端 `v2rayN` 超时查证**：电脑 `v2rayN`（V7.24.9）中自建节点参数配置完整且无误；经随身 WiFi USB 网卡测试自带 `xray.exe` 与配置可直接返回 `204`；绑定双网卡直连对照发现，校园网 WLAN 出口本身联网正常（`ping 223.5.5.5` 通），但直连该自建节点 443 端口 5 秒超时无回包，叠加开启 Clash Verge TUN 时还会产生虚拟网卡路由抢占。
+- **结论**：两类“单边可用、另一边超时/断链”均属**不同运营商出口策略差异**（电信 5G 与校园网分别对特定海外 IP/特征存在单边阻断），并非随身 WiFi 设备或客户端配置错误；建议按当前所在网络出口选用对应穿透通过的节点，或在多网卡电脑测试 `v2rayN` 时先关闭 Clash TUN 并确认默认路由出口网卡。
+
+### 10.6 全机巡检 5 项深层隐患治理（只读信道错报、双栈本地 DNS、4 上游截断与防火墙重复规则）
+- **现象表现**：
+  1. 根分区 `ro` 只读且内核日志冲刷掉早期记录后，`5G` 或 `2.4G ch13` 下 `getCurrentWifi()` 可能回退读取滞留的 `softap.ini=6` 错报为 `2.4G ch6`，导致切频段方向判断反转；
+  2. 关代理后 `supervise.sh` 仅给 IPv4 `iptables` 挂了 `AIR_LOCAL_DNS`，IPv6 查询仍漏回丢包的 `connmand :53`；
+  3. `proxy_diag.go` 体检仍探测外网 `223.5.5.5` 且未校验双栈 `AIR_LOCAL_DNS`；
+  4. `local_dns.go` `startHedge()` 只拉起到索引 `2` 导致第 4 兜底上游永不触发，且 `parseOfonoDNSIPv4()` 若遇 `IPv6.Settings` 排在前面会提空；
+  5. `net_hub.go` 与 `connman-POSTROUTING` 同时存在两份 `MASQUERADE`，`start.sh` 多次热升级会在 `mangle PREROUTING` 留下历史规则残留。
+- **真机实测新认知（避坑要点）**：
+  - **只读 `softap.ini=6` 的双面效应**：在 `/` 为 `ro` 的设备上，`5G` 模式须屏蔽滞留的 `softap.ini=6`（实测 `getCurrentWifi()` 准确返回 `ch=36, mode=5G`）；而切回 `2.4G ch13` 时，`wpa_cli` 虽报 `freq=2472`，但展锐驱动 `sprdwl_ng.ko` 建 AP 时仍会读取只读 `softap.ini=6` 并在 `dmesg` 打印 `sprdwl_hook_reset_channel done, reset channel 13 -> 6` 把真实射频拉回 `ch=6`，因此 `getCurrentWifi()` 回报 `(ch=6, mode=2.4G)` 恰为真实射频信道。
+  - **真机测试跨进程抢桥忌讳**：在真机单独运行涉及切换热点的测试（如 `TestLiveSwitchChannelRoundTrip`）时，外部测试进程与常驻 `admin-gateway` 不共享内存锁 `tetherReloadMu`，`NetlinkBridge` / `WifiWatchdog` 会抢把刚关闭的 `wlan0` 塞回 `tether` 桥引发 `wpa_cli: Connection refused` 僵死——**必须先暂停 `supervise.sh` 与 `admin-gateway` 再测，测完再用 `start.sh` 拉回**（本次事故也顺带现场实证了 `WifiWatchdog` level-2 会在 100s 后自动重建 `connmand` 救活 AP）。
+- **解决方法与验证**：
+  - 修复 `wifi_radar.go`（同频段优先级 + `liveBand == "2.4G" || liveBand == "5G"`）、`supervise.sh`（双栈 `AIR_LOCAL_DNS`）、`proxy_diag.go`（接入 `:1053` 与双栈检查）、`local_dns.go`（`i <= 3` 与遍历全部 `"DomainNameServers"` 块）、`net_hub.go`（删除主链重复 `MASQUERADE`）与 `start.sh`（`AIR_WAN_GUARD` 独立子链）；本地 `go vet ./...` 零告警、`go test -timeout 45s .` 通过（`ok sz50-admin 19.768s`）；真机验证双栈 `AIR_LOCAL_DNS`、单份 `MASQUERADE`、纯净 `AIR_WAN_GUARD`、`TestLocalDNSServiceHedgeAndCache` PASS、`Proxy(10808)=204`、`/` 只读 `ro` 及 `/tmp` 零残留全部过关。

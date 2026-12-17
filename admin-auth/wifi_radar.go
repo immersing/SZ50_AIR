@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"math"
 	"net/http"
 	"os"
@@ -51,15 +52,17 @@ type RadarResponse struct {
 }
 
 type wifiRadarService struct {
-	mu            sync.Mutex
-	lastScan      time.Time
-	lastResult    *RadarResponse
-	runCmd        func(string, ...string) (string, error)
-	sleep         func(time.Duration)
-	softapIniPath string
-	lastApplied   int           // 最近一次用户请求生效的信道
-	lockWait      time.Duration // 等互斥锁的上限（0 = 默认 3 秒；测试可调小）
-	carrierPath   string        // 无线接口 carrier 文件（0 = 默认 /sys/class/net/wlan0/carrier；测试可注入）
+	mu                sync.Mutex
+	lastScan          time.Time
+	lastResult        *RadarResponse
+	runCmd            func(string, ...string) (string, error)
+	sleep             func(time.Duration)
+	softapIniPath     string
+	settingsPath      string        // connman settings 路径（空 = 默认 /var/lib/connman/settings；测试可注入）
+	lastApplied       int           // 最近一次用户请求生效的信道
+	lockWait          time.Duration // 等互斥锁的上限（0 = 默认 3 秒；测试可调小）
+	carrierPath       string        // 无线接口 carrier 文件（0 = 默认 /sys/class/net/wlan0/carrier；测试可注入）
+	lastDeepRecoverAt time.Time
 }
 
 // hotspotCarrier 读无线接口的 carrier 标志：AP 正在广播 = 1，射频下电/热点未起 = 0。
@@ -554,7 +557,7 @@ func (s *wifiRadarService) getCurrentWifi() (int, int, string, string, string) {
 	currentBSSID := ""
 	liveFreq := 0
 
-	// 1. wpa_cli status：SSID / BSSID 可信；freq 只是"意图值"，信道切换后不会跟着变，仅作最后兜底。
+	// 1. wpa_cli status：SSID / BSSID 与当前工作频段可信；同频段具体信道可能因驱动钩子而不一致。
 	out, err := s.runCmd("/usr/sbin/wpa_cli", "-i", "wlan0", "status")
 	if err == nil {
 		for _, line := range strings.Split(out, "\n") {
@@ -572,9 +575,17 @@ func (s *wifiRadarService) getCurrentWifi() (int, int, string, string, string) {
 		}
 	}
 
+	liveCh, liveBand := freqToChannel(liveFreq)
+	bandOfCh := func(ch int) string {
+		if ch <= 14 {
+			return "2.4G"
+		}
+		return "5G"
+	}
+
 	// 2. 真实射频信道：驱动 sc2355 sprdwl_ng.ko 每次 START_AP 前打印
 	//    "sprdwl_hook_reset_channel done, reset channel X -> Y"，Y 才是驱动真正用于建 AP 的信道。
-	//    dmesg 只保留本次开机的记录，不会读到跨重启的陈旧值。
+	hookCh := 0
 	if dmesgOut, dErr := s.runCmd("/bin/dmesg"); dErr == nil {
 		lines := strings.Split(dmesgOut, "\n")
 		for i := len(lines) - 1; i >= 0; i-- {
@@ -590,62 +601,64 @@ func (s *wifiRadarService) getCurrentWifi() (int, int, string, string, string) {
 			if len(fields) == 0 {
 				continue
 			}
-			if hookCh, e := strconv.Atoi(fields[0]); e == nil && hookCh > 0 {
-				currentChannel = hookCh
+			if v, e := strconv.Atoi(fields[0]); e == nil && v > 0 {
+				hookCh = v
 				break
 			}
 		}
 	}
 
-	// 3. 驱动输入文件 softap.ini：驱动读它决定 AP 信道，正常与 hook 的 Y 值一致。
-	if currentChannel == 0 {
-		currentChannel = s.readSoftapChannel()
-	}
-
-	// 4. connman 配置值（热点未起过时的兜底；注意它也只是配置值，不等于射频现状）
-	if currentChannel == 0 {
-		data, err := os.ReadFile("/var/lib/connman/settings")
-		if err == nil {
-			lines := strings.Split(string(data), "\n")
+	// 3. 读取 connman settings 与 softap.ini（根分区只读时 softap.ini 可能滞留历史旧值，严禁跨频段覆盖）
+	settingsPath := s.resolveSettingsPath()
+	_, _, cfgMode, cfgCh24, cfgCh5, hasCfg := connmanWifiSettings(settingsPath)
+	if currentSSID == "" {
+		if data, rErr := os.ReadFile(settingsPath); rErr == nil {
 			inWifi := false
-			for _, l := range lines {
-				line := strings.TrimSpace(l)
-				if strings.HasPrefix(line, "[") && strings.HasSuffix(line, "]") {
-					inWifi = strings.EqualFold(line, "[WiFi]")
+			for _, l := range strings.Split(string(data), "\n") {
+				trim := strings.TrimSpace(l)
+				if strings.HasPrefix(trim, "[") && strings.HasSuffix(trim, "]") {
+					inWifi = strings.EqualFold(trim, "[WiFi]")
 					continue
 				}
-				if inWifi {
-					parts := strings.SplitN(line, "=", 2)
-					if len(parts) == 2 {
-						k := strings.TrimSpace(parts[0])
-						v := strings.TrimSpace(parts[1])
-						if k == "Tethering.Mode" && v != "" {
-							currentMode = v
-						}
-						if k == "Tethering.Identifier" && currentSSID == "" {
-							currentSSID = v
-						}
-						if k == "Tethering.Channel" && currentMode == "2.4G" {
-							if ch, e := strconv.Atoi(v); e == nil && ch > 0 {
-								currentChannel = ch
-							}
-						}
-						if k == "Tethering.5gChannel" && (currentMode == "5G" || currentMode == "") {
-							if ch, e := strconv.Atoi(v); e == nil && ch > 0 {
-								currentChannel = ch
-							}
-						}
-					}
+				if inWifi && strings.HasPrefix(trim, "Tethering.Identifier=") {
+					currentSSID = strings.TrimSpace(strings.TrimPrefix(trim, "Tethering.Identifier="))
+					break
 				}
 			}
 		}
 	}
+	iniCh := s.readSoftapChannel()
 
-	// 5. wpa_cli 上报的 freq：信道切换后它不会更新（实测切到 56 仍报 157），
-	//    只在前面的真值来源全部拿不到时才用，避免拿滞后值冒充真实信道。
-	if currentChannel == 0 && liveFreq > 0 {
-		currentChannel, _ = freqToChannel(liveFreq)
-		currentFreq = liveFreq
+	if liveBand == "2.4G" || liveBand == "5G" {
+		if hookCh > 0 && bandOfCh(hookCh) == liveBand {
+			currentChannel = hookCh
+		} else if hasCfg {
+			if liveBand == "2.4G" && cfgCh24 >= 1 && cfgCh24 <= 14 {
+				currentChannel = cfgCh24
+			} else if liveBand == "5G" && cfgCh5 > 14 {
+				currentChannel = cfgCh5
+			}
+		}
+		if currentChannel == 0 && iniCh > 0 && bandOfCh(iniCh) == liveBand {
+			currentChannel = iniCh
+		}
+		if currentChannel == 0 && liveCh > 0 {
+			currentChannel = liveCh
+		}
+	} else {
+		if hookCh > 0 {
+			currentChannel = hookCh
+		} else if iniCh > 0 {
+			currentChannel = iniCh
+		} else if hasCfg {
+			if strings.EqualFold(cfgMode, "2.4G") && cfgCh24 >= 1 && cfgCh24 <= 14 {
+				currentChannel = cfgCh24
+			} else if cfgCh5 > 14 {
+				currentChannel = cfgCh5
+			} else if cfgCh24 > 0 {
+				currentChannel = cfgCh24
+			}
+		}
 	}
 
 	if currentChannel == 0 {
@@ -704,33 +717,64 @@ func (s *wifiRadarService) ensureSoftapIni() {
 	go restartTethering(s.runCmd)
 }
 
-// startSoftapWatchdog 周期检查驱动输入文件。
-// 实测设备上 /data/vendor/wifi/hostapd/softap.ini 会被莫名清空（掉电、驱动/其它进程重写），
-// 空文件会让驱动打印 "Keywords channel not found" 并静默使用内部默认信道 —— 用户看到的就是"信道自己跳回去了"。
-// 这里发现无效就按最近一次生效值（或 connman 配置值）重建，并重载一次热点让它真正生效。
+func (s *wifiRadarService) resolveSettingsPath() string {
+	if s.settingsPath != "" {
+		return s.settingsPath
+	}
+	return "/var/lib/connman/settings"
+}
+
+// startSoftapWatchdog 周期检查热点广播状态与驱动输入文件。
+// 1. 当配置要求热点开启但 wpa_cli 不在 AP+COMPLETED 状态时，先执行第 1 级轻自愈（restartTethering）；
+//    若轻自愈失败（典型为夜间休眠唤醒后 connmand 丢掉 AP 能力），间隔 >=10 分钟升级第 2 级深自愈重建 connmand。
+// 2. 驱动输入文件 softap.ini 被清空时按当前模式（2.4G / 5G）安全还原有效信道，避免 2.4G 误写 5G 信道。
 func (s *wifiRadarService) startSoftapWatchdog() {
 	go func() {
 		unhealthy := 0
 		for {
 			time.Sleep(30 * time.Second)
 
-			// (a) 热点健康检查：Wi-Fi 开着但 AP 实际不在（connman 假状态）时尝试恢复。
-			//     连续两次（约 60 秒）异常才动手；若当前正在执行 restartTethering（如 DFS CAC 等待中），
-			//     直接跳过并重置计数，绝不能排队二次触发导致刚起好的热点又被关掉重启。
 			if !tetherReloadMu.TryLock() {
 				unhealthy = 0
 				continue
 			}
 			tetherReloadMu.Unlock()
 
-			if s.wifiPowered() && !tetheringUp(s.runCmd) {
+			cfgEnable, cfgTether, mode, ch24, ch5, hasCfg := connmanWifiSettings(s.resolveSettingsPath())
+			shouldRunAP := s.wifiPowered()
+			if hasCfg {
+				shouldRunAP = cfgEnable && cfgTether
+			}
+
+			if shouldRunAP && !tetheringUp(s.runCmd) {
 				unhealthy++
 				if unhealthy >= 2 {
 					unhealthy = 0
 					s.mu.Lock()
 					s.lastResult = nil
 					s.mu.Unlock()
-					go restartTethering(s.runCmd)
+					go func() {
+						log.Printf("[WifiWatchdog] SoftAP missing/inactive, running level-1 tether recovery...")
+						if restartTethering(s.runCmd) {
+							log.Printf("[WifiWatchdog] SoftAP level-1 recovery succeeded")
+							return
+						}
+						s.mu.Lock()
+						canDeep := s.lastDeepRecoverAt.IsZero() || time.Since(s.lastDeepRecoverAt) >= 10*time.Minute
+						if canDeep {
+							s.lastDeepRecoverAt = time.Now()
+						}
+						s.mu.Unlock()
+						if canDeep {
+							log.Printf("[WifiWatchdog] SoftAP level-1 recovery failed, escalating to level-2 connmand recovery...")
+							_ = os.WriteFile("/dev/kmsg", []byte("[WifiWatchdog] SoftAP level-1 failed, escalating to connmand recovery\n"), 0644)
+							if deepRecoverConnmanWifi(s.runCmd) {
+								log.Printf("[WifiWatchdog] SoftAP level-2 connmand recovery succeeded")
+							} else {
+								log.Printf("[WifiWatchdog] SoftAP level-2 connmand recovery finished without AP completion")
+							}
+						}
+					}()
 					continue
 				}
 			} else {
@@ -738,21 +782,16 @@ func (s *wifiRadarService) startSoftapWatchdog() {
 			}
 
 			// (b) 驱动输入文件自愈
-			if s.softapIniPath == "" {
+			if s.softapIniPath == "" || !shouldRunAP {
 				continue
 			}
 			if s.readSoftapChannel() > 0 {
 				continue
 			}
 			s.mu.Lock()
-			target := s.lastApplied
+			applied := s.lastApplied
 			s.mu.Unlock()
-			if target <= 0 {
-				target = connmanChannelFromSettings()
-			}
-			if target <= 0 {
-				target = 44
-			}
+			target := resolveFallbackChannel(mode, applied, ch24, ch5)
 			if err := writeSoftapIni(s.softapIniPath, target); err == nil {
 				s.mu.Lock()
 				s.lastResult = nil
@@ -763,13 +802,12 @@ func (s *wifiRadarService) startSoftapWatchdog() {
 	}()
 }
 
-// connmanChannelFromSettings 读取 /var/lib/connman/settings 里保存的 5G / 2.4G 信道
-func connmanChannelFromSettings() int {
-	data, err := os.ReadFile("/var/lib/connman/settings")
+// connmanWifiSettings 解析 /var/lib/connman/settings 的 [WiFi] 段配置
+func connmanWifiSettings(path string) (enable, tethering bool, mode string, ch24, ch5 int, ok bool) {
+	data, err := os.ReadFile(path)
 	if err != nil {
-		return 0
+		return false, false, "", 0, 0, false
 	}
-	channel := 0
 	inWifi := false
 	for _, l := range strings.Split(string(data), "\n") {
 		line := strings.TrimSpace(l)
@@ -780,21 +818,80 @@ func connmanChannelFromSettings() int {
 		if !inWifi {
 			continue
 		}
-		for _, k := range []string{"Tethering.Channel=", "Tethering.5gChannel="} {
-			if strings.HasPrefix(line, k) {
-				if ch, e := strconv.Atoi(strings.TrimSpace(strings.TrimPrefix(line, k))); e == nil && ch > 0 {
-					channel = ch
-				}
+		parts := strings.SplitN(line, "=", 2)
+		if len(parts) != 2 {
+			continue
+		}
+		k := strings.TrimSpace(parts[0])
+		v := strings.TrimSpace(parts[1])
+		switch k {
+		case "Enable":
+			enable = strings.EqualFold(v, "true")
+		case "Tethering":
+			tethering = strings.EqualFold(v, "true")
+		case "Tethering.Mode":
+			mode = v
+		case "Tethering.Channel":
+			if ch, e := strconv.Atoi(v); e == nil && ch > 0 {
+				ch24 = ch
+			}
+		case "Tethering.5gChannel":
+			if ch, e := strconv.Atoi(v); e == nil && ch > 0 {
+				ch5 = ch
 			}
 		}
 	}
-	return channel
+	return enable, tethering, mode, ch24, ch5, true
 }
 
-// tetheringUp 判定热点是否真的在广播：以 wpa_supplicant 的接口状态为准。
+// resolveFallbackChannel 按当前无线频段计算安全的兜底信道，杜绝 2.4G 模式误写 5G 信道
+func resolveFallbackChannel(mode string, lastApplied, ch24, ch5 int) int {
+	if strings.EqualFold(strings.TrimSpace(mode), "2.4G") {
+		if lastApplied >= 1 && lastApplied <= 14 {
+			return lastApplied
+		}
+		if ch24 >= 1 && ch24 <= 14 {
+			return ch24
+		}
+		return 6
+	}
+	if lastApplied > 14 {
+		return lastApplied
+	}
+	if ch5 > 14 {
+		return ch5
+	}
+	if ch24 >= 1 && ch24 <= 14 && strings.TrimSpace(mode) == "" {
+		return ch24
+	}
+	return 44
+}
+
+// connmanChannelFromSettings 读取 /var/lib/connman/settings 里保存的 5G / 2.4G 信道
+func connmanChannelFromSettings() int {
+	_, _, mode, ch24, ch5, ok := connmanWifiSettings("/var/lib/connman/settings")
+	if !ok {
+		return 0
+	}
+	if strings.EqualFold(mode, "2.4G") && ch24 > 0 {
+		return ch24
+	}
+	if ch5 > 0 {
+		return ch5
+	}
+	return ch24
+}
+
+// tetheringUp 判定热点是否真的在广播：以 wpa_supplicant 的 AP COMPLETED 状态为准。
 func tetheringUp(runCmd func(string, ...string) (string, error)) bool {
 	out, err := runCmd("/usr/sbin/wpa_cli", "-i", "wlan0", "status")
-	return err == nil && strings.Contains(out, "wpa_state=COMPLETED")
+	if err != nil || !strings.Contains(out, "wpa_state=COMPLETED") {
+		return false
+	}
+	if strings.Contains(out, "mode=") && !strings.Contains(out, "mode=AP") {
+		return false
+	}
+	return true
 }
 
 // wifiPowered 判定 Wi-Fi 射频是否开启（用户没有主动关掉 Wi-Fi）。
@@ -840,7 +937,7 @@ func (s *wifiRadarService) wifiPowered() bool {
 // 有了这把锁，后一次重载会等前一次彻底结束（前一次在热点就绪后最多 ~3 秒内返回）。
 var tetherReloadMu sync.Mutex
 
-func restartTethering(runCmd func(string, ...string) (string, error)) {
+func restartTethering(runCmd func(string, ...string) (string, error)) bool {
 	tetherReloadMu.Lock()
 	defer tetherReloadMu.Unlock()
 
@@ -848,26 +945,58 @@ func restartTethering(runCmd func(string, ...string) (string, error)) {
 	_, _ = runCmd("/usr/bin/connmanctl", "tether", "wifi", "off")
 	// 拆 bridge 需要时间：太快 on 会让 connman 报 "Operation not supported" 且热点起不来
 	time.Sleep(2500 * time.Millisecond)
-	// ★ 等待窗口必须覆盖 DFS 的 CAC：DFS 信道（5G 的 52-64）开始广播前要做雷达检测，
-	// 实测最长约 60 秒。旧实现总共只等约 11.6 秒就判定「失败」，接着走
-	// 「disable wifi → enable wifi」兜底 —— 那一刀恰好砍在 CAC 进行中：打断 CAC，
-	// 并把 connman 的 tethering 状态卡死在 "Not supported"，热点从此起不来、
-	// 软件层救不回（只能重启设备）。这正是用户报的「每次从 2.4G 切 5G 就出问题」：
-	// 2.4G 段没有 DFS、几秒就绪；而 5G 的推荐信道常落在 DFS（56），需要等 CAC。
-	//
-	// 现在改为耐心轮询：每 10 秒补发一次 `tether wifi on`（幂等，不会打断 CAC），
-	// 直到 wpa_state=COMPLETED 或超过上限；**中途绝不下发 disable/enable wifi**。
 	deadline := time.Now().Add(100 * time.Second)
 	for time.Now().Before(deadline) {
 		_, _ = runCmd("/usr/bin/connmanctl", "tether", "wifi", "on")
-		// 每 3 秒检查一次（原来 10 秒：热点早已就绪却还占着锁，会拖住紧随其后的下一次切换）
 		for i := 0; i < 3; i++ {
 			time.Sleep(1 * time.Second)
 			if tetheringUp(runCmd) {
-				return
+				return true
 			}
 		}
 	}
+	return false
+}
+
+// deepRecoverConnmanWifi 第 2 级深自愈：当 connmand 丢失 AP 能力或睡眠唤醒僵死导致 tether wifi on 失败时，
+// 重载 Wi-Fi 驱动检查 + 重建 connmand 守护 + 重新拉起 gadget/wifi tethering 并同步网桥与代理防火墙。
+func deepRecoverConnmanWifi(runCmd func(string, ...string) (string, error)) bool {
+	tetherReloadMu.Lock()
+	defer tetherReloadMu.Unlock()
+
+	if mods, err := os.ReadFile("/proc/modules"); err == nil && !strings.Contains(string(mods), "sprdwl_ng") {
+		_, _ = runCmd("/sbin/modprobe", "sprdwl_ng")
+		time.Sleep(2 * time.Second)
+	}
+
+	_, _ = runCmd("/bin/sh", "-c", "killall -9 connmand 2>/dev/null || true")
+	time.Sleep(3 * time.Second)
+	_, _ = runCmd("/bin/sh", "-c", "nohup /usr/sbin/connmand -n -d >/dev/null 2>&1 </dev/null &")
+
+	// 最多等待 15 秒待 connmand DBus 就绪
+	for i := 0; i < 15; i++ {
+		time.Sleep(1 * time.Second)
+		if out, err := runCmd("/usr/bin/connmanctl", "technologies"); err == nil && strings.Contains(out, "/net/connman/technology/") {
+			break
+		}
+	}
+
+	_, _ = runCmd("/usr/bin/connmanctl", "enable", "gadget")
+	_, _ = runCmd("/usr/bin/connmanctl", "tether", "gadget", "on")
+	_, _ = runCmd("/usr/bin/connmanctl", "enable", "wifi")
+	time.Sleep(2 * time.Second)
+
+	ok := false
+	for i := 0; i < 10; i++ {
+		_, _ = runCmd("/usr/bin/connmanctl", "tether", "wifi", "on")
+		time.Sleep(3 * time.Second)
+		if tetheringUp(runCmd) {
+			ok = true
+			break
+		}
+	}
+	bridgeManager.reconcileOnEvent()
+	return ok
 }
 
 // readSoftapChannel 读取驱动输入文件里的信道（sc2355 sprdwl_ng.ko 建 AP 时读它）
@@ -1204,13 +1333,17 @@ func (s *wifiRadarService) switchChannel(channel int, mode string) error {
 	// 1. 写入真实驱动 ini 路径: /data/vendor/wifi/hostapd/softap.ini（原子写，掉电也不会留下空文件）
 	_ = writeSoftapIni(s.softapIniPath, channel)
 
-	// 2. 调用原厂 connmanctl 设定指令并持久化至 /var/lib/connman/settings
+	// 2. 调用原厂 connmanctl 同步切换无线频段模式与信道，并持久化至 /var/lib/connman/settings
+	// 注意：仅设 tethering_channel/tethering_5g_channel 不调用 tethering_mode 时，
+	// connmand 内存仍停留在原频段，热点重启后无法真正跨 2.4G/5G 切换。
 	if mode == "2.4G" || channel <= 14 {
+		_, _ = s.runCmd("/usr/bin/connmanctl", "tethering_mode", "2.4")
 		_, _ = s.runCmd("/usr/bin/connmanctl", "tethering_channel", strconv.Itoa(channel))
-		updateConnmanSettingsFile("TetheringChannel", channel, mode)
+		updateConnmanSettingsFile("TetheringChannel", channel, "2.4G")
 	} else {
+		_, _ = s.runCmd("/usr/bin/connmanctl", "tethering_mode", "5")
 		_, _ = s.runCmd("/usr/bin/connmanctl", "tethering_5g_channel", strconv.Itoa(channel))
-		updateConnmanSettingsFile("Tethering5gChannel", channel, mode)
+		updateConnmanSettingsFile("Tethering5gChannel", channel, "5G")
 	}
 
 	// 3. 异步重载热点让新信道生效（同步等待会重置调用方的 HTTP 连接）

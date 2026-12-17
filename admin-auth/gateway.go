@@ -420,6 +420,7 @@ func main() {
  deviceMonitor.start()
  trafficStats.start()
  trafficGateway.start()
+ localDNSService.Start()
  proxyService.start()
  vpsManager.start()
  chargeManager.start()

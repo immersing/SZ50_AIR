@@ -189,10 +189,17 @@ func TestHardeningScriptsAndEmbeddedDiagUI(t *testing.T) {
 		t.Fatalf("read supervise.sh failed: %v", err)
 	}
 	sup := string(supBytes)
-	for _, must := range []string{"check_gateway_health", "check_proxy_fail_open", "-gt 512"} {
+	for _, must := range []string{"check_gateway_health", "check_proxy_fail_open", "-gt 512", "ip6tables", "AIR_LOCAL_DNS"} {
 		if !strings.Contains(sup, must) {
 			t.Fatalf("supervise.sh missing %q", must)
 		}
+	}
+	startBytes, err := os.ReadFile("start.sh")
+	if err != nil {
+		t.Fatalf("read start.sh failed: %v", err)
+	}
+	if !strings.Contains(string(startBytes), "AIR_WAN_GUARD") {
+		t.Fatalf("start.sh missing AIR_WAN_GUARD chain")
 	}
 
 	htmlBytes, err := embeddedSubFS.Open("index.html")

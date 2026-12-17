@@ -324,6 +324,7 @@ func diagCheckFirewall(rc diagRuntimeCtx) DiagCheckItem {
 	fltOut, fltErr := runCmdTimeout(6*time.Second, "iptables", "-w", "5", "-t", "filter", "-S")
 	mngOut, mngErr := runCmdTimeout(6*time.Second, "iptables", "-w", "5", "-t", "mangle", "-S")
 	v6Out, v6Err := runCmdTimeout(6*time.Second, "ip6tables", "-w", "5", "-t", "filter", "-S")
+	v6NatOut, v6NatErr := runCmdTimeout(6*time.Second, "ip6tables", "-w", "5", "-t", "nat", "-S")
 	if natErr != nil || fltErr != nil || mngErr != nil {
 		item.Status = "warn"
 		item.Value = "规则读取受限"
@@ -332,6 +333,8 @@ func diagCheckFirewall(rc diagRuntimeCtx) DiagCheckItem {
 	}
 	natTxt, fltTxt, mngTxt, v6Txt := string(natOut), string(fltOut), string(mngOut), string(v6Out)
 	hasNatProxy := strings.Contains(natTxt, "-A PREROUTING -i tether -j AIR_PROXY")
+	hasLocalDNS4 := strings.Contains(natTxt, "-j AIR_LOCAL_DNS")
+	hasLocalDNS6 := v6NatErr == nil && strings.Contains(string(v6NatOut), "-j AIR_LOCAL_DNS")
 	hasGuard := strings.Contains(fltTxt, "-A INPUT -j AIR_PORT_GUARD") && strings.Contains(fltTxt, "--dport 10808 -j DROP")
 	hasFwd := strings.Contains(fltTxt, "-A FORWARD -i tether -j AIR_PROXY_FWD")
 	hasMangle10808 := strings.Contains(mngTxt, "-i sipa_eth+") && strings.Contains(mngTxt, "10808")
@@ -344,8 +347,8 @@ func diagCheckFirewall(rc diagRuntimeCtx) DiagCheckItem {
 			break
 		}
 	}
-	item.Detail = fmt.Sprintf("AIR_PROXY=%v · AIR_PROXY_FWD=%v · 端口防线(v4/v6)=%v/%v · 蜂窝封堵=%v · IPv6策略=%s(链=%v) · STATS无越权=%v",
-		hasNatProxy, hasFwd, hasGuard, hasV6Guard, hasMangle10808, rc.ipv6Mode, hasV6Reject, !statsAccept)
+	item.Detail = fmt.Sprintf("AIR_PROXY=%v · AIR_PROXY_FWD=%v · 本地DNS(v4/v6)=%v/%v · 端口防线(v4/v6)=%v/%v · 蜂窝封堵=%v · IPv6策略=%s(链=%v) · STATS无越权=%v",
+		hasNatProxy, hasFwd, hasLocalDNS4, hasLocalDNS6, hasGuard, hasV6Guard, hasMangle10808, rc.ipv6Mode, hasV6Reject, !statsAccept)
 
 	if statsAccept || (rc.enabled && !hasNatProxy) {
 		item.Status = "fail"
@@ -356,7 +359,7 @@ func diagCheckFirewall(rc diagRuntimeCtx) DiagCheckItem {
 		}
 		return item
 	}
-	if !hasGuard || !hasV6Guard || !hasMangle10808 || (rc.enabled && !hasFwd) || (rc.enabled && rc.ipv6Mode == "reject" && !hasV6Reject) {
+	if !hasGuard || !hasV6Guard || !hasMangle10808 || !hasLocalDNS4 || !hasLocalDNS6 || (rc.enabled && !hasFwd) || (rc.enabled && rc.ipv6Mode == "reject" && !hasV6Reject) {
 		item.Status = "warn"
 		item.Value = "部分边界待同步"
 		return item
@@ -385,18 +388,35 @@ func resolveUDP4WithAddr(dnsServerAddr, domain string, timeout time.Duration) ([
 }
 
 func diagCheckDNSDirect() DiagCheckItem {
-	item := DiagCheckItem{ID: "dns_direct", Stage: "dns", Kind: "net", Name: "直连 DNS (223.5.5.5)"}
-	ips, ms, err := resolveUDP4WithAddr("223.5.5.5:53", "www.baidu.com", 2*time.Second)
+	item := DiagCheckItem{ID: "dns_direct", Stage: "dns", Kind: "net", Name: "本省竞速 DNS (:1053)"}
+	localAddr := fmt.Sprintf("127.0.0.1:%d", localDNSPort)
+	upstreams := localDNSService.getUpstreams()
+	if checkTCPPortOpen(localDNSPort) || isProcUDPBound(localDNSPort) {
+		ips, ms, err := resolveUDP4WithAddr(localAddr, "www.baidu.com", 2*time.Second)
+		item.MS = ms
+		if err != nil || len(ips) == 0 {
+			item.Status = "fail"
+			item.Value = "1053 解析失败"
+			item.Detail = fmt.Sprintf("%s 查询 www.baidu.com 失败 (upstreams=%v): %v", localAddr, upstreams, err)
+			return item
+		}
+		item.Status = "ok"
+		item.Value = fmt.Sprintf("%d ms", ms)
+		item.Detail = fmt.Sprintf("%s → www.baidu.com 返回 %s（本省上游: %s）", localAddr, ips[0].String(), strings.Join(upstreams, ", "))
+		return item
+	}
+
+	ips, ms, err := resolveUDP4WithAddr(proxyDNSCNUpstream+":53", "www.baidu.com", 2*time.Second)
 	item.MS = ms
 	if err != nil || len(ips) == 0 {
 		item.Status = "fail"
-		item.Value = "解析失败"
-		item.Detail = fmt.Sprintf("223.5.5.5:53 查询 www.baidu.com 失败: %v", err)
+		item.Value = "1053 未启动且直连失败"
+		item.Detail = fmt.Sprintf(":%d 未监听且直连 %s:53 失败: %v", localDNSPort, proxyDNSCNUpstream, err)
 		return item
 	}
-	item.Status = "ok"
-	item.Value = fmt.Sprintf("%d ms", ms)
-	item.Detail = fmt.Sprintf("223.5.5.5:53 → www.baidu.com 返回 %d 个 IP（首 IP: %s）", len(ips), ips[0].String())
+	item.Status = "warn"
+	item.Value = fmt.Sprintf("1053 离线 (%d ms)", ms)
+	item.Detail = fmt.Sprintf(":%d 暂未监听，兜底直连 %s:53 → www.baidu.com 返回 %s", localDNSPort, proxyDNSCNUpstream, ips[0].String())
 	return item
 }
 
@@ -546,12 +566,20 @@ func diagCheckNodeConnect(rc diagRuntimeCtx) DiagCheckItem {
 	dialHost := targetHost
 	var dnsMS int64
 	if net.ParseIP(targetHost) == nil {
-		ips, dms, err := resolveUDP4WithAddr(proxyDNSCNUpstream+":53", targetHost, 2500*time.Millisecond)
+		dnsTarget := proxyDNSCNUpstream + ":53"
+		if isProcUDPBound(localDNSPort) || checkTCPPortOpen(localDNSPort) {
+			dnsTarget = fmt.Sprintf("127.0.0.1:%d", localDNSPort)
+		}
+		ips, dms, err := resolveUDP4WithAddr(dnsTarget, targetHost, 2500*time.Millisecond)
+		if (err != nil || len(ips) == 0) && dnsTarget != proxyDNSCNUpstream+":53" {
+			dnsTarget = proxyDNSCNUpstream + ":53"
+			ips, dms, err = resolveUDP4WithAddr(dnsTarget, targetHost, 2500*time.Millisecond)
+		}
 		if err != nil || len(ips) == 0 {
 			item.MS = dms
 			item.Status = "fail"
 			item.Value = "节点解析失败"
-			item.Detail = fmt.Sprintf("%s 域名解析失败 (%s): %v", hopNote, proxyDNSCNUpstream, err)
+			item.Detail = fmt.Sprintf("%s 域名解析失败 (%s): %v", hopNote, dnsTarget, err)
 			return item
 		}
 		dialHost = ips[0].String()

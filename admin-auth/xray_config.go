@@ -25,7 +25,8 @@ type xrayBuildOptions struct {
 	RoutingMode string
 	BypassList  []string
 	DnsTunnel   bool
-	LanProxy    bool // true -> socks-in 监听 0.0.0.0:10808，false -> 127.0.0.1:10808
+	IPv6Mode    string // "proxy" | "reject" | "direct"
+	LanProxy    bool   // true -> socks-in 监听 0.0.0.0:10808，false -> 127.0.0.1:10808
 }
 
 // supportsXrayProtocol 判断该协议是否可由 Xray-core 原生承载
@@ -231,15 +232,20 @@ func buildXrayConfigWithOptions(outbound *ParsedOutbound, chainOutbound *ParsedO
 	if routingMode == "" {
 		routingMode = "bypass_cn"
 	}
+	ipv6Mode := opts.IPv6Mode
+	if ipv6Mode == "" {
+		ipv6Mode = "reject"
+	}
 
-	// DNS 上游走向：开隧道时引入境外解析器（tcp:// 防 UDP 黑洞），关隧道时只留国内解析器
+	// DNS 上游走向：开隧道时引入境外解析器，国内 DNS 走内置高并发本省竞速缓存引擎 127.0.0.1:1053（零丢包 + 本省极速 CDN）
 	dnsInUpstream := proxyDNSCNUpstream
 	dnsServers := []map[string]interface{}{}
 	if opts.DnsTunnel {
 		dnsInUpstream = proxyDNSIntlUpstream
 		dnsServers = append(dnsServers,
 			map[string]interface{}{
-				"address":      proxyDNSCNUpstream,
+				"address":      "127.0.0.1",
+				"port":         localDNSPort,
 				"domains":      chinaDomains,
 				"skipFallback": true,
 			},
@@ -251,10 +257,12 @@ func buildXrayConfigWithOptions(outbound *ParsedOutbound, chainOutbound *ParsedO
 	} else {
 		dnsServers = append(dnsServers,
 			map[string]interface{}{
-				"address": proxyDNSCNUpstream,
+				"address": "127.0.0.1",
+				"port":    localDNSPort,
 			},
 			map[string]interface{}{
-				"address": proxyDNSCNUpstream2,
+				"address": proxyDNSCNUpstream,
+				"port":    53,
 			},
 		)
 	}
@@ -265,17 +273,61 @@ func buildXrayConfigWithOptions(outbound *ParsedOutbound, chainOutbound *ParsedO
 			"inboundTag":  []string{"dns-in"},
 			"outboundTag": "dns-out",
 		},
+		// 防回环铁闸：严禁透明重定向入口将裸回环连接或自身端口转发至 direct 造成无限自连风暴
 		{
+			"type":        "field",
+			"inboundTag":  []string{"transparent-tcp"},
+			"ip":          []string{"127.0.0.0/8", "::1/128"},
+			"outboundTag": "block",
+		},
+		{
+			"type":        "field",
+			"inboundTag":  []string{"transparent-tcp"},
+			"port":        fmt.Sprintf("%d", proxyTCPPort),
+			"ip":          privateCIDRs,
+			"outboundTag": "block",
+		},
+	}
+	if ipv6Mode != "direct" || opts.DnsTunnel {
+		xrayDoHDomains := make([]string, 0, len(dohRejectDomains))
+		for _, d := range dohRejectDomains {
+			xrayDoHDomains = append(xrayDoHDomains, "full:"+d)
+		}
+		rules = append(rules,
+			map[string]interface{}{
+				"type":        "field",
+				"inboundTag":  []string{"transparent-tcp"},
+				"port":        "853",
+				"outboundTag": "block",
+			},
+			map[string]interface{}{
+				"type":        "field",
+				"inboundTag":  []string{"transparent-tcp"},
+				"port":        "443,853",
+				"domain":      xrayDoHDomains,
+				"outboundTag": "block",
+			},
+			map[string]interface{}{
+				"type":        "field",
+				"inboundTag":  []string{"transparent-tcp"},
+				"port":        "443,853",
+				"ip":          dohRejectIPs,
+				"outboundTag": "block",
+			},
+		)
+	}
+	rules = append(rules,
+		map[string]interface{}{
 			"type":        "field",
 			"ip":          []string{proxyDNSCNUpstream + "/32"},
 			"outboundTag": "direct",
 		},
-		{
+		map[string]interface{}{
 			"type":        "field",
 			"ip":          []string{proxyDNSCNUpstream2 + "/32"},
 			"outboundTag": "direct",
 		},
-	}
+	)
 	if opts.DnsTunnel {
 		rules = append(rules, map[string]interface{}{
 			"type":        "field",
@@ -283,22 +335,6 @@ func buildXrayConfigWithOptions(outbound *ParsedOutbound, chainOutbound *ParsedO
 			"outboundTag": "proxy",
 		})
 	}
-	// 防回环铁闸：严禁透明重定向入口将裸回环连接或自身端口转发至 direct 造成无限自连风暴
-	rules = append(rules,
-		map[string]interface{}{
-			"type":        "field",
-			"inboundTag":  []string{"transparent-tcp"},
-			"ip":          []string{"127.0.0.0/8", "::1/128"},
-			"outboundTag": "block",
-		},
-		map[string]interface{}{
-			"type":        "field",
-			"inboundTag":  []string{"transparent-tcp"},
-			"port":        fmt.Sprintf("%d", proxyTCPPort),
-			"ip":          privateCIDRs,
-			"outboundTag": "block",
-		},
-	)
 	rules = append(rules, map[string]interface{}{
 		"type":        "field",
 		"ip":          privateCIDRs,
@@ -410,7 +446,9 @@ func buildXrayConfigWithOptions(outbound *ParsedOutbound, chainOutbound *ParsedO
 		map[string]interface{}{
 			"tag":      "direct",
 			"protocol": "freedom",
-			"settings": map[string]interface{}{},
+			"settings": map[string]interface{}{
+				"domainStrategy": "UseIPv4",
+			},
 		},
 		map[string]interface{}{
 			"tag":      "block",
@@ -463,7 +501,7 @@ func buildXrayConfigWithOptions(outbound *ParsedOutbound, chainOutbound *ParsedO
 			},
 			{
 				"tag":      "dns-in",
-				"listen":   "0.0.0.0",
+				"listen":   "::",
 				"port":     proxyDNSPort,
 				"protocol": "dokodemo-door",
 				"settings": map[string]interface{}{

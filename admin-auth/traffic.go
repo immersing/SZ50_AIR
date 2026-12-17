@@ -42,12 +42,21 @@ const (
 	classLast  = 89
 )
 
-var iptablesBin = "/usr/sbin/iptables"
+var (
+	iptablesBin  = "/usr/sbin/iptables"
+	ip6tablesBin = "/usr/sbin/ip6tables"
+)
 
 func init() {
 	for _, p := range []string{"/usr/sbin/iptables", "/sbin/iptables", "iptables"} {
 		if _, err := exec.LookPath(p); err == nil {
 			iptablesBin = p
+			break
+		}
+	}
+	for _, p := range []string{"/usr/sbin/ip6tables", "/sbin/ip6tables", "ip6tables"} {
+		if _, err := exec.LookPath(p); err == nil {
+			ip6tablesBin = p
 			break
 		}
 	}
@@ -536,6 +545,17 @@ func (s *trafficService) accumulate() {
 	}
 }
 
+func htbBurstForRate(rate string) string {
+	switch rate {
+	case rateUnlim:
+		return "256k"
+	case rateBlock:
+		return "2k"
+	default:
+		return "32k"
+	}
+}
+
 func (s *trafficService) ensureIfb() error {
 	if _, e := s.run("/sbin/ip", "link", "show", ifbName); e != nil {
 		_, _ = s.run("/sbin/modprobe", "ifb")
@@ -544,6 +564,7 @@ func (s *trafficService) ensureIfb() error {
 		}
 	}
 	_, _ = s.run("/sbin/ip", "link", "set", ifbName, "up")
+	_, _ = s.run("/sbin/ip", "link", "set", "dev", ifbName, "txqueuelen", "1000")
 	return nil
 }
 
@@ -554,22 +575,23 @@ func (s *trafficService) rebuild(online []*clientTraffic) error {
 	if err := s.ensureIfb(); err != nil {
 		return err
 	}
+	unlimBurst := htbBurstForRate(rateUnlim)
 	for _, iface := range trafficIfaces {
 		_, _ = s.run(tcBin, "qdisc", "del", "dev", iface, "root")
 		_, _ = s.run(tcBin, "qdisc", "del", "dev", iface, "ingress")
 		if _, e := s.run(tcBin, "qdisc", "add", "dev", iface, "root", "handle", "1:", "htb", "default", "99"); e != nil {
 			return fmt.Errorf("qdisc %s: %w", iface, e)
 		}
-		_, _ = s.run(tcBin, "class", "add", "dev", iface, "parent", "1:", "classid", classRoot, "htb", "rate", rateUnlim)
-		_, _ = s.run(tcBin, "class", "add", "dev", iface, "parent", classRoot, "classid", classDflt, "htb", "rate", rateUnlim, "ceil", rateUnlim)
+		_, _ = s.run(tcBin, "class", "add", "dev", iface, "parent", "1:", "classid", classRoot, "htb", "rate", rateUnlim, "burst", unlimBurst, "cburst", unlimBurst)
+		_, _ = s.run(tcBin, "class", "add", "dev", iface, "parent", classRoot, "classid", classDflt, "htb", "rate", rateUnlim, "ceil", rateUnlim, "burst", unlimBurst, "cburst", unlimBurst)
 		_, _ = s.run(tcBin, "qdisc", "add", "dev", iface, "handle", "ffff:", "ingress")
 	}
 	_, _ = s.run(tcBin, "qdisc", "del", "dev", ifbName, "root")
 	if _, e := s.run(tcBin, "qdisc", "add", "dev", ifbName, "root", "handle", "1:", "htb", "default", "99"); e != nil {
 		return fmt.Errorf("qdisc ifb0: %w", e)
 	}
-	_, _ = s.run(tcBin, "class", "add", "dev", ifbName, "parent", "1:", "classid", classRoot, "htb", "rate", rateUnlim)
-	_, _ = s.run(tcBin, "class", "add", "dev", ifbName, "parent", classRoot, "classid", classDflt, "htb", "rate", rateUnlim, "ceil", rateUnlim)
+	_, _ = s.run(tcBin, "class", "add", "dev", ifbName, "parent", "1:", "classid", classRoot, "htb", "rate", rateUnlim, "burst", unlimBurst, "cburst", unlimBurst)
+	_, _ = s.run(tcBin, "class", "add", "dev", ifbName, "parent", classRoot, "classid", classDflt, "htb", "rate", rateUnlim, "ceil", rateUnlim, "burst", unlimBurst, "cburst", unlimBurst)
 	for _, c := range s.clients {
 		c.classID = 0
 		c.rawDown, c.rawUp = 0, 0
@@ -592,8 +614,10 @@ func (s *trafficService) rebuild(online []*clientTraffic) error {
 				up = fmt.Sprintf("%dkbit", c.LimitUp)
 			}
 		}
+		downBurst := htbBurstForRate(down)
+		upBurst := htbBurstForRate(up)
 		// Download: shape egress towards the client.
-		_, _ = s.run(tcBin, "class", "add", "dev", c.iface, "parent", classRoot, "classid", cls, "htb", "rate", down, "ceil", down)
+		_, _ = s.run(tcBin, "class", "add", "dev", c.iface, "parent", classRoot, "classid", cls, "htb", "rate", down, "ceil", down, "burst", downBurst, "cburst", downBurst)
 		if c.IP != "" {
 			_, _ = s.run(tcBin, "filter", "add", "dev", c.iface, "parent", "1:", "protocol", "ip",
 				"prio", "1", "u32", "match", "ip", "dst", c.IP+"/32", "flowid", cls)
@@ -613,7 +637,7 @@ func (s *trafficService) rebuild(online []*clientTraffic) error {
 				"prio", "2", "u32", "match", "ip6", "src", ip6+"/128", "action", "mirred", "egress", "redirect", "dev", ifbName)
 		}
 
-		_, _ = s.run(tcBin, "class", "add", "dev", ifbName, "parent", classRoot, "classid", cls, "htb", "rate", up, "ceil", up)
+		_, _ = s.run(tcBin, "class", "add", "dev", ifbName, "parent", classRoot, "classid", cls, "htb", "rate", up, "ceil", up, "burst", upBurst, "cburst", upBurst)
 		if c.IP != "" {
 			_, _ = s.run(tcBin, "filter", "add", "dev", ifbName, "parent", "1:", "protocol", "ip",
 				"prio", "1", "u32", "match", "ip", "src", c.IP+"/32", "flowid", cls)
@@ -654,6 +678,27 @@ func parseIptablesRuleIPs(out string) map[string]bool {
 		for _, cand := range []string{fields[3], fields[4]} {
 			ip := strings.Split(cand, "/")[0]
 			if parsed := net.ParseIP(ip); parsed != nil && parsed.To4() != nil && !parsed.IsUnspecified() {
+				ips[parsed.String()] = true
+			}
+		}
+	}
+	return ips
+}
+
+// parseIp6tablesRuleIPs 从 `ip6tables -L <CHAIN> -n` 输出中精确提取源/目的 IPv6 集合
+func parseIp6tablesRuleIPs(out string) map[string]bool {
+	ips := make(map[string]bool)
+	for _, line := range strings.Split(out, "\n") {
+		fields := strings.Fields(strings.TrimSpace(line))
+		if len(fields) < 4 || fields[0] == "target" || fields[0] == "Chain" {
+			continue
+		}
+		for _, cand := range fields {
+			if !strings.Contains(cand, ":") {
+				continue
+			}
+			ip := strings.Split(cand, "/")[0]
+			if parsed := net.ParseIP(ip); parsed != nil && parsed.To4() == nil && !parsed.IsUnspecified() {
 				ips[parsed.String()] = true
 			}
 		}
@@ -750,11 +795,83 @@ func (s *trafficService) syncProxyBypass(online []*clientTraffic, pruneStale boo
 				}
 			}
 		}
-		if hasStatsChain {
+			if hasStatsChain {
 			for ip := range statsIPs {
 				if !activeEnabled[ip] {
 					_, _ = s.run(iptablesBin, "-t", "filter", "-D", "AIR_CLIENT_PROXY_STATS", "-d", ip, "-p", "tcp", "--sport", "12345", "-j", "RETURN")
 					_, _ = s.run(iptablesBin, "-t", "filter", "-D", "AIR_CLIENT_PROXY_STATS", "-s", ip, "-p", "tcp", "--dport", "12345", "-j", "RETURN")
+				}
+			}
+		}
+	}
+
+	// 同步单设备 IPv6 免代理链（避免免代理设备的 IPv6 DNS 被劫持或 IPv6 连接被 AIR_PROXY6 拒止）
+	out6Nat, err6Nat := s.run(ip6tablesBin, "-t", "nat", "-L", "AIR_PROXY6_BYPASS", "-n")
+	has6Nat := err6Nat == nil && strings.Contains(out6Nat, "Chain AIR_PROXY6_BYPASS")
+	out6Fwd, err6Fwd := s.run(ip6tablesBin, "-t", "filter", "-L", "AIR_PROXY6_BYPASS", "-n")
+	has6Fwd := err6Fwd == nil && strings.Contains(out6Fwd, "Chain AIR_PROXY6_BYPASS")
+	if has6Nat || has6Fwd {
+		nat6IPs := parseIp6tablesRuleIPs(out6Nat)
+		fwd6IPs := parseIp6tablesRuleIPs(out6Fwd)
+		activeDisabled6 := make(map[string]bool)
+		for _, c := range online {
+			addrs := c.ipv6Addrs
+			if len(addrs) == 0 {
+				addrs = c.IPv6Addresses
+			}
+			for _, raw6 := range addrs {
+				p6 := net.ParseIP(raw6)
+				if p6 == nil || p6.To4() != nil || p6.IsUnspecified() {
+					continue
+				}
+				ip6 := p6.String()
+				if c.ProxyDisabled {
+					activeDisabled6[ip6] = true
+					if has6Nat && !nat6IPs[ip6] {
+						_, _ = s.run(ip6tablesBin, "-t", "nat", "-I", "AIR_PROXY6_BYPASS", "1", "-s", ip6, "-j", "ACCEPT")
+					}
+					if has6Fwd && !fwd6IPs[ip6] {
+						_, _ = s.run(ip6tablesBin, "-t", "filter", "-I", "AIR_PROXY6_BYPASS", "1", "-s", ip6, "-j", "RETURN")
+					}
+				} else {
+					if has6Nat && nat6IPs[ip6] {
+						for {
+							if _, err := s.run(ip6tablesBin, "-t", "nat", "-D", "AIR_PROXY6_BYPASS", "-s", ip6, "-j", "ACCEPT"); err != nil {
+								break
+							}
+						}
+					}
+					if has6Fwd && fwd6IPs[ip6] {
+						for {
+							if _, err := s.run(ip6tablesBin, "-t", "filter", "-D", "AIR_PROXY6_BYPASS", "-s", ip6, "-j", "RETURN"); err != nil {
+								break
+							}
+						}
+					}
+				}
+			}
+		}
+		if pruneStale {
+			if has6Nat {
+				for ip6 := range nat6IPs {
+					if !activeDisabled6[ip6] {
+						for {
+							if _, err := s.run(ip6tablesBin, "-t", "nat", "-D", "AIR_PROXY6_BYPASS", "-s", ip6, "-j", "ACCEPT"); err != nil {
+								break
+							}
+						}
+					}
+				}
+			}
+			if has6Fwd {
+				for ip6 := range fwd6IPs {
+					if !activeDisabled6[ip6] {
+						for {
+							if _, err := s.run(ip6tablesBin, "-t", "filter", "-D", "AIR_PROXY6_BYPASS", "-s", ip6, "-j", "RETURN"); err != nil {
+								break
+							}
+						}
+					}
 				}
 			}
 		}

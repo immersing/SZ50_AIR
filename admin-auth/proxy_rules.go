@@ -24,18 +24,21 @@ var chinaDomains = []string{
 	"domain:163.com", "domain:126.net", "domain:126.com", "domain:netease.com", "domain:ydstatic.com", "domain:music.163.com",
 	// Tencent & WeChat
 	"domain:qq.com", "domain:tencent.com", "domain:weixin.com", "domain:wechat.com", "domain:weixinbridge.com", "domain:servicewechat.com",
-	"domain:qpic.cn", "domain:qzone.com", "domain:gtimg.com", "domain:myqcloud.com", "domain:tencent-cloud.com", "domain:tencentcloud.com",
+	"domain:qpic.cn", "domain:qzone.com", "domain:gtimg.com", "domain:gtimg.cn", "domain:qlogo.cn", "domain:myqcloud.com", "domain:tencent-cloud.com", "domain:tencentcloud.com",
 	"domain:tenpay.com", "domain:myapp.com", "domain:url.cn", "domain:dnspod.cn", "domain:doh.pub",
-	// Alibaba, Taobao, Alipay, Amap & Quark
-	"domain:alipay.com", "domain:alipayobjects.com", "domain:antgroup.com", "domain:taobao.com", "domain:tbcdn.cn", "domain:tmall.com",
-	"domain:aliyun.com", "domain:alicdn.com", "domain:alikunlun.com", "domain:kunlun.com", "domain:alidns.com",
+	// Search & Portals extra CDN
+	"domain:bdimg.com", "domain:bceimg.com",
+	// Alibaba, Taobao, Goofish, Alipay, Amap & Quark
+	"domain:alipay.com", "domain:alipayobjects.com", "domain:antgroup.com", "domain:taobao.com", "domain:tbcdn.cn", "domain:taobaocdn.com", "domain:mmcdn.cn", "domain:tbcache.com", "domain:tmall.com",
+	"domain:goofish.com", "domain:aliapp.org", "domain:uczzd.cn", "domain:cdngslb.com",
+	"domain:aliyun.com", "domain:alicdn.com", "domain:alikunlun.com", "domain:kunlun.com", "domain:kunlunar.com", "domain:kunluncan.com", "domain:kunlungr.com", "domain:kunlunhuf.com", "domain:kunlunpi.com", "domain:kunlunsl.com", "domain:alidns.com",
 	"domain:alibaba.com", "domain:1688.com", "domain:dingtalk.com", "domain:cainiao.com", "domain:ele.me",
 	"domain:amap.com", "domain:autonavi.com", "domain:uc.cn", "domain:ucweb.com", "domain:quark.cn", "domain:alipan.com", "domain:aliyundrive.com",
 	"domain:mmstat.com", "domain:tanx.com", "domain:fliggy.com",
 	// ByteDance & Douyin
 	"domain:bytedance.com", "domain:douyin.com", "domain:douyincdn.com", "domain:douyinpic.com", "domain:douyinvod.com",
 	"domain:tiktokcdn.com", "domain:snssdk.com", "domain:pstatp.com", "domain:toutiao.com", "domain:ixigua.com", "domain:feishu.cn",
-	"domain:byteimg.com", "domain:bytednsdoc.com", "domain:bytegoofy.com", "domain:amemv.com", "domain:zjcdn.com", "domain:volccdn.com", "domain:volces.com",
+	"domain:byteimg.com", "domain:bytednsdoc.com", "domain:bytegoofy.com", "domain:bytefcdn.com", "domain:byted-static.com", "domain:amemv.com", "domain:zjcdn.com", "domain:volccdn.com", "domain:volces.com",
 	// E-commerce, Local Life & Travel
 	"domain:jd.com", "domain:360buyimg.com", "domain:jdpay.com", "domain:jcloud.com", "domain:jdcloud.com",
 	"domain:pinduoduo.com", "domain:yangkeduo.com", "domain:pddpic.com",
@@ -43,7 +46,8 @@ var chinaDomains = []string{
 	"domain:suning.com", "domain:vip.com", "domain:12306.cn", "domain:ctrip.com", "domain:qunar.com", "domain:xiaojukeji.com", "domain:didiglobal.com",
 	// Social, Content, Video & Community
 	"domain:xiaohongshu.com", "domain:xhscdn.com", "domain:fengkongcloud.com",
-	"domain:bilibili.com", "domain:bilivideo.com", "domain:hdslb.com", "domain:biliapi.net", "domain:biliapi.com",
+	"domain:bilibili.com", "domain:bilivideo.com", "domain:bilivideo.net", "domain:bilivideo.cn", "domain:hdslb.com", "domain:hdslb.net", "domain:biliapi.net", "domain:biliapi.com",
+	"domain:bilicdn1.com", "domain:bilicdn2.com", "domain:bilicdn3.com", "domain:bilicdn4.com", "domain:bilicdn5.com", "domain:acgvideo.com", "domain:acg.tv", "domain:b23.tv", "domain:biligame.com", "domain:biligame.net",
 	"domain:iqiyi.com", "domain:qiyipic.com", "domain:youku.com", "domain:ykimg.com", "domain:kuaishou.com", "domain:gifshow.com", "domain:yximgs.com",
 	"domain:mgtv.com", "domain:hunantv.com", "domain:ximalaya.com", "domain:xmcdn.com",
 	"domain:zhihu.com", "domain:zhimg.com", "domain:douban.com", "domain:doubanio.com",
@@ -90,7 +94,7 @@ var chinaCIDRs = []string{
 	"81.68.0.0/14", "129.204.0.0/16", "150.109.0.0/16",
 	"49.0.0.0/9", "49.128.0.0/9",
 	"58.0.0.0/8", "59.0.0.0/8", "60.0.0.0/8", "61.0.0.0/8",
-	"101.0.0.0/8", "103.0.0.0/8", "106.0.0.0/8",
+	"101.0.0.0/8", "106.0.0.0/8",
 	"110.0.0.0/8", "111.0.0.0/8", "112.0.0.0/8", "113.0.0.0/8", "114.0.0.0/8",
 	"115.0.0.0/8", "116.0.0.0/8", "117.0.0.0/8", "118.0.0.0/8", "119.0.0.0/8",
 	"120.0.0.0/8", "121.0.0.0/8", "122.0.0.0/8", "123.0.0.0/8", "124.0.0.0/8", "125.0.0.0/8",
@@ -114,4 +118,31 @@ var chinaCIDRs = []string{
 	"211.0.0.0/9", "211.128.0.0/9",
 	"218.0.0.0/8", "219.0.0.0/8", "220.0.0.0/8", "221.0.0.0/8", "222.0.0.0/8",
 	"223.0.0.0/9", "223.128.0.0/9",
+}
+
+// 常见公共 DoH/DoT 服务域名与 IP：仅在需要管控 IPv6/DNS 策略时阻断下游客户端 443/853 加密绕行，迫使自动静默降级至本地 1054
+var dohRejectDomains = []string{
+	"dns.alidns.com",
+	"doh.pub",
+	"dns.pub",
+	"doh.360.cn",
+	"dns.google",
+	"dns.google.com",
+	"cloudflare-dns.com",
+	"mozilla.cloudflare-dns.com",
+	"dns.quad9.net",
+	"dns.nextdns.io",
+}
+
+var dohRejectIPs = []string{
+	"223.5.5.5/32",
+	"223.6.6.6/32",
+	"119.29.29.29/32",
+	"1.12.12.12/32",
+	"120.53.53.53/32",
+	"8.8.8.8/32",
+	"8.8.4.4/32",
+	"1.1.1.1/32",
+	"1.0.0.1/32",
+	"9.9.9.9/32",
 }

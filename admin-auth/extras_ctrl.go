@@ -44,6 +44,8 @@ type ExtrasManager struct {
 	inputFd        uintptr
 	lastCellHealAt time.Time
 	cellHealActive bool
+	cachedBearer   string
+	lastBearerAt   time.Time
 }
 
 var extrasManager = newExtrasManager(extrasConfigPath, connmanSettingsPath, "/sys/class/leds")
@@ -81,7 +83,7 @@ func (em *ExtrasManager) start() {
 	em.applyLEDs(cfg, time.Now())
 
 	go func() {
-		ticker := time.NewTicker(5 * time.Second)
+		ticker := time.NewTicker(1 * time.Second)
 		defer ticker.Stop()
 		startedAt := time.Now()
 		for now := range ticker.C {
@@ -235,8 +237,14 @@ func isInNightWindow(now time.Time, startStr, endStr string) bool {
 }
 
 func setLedSolid(ledRoot, name, val string) {
-	_ = os.WriteFile(filepath.Join(ledRoot, name, "trigger"), []byte("none"), 0644)
-	_ = os.WriteFile(filepath.Join(ledRoot, name, "brightness"), []byte(val), 0644)
+	trigPath := filepath.Join(ledRoot, name, "trigger")
+	if tb, err := os.ReadFile(trigPath); err != nil || !strings.Contains(string(tb), "[none]") {
+		_ = os.WriteFile(trigPath, []byte("none"), 0644)
+	}
+	brPath := filepath.Join(ledRoot, name, "brightness")
+	if bb, err := os.ReadFile(brPath); err != nil || strings.TrimSpace(string(bb)) != val {
+		_ = os.WriteFile(brPath, []byte(val), 0644)
+	}
 }
 
 func hasIfaceIPv4(ifaceName string) bool {
@@ -349,6 +357,22 @@ func setWifiYellowSolid(ledRoot string, enabled bool) {
 	}
 }
 
+func (em *ExtrasManager) getCachedBearer(now time.Time) string {
+	em.mu.Lock()
+	cached := em.cachedBearer
+	expired := cached == "" || em.lastBearerAt.IsZero() || now.Sub(em.lastBearerAt) >= 10*time.Second
+	em.mu.Unlock()
+	if !expired {
+		return cached
+	}
+	bearer := queryOfonoBearer()
+	em.mu.Lock()
+	em.cachedBearer = bearer
+	em.lastBearerAt = now
+	em.mu.Unlock()
+	return bearer
+}
+
 // applyLEDs 由 Go 全量独立接管 13 路 LED，完全替代原厂 /sbin/test
 func (em *ExtrasManager) applyLEDs(cfg ExtrasConfig, now time.Time) {
 	entries, err := os.ReadDir(em.ledRoot)
@@ -370,7 +394,7 @@ func (em *ExtrasManager) applyLEDs(cfg ExtrasConfig, now time.Time) {
 		setLedSolid(em.ledRoot, "nr_red", "1")
 		setLedSolid(em.ledRoot, "lte_red", "1")
 	} else {
-		bearer := queryOfonoBearer()
+		bearer := em.getCachedBearer(now)
 		setLedSolid(em.ledRoot, "nr_red", "0")
 		setLedSolid(em.ledRoot, "lte_red", "0")
 		if bearer == "lte" {
@@ -405,7 +429,7 @@ func (em *ExtrasManager) applyLEDs(cfg ExtrasConfig, now time.Time) {
 	}
 }
 
-// listenInputKey 使用 EVIOCGRAB 独占抓取 /dev/input/event0：短按 1 下休眠、短按 3 下切代理、长按 >=3s 关机
+// listenInputKey 使用 EVIOCGRAB 独占抓取 /dev/input/event0：短按 3 下切代理、长按 >=3s 关机（已彻底删除单按休眠）
 func (em *ExtrasManager) listenInputKey() {
 	for {
 		f, err := os.Open("/dev/input/event0")
@@ -424,7 +448,6 @@ func (em *ExtrasManager) listenInputKey() {
 		var pressAt time.Time
 		var lastTrigger time.Time
 		var clicks []time.Time
-		var sleepTimer *time.Timer
 		var clickMu sync.Mutex
 
 		for {
@@ -451,10 +474,6 @@ func (em *ExtrasManager) listenInputKey() {
 				// 长按 >= 3 秒：安全关机
 				if dur >= 3*time.Second {
 					clickMu.Lock()
-					if sleepTimer != nil {
-						sleepTimer.Stop()
-						sleepTimer = nil
-					}
 					clicks = nil
 					clickMu.Unlock()
 					log.Printf("[InputKey] long press >=3s detected, powering off")
@@ -472,10 +491,6 @@ func (em *ExtrasManager) listenInputKey() {
 
 				if action == "triple_proxy" {
 					clickMu.Lock()
-					if sleepTimer != nil {
-						sleepTimer.Stop()
-						sleepTimer = nil
-					}
 					kept := clicks[:0]
 					for _, t := range clicks {
 						if now.Sub(t) <= 2500*time.Millisecond {
@@ -492,19 +507,6 @@ func (em *ExtrasManager) listenInputKey() {
 						log.Printf("[InputKey] triple_proxy triggered!")
 						em.execButtonAction("toggle_proxy")
 					} else {
-						// 若 650ms 内无后续按键且仅按 1 下，则触发单按休眠
-						sleepTimer = time.AfterFunc(650*time.Millisecond, func() {
-							clickMu.Lock()
-							defer clickMu.Unlock()
-							if len(clicks) == 1 {
-								clicks = nil
-								log.Printf("[InputKey] single short press -> suspend (mem)")
-								_ = os.WriteFile("/sys/power/state", []byte("mem"), 0644)
-							} else if len(clicks) == 2 {
-								// 两下未满三下，超时后清空等待下一轮
-								clicks = nil
-							}
-						})
 						clickMu.Unlock()
 					}
 				} else if action != "none" && now.Sub(lastTrigger) > 2*time.Second {

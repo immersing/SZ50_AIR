@@ -116,13 +116,16 @@ func TestATEngineValidationAndXrayIPv4Only(t *testing.T){
  if wSt.Code!=200 || !strings.Contains(wSt.Body.String(),`"Code":400`){
   t.Fatalf("expected Code 400 for invalid ARFCN, got %d %s",wSt.Code,wSt.Body.String())
  }
- // 验证 sing-box redirect-in 与 dns-in 在默认 reject 模式下显式绑定 0.0.0.0 避免 IPv6 公网暴露
+ // 验证 sing-box redirect-in 显式绑定 0.0.0.0 避免暴露，dns-in 绑定 "::" 实现双栈本地代答
  cfg:=buildSingBoxConfig(&ParsedOutbound{Config:map[string]interface{}{"tag":"proxy","type":"direct"}},"bypass_cn",nil,false)
  inbounds,ok:=cfg["inbounds"].([]map[string]interface{})
  if !ok || len(inbounds)<2{t.Fatalf("unexpected inbounds")}
  for _,inb:=range inbounds{
-  if inb["tag"]=="redirect-in" || inb["tag"]=="dns-in"{
-   if inb["listen"]!="0.0.0.0"{t.Fatalf("%v listen expected 0.0.0.0, got %v",inb["tag"],inb["listen"])}
+  if inb["tag"]=="redirect-in"{
+   if inb["listen"]!="0.0.0.0"{t.Fatalf("redirect-in listen expected 0.0.0.0, got %v",inb["listen"])}
+  }
+  if inb["tag"]=="dns-in"{
+   if inb["listen"]!="::"{t.Fatalf("dns-in listen expected ::, got %v",inb["listen"])}
   }
  }
 }
@@ -248,5 +251,175 @@ func TestProxyAuditFixes(t *testing.T){
  startSec:=shText[startIdx:stopIdx]
  if strings.Contains(startSec,"-F AIR_PROXY_BYPASS"){
   t.Fatalf("start section must not flush AIR_PROXY_BYPASS")
+ }
+}
+
+func TestDNSAntiStallAndDoHRejectRules(t *testing.T) {
+ stub := &ParsedOutbound{Server: "1.2.3.4", Config: map[string]interface{}{"tag": "proxy", "type": "direct"}, XrayConfig: map[string]interface{}{"tag": "proxy", "protocol": "freedom"}}
+
+ // 1. 验证国内补充域名清单（包含 goofish.com 与 bilicdn1.com，且不包含海外版 biliintl.com）
+ suffixes := buildChinaDomainSuffixes()
+ suffixSet := map[string]bool{}
+ for _, s := range suffixes {
+  suffixSet[s] = true
+ }
+ for _, must := range []string{"goofish.com", "bilicdn1.com", "acgvideo.com", "taobaocdn.com"} {
+  if !suffixSet[must] {
+   t.Fatalf("expected %q in china domain suffixes", must)
+  }
+ }
+ if suffixSet["biliintl.com"] {
+  t.Fatalf("must not include overseas biliintl.com in china domain suffixes")
+ }
+
+ // 2. 验证 sing-box 本机本省运营商 dns-cn (udp 127.0.0.1:53) 与 cache_capacity=2048 以及 ipv6Mode=reject 下的 DoH/DoT 拦截
+ cfgReject := buildSingBoxConfigWithOptions(stub, nil, singBoxBuildOptions{RoutingMode: "bypass_cn", DnsTunnel: true, IPv6Mode: "reject"})
+ dnsCfg := cfgReject["dns"].(map[string]interface{})
+ if dnsCfg["cache_capacity"] != 2048 {
+  t.Fatalf("expected cache_capacity=2048, got %v", dnsCfg["cache_capacity"])
+ }
+ srvs := dnsCfg["servers"].([]map[string]interface{})
+ if srvs[0]["type"] != "udp" || srvs[0]["server"] != "127.0.0.1" || srvs[0]["server_port"] != localDNSPort || srvs[2]["type"] != "tcp" {
+  t.Fatalf("expected dns-cn udp 127.0.0.1:%d and dns-node tcp, got %+v", localDNSPort, srvs)
+ }
+ hasDoHDomain, hasDoHIP, hasDoT := false, false, false
+ for _, r := range cfgReject["route"].(map[string]interface{})["rules"].([]map[string]interface{}) {
+  inbs, _ := r["inbound"].([]string)
+  if len(inbs) == 1 && inbs[0] == "redirect-in" && r["action"] == "reject" {
+   if r["port"] == 853 {
+    hasDoT = true
+   }
+   if doms, ok := r["domain"].([]string); ok {
+    for _, d := range doms {
+     if d == "dns.alidns.com" {
+      hasDoHDomain = true
+     }
+    }
+   }
+   if cidrs, ok := r["ip_cidr"].([]string); ok {
+    for _, c := range cidrs {
+     if c == "223.5.5.5/32" {
+      hasDoHIP = true
+     }
+    }
+   }
+  }
+ }
+ if !hasDoT || !hasDoHDomain || !hasDoHIP {
+  t.Fatalf("expected DoT/DoH reject rules in reject mode, got dot=%v domain=%v ip=%v", hasDoT, hasDoHDomain, hasDoHIP)
+ }
+
+ // 3. 验证 ipv6Mode=direct 且 DnsTunnel=false 时不下发 DoH/DoT 拦截规则
+ cfgDirect := buildSingBoxConfigWithOptions(stub, nil, singBoxBuildOptions{RoutingMode: "bypass_cn", DnsTunnel: false, IPv6Mode: "direct"})
+ for _, r := range cfgDirect["route"].(map[string]interface{})["rules"].([]map[string]interface{}) {
+  if doms, ok := r["domain"].([]string); ok {
+   for _, d := range doms {
+    if d == "dns.alidns.com" {
+     t.Fatalf("must not emit DoH reject rule when ipv6Mode=direct and DnsTunnel=false")
+    }
+   }
+  }
+ }
+
+ // 4. 验证 Xray 配置 DoH/DoT block 规则排在 223.5.5.5/32 放行规则之前
+ xCfg := buildXrayConfigWithOptions(stub, nil, xrayBuildOptions{RoutingMode: "bypass_cn", DnsTunnel: true, IPv6Mode: "reject"})
+ xRules := xCfg["routing"].(map[string]interface{})["rules"].([]map[string]interface{})
+ dohIPIdx, cnAllowIdx := -1, -1
+ for i, r := range xRules {
+  if ips, ok := r["ip"].([]string); ok {
+   if r["outboundTag"] == "block" && len(ips) > 1 && ips[0] == "223.5.5.5/32" {
+    dohIPIdx = i
+   }
+   if r["outboundTag"] == "direct" && len(ips) == 1 && ips[0] == proxyDNSCNUpstream+"/32" {
+    cnAllowIdx = i
+   }
+  }
+ }
+ if dohIPIdx < 0 || cnAllowIdx < 0 || dohIPIdx > cnAllowIdx {
+  t.Fatalf("expected xray DoH IP block before cn direct allow rule, got dohIPIdx=%d cnAllowIdx=%d", dohIPIdx, cnAllowIdx)
+ }
+
+ // 5. 验证 chinaCIDRs 不再包含误伤亚太海外站点的 103.0.0.0/8
+ for _, cidr := range chinaCIDRs {
+  if cidr == "103.0.0.0/8" {
+   t.Fatalf("chinaCIDRs must not contain overly broad 103.0.0.0/8")
+  }
+ }
+
+ // 6. 验证 Xray 国内 DNS 上游走本机 127.0.0.1:1053 且 direct(freedom) 强制 UseIPv4 防 destOverride 回退系统 IPv6
+ dnsX := xCfg["dns"].(map[string]interface{})
+ dnsSrvs := dnsX["servers"].([]map[string]interface{})
+ if dnsSrvs[0]["address"] != "127.0.0.1" || dnsSrvs[0]["port"] != localDNSPort {
+  t.Fatalf("expected xray cn dns address 127.0.0.1:%d, got %+v", localDNSPort, dnsSrvs[0])
+ }
+ foundDirectUseIPv4 := false
+ for _, ob := range xCfg["outbounds"].([]map[string]interface{}) {
+  if ob["tag"] == "direct" {
+   if st, ok := ob["settings"].(map[string]interface{}); ok && st["domainStrategy"] == "UseIPv4" {
+    foundDirectUseIPv4 = true
+   }
+  }
+ }
+ if !foundDirectUseIPv4 {
+  t.Fatalf("expected xray direct freedom outbound to enforce domainStrategy=UseIPv4")
+ }
+
+ // 7. 验证睡眠模式已彻底删除
+ extBytes, err := os.ReadFile("extras_ctrl.go")
+ if err != nil {
+  t.Fatalf("read extras_ctrl.go failed: %v", err)
+ }
+ extTxt := string(extBytes)
+ if strings.Contains(extTxt, "/sys/power/state") || strings.Contains(extTxt, "suspend (mem)") {
+  t.Fatalf("extras_ctrl.go must not trigger /sys/power/state sleep/suspend")
+ }
+
+ // 7. 验证 proxy_iptables.sh 包含 AIR_PROXY6_BYPASS 且 start 不清空、stop 清理
+ shRaw, err := os.ReadFile("proxy_iptables.sh")
+ if err != nil {
+  t.Fatalf("read proxy_iptables.sh failed: %v", err)
+ }
+ shTxt := string(shRaw)
+ startPos := strings.Index(shTxt, "  start)")
+ stopPos := strings.Index(shTxt, "  stop)")
+ if startPos < 0 || stopPos <= startPos {
+  t.Fatalf("missing start/stop block in proxy_iptables.sh")
+ }
+ startBlock := shTxt[startPos:stopPos]
+ stopBlock := shTxt[stopPos:]
+ if !strings.Contains(startBlock, "-j AIR_PROXY6_BYPASS") {
+  t.Fatalf("start block must jump to AIR_PROXY6_BYPASS")
+ }
+ if strings.Contains(startBlock, "-F AIR_PROXY6_BYPASS") {
+  t.Fatalf("start block must preserve existing AIR_PROXY6_BYPASS rules without flushing")
+ }
+ if !strings.Contains(stopBlock, "-F AIR_PROXY6_BYPASS") {
+  t.Fatalf("stop block must flush AIR_PROXY6_BYPASS")
+ }
+}
+
+func TestSetLedSolidHealsTamperedBrightness(t *testing.T) {
+ ledDir := filepath.Join(t.TempDir(), "wifi_red")
+ if err := os.MkdirAll(ledDir, 0755); err != nil {
+  t.Fatal(err)
+ }
+ if err := os.WriteFile(filepath.Join(ledDir, "trigger"), []byte("[none] timer\n"), 0644); err != nil {
+  t.Fatal(err)
+ }
+ // 模拟 connmand 将 wifi_red 覆写为 255 或 0
+ if err := os.WriteFile(filepath.Join(ledDir, "brightness"), []byte("255\n"), 0644); err != nil {
+  t.Fatal(err)
+ }
+ setLedSolid(filepath.Dir(ledDir), "wifi_red", "1")
+ got, _ := os.ReadFile(filepath.Join(ledDir, "brightness"))
+ if strings.TrimSpace(string(got)) != "1" {
+  t.Fatalf("expected wifi_red brightness healed back to 1, got %q", string(got))
+ }
+ // 再模拟 connmand 写 0
+ _ = os.WriteFile(filepath.Join(ledDir, "brightness"), []byte("0\n"), 0644)
+ setLedSolid(filepath.Dir(ledDir), "wifi_red", "1")
+ got2, _ := os.ReadFile(filepath.Join(ledDir, "brightness"))
+ if strings.TrimSpace(string(got2)) != "1" {
+  t.Fatalf("expected wifi_red brightness healed from 0 to 1, got %q", string(got2))
  }
 }

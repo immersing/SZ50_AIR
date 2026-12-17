@@ -105,8 +105,8 @@ func TestParseVLESS(t *testing.T) {
 	if !ok || len(srvList) != 4 {
 		t.Fatalf("expected 4 dns servers (dns-cn, dns-cn-backup, dns-node, dns-remote), got %v", dnsCfg["servers"])
 	}
-	if srvList[0]["server"] != proxyDNSCNUpstream || srvList[0]["type"] != "udp" {
-		t.Errorf("expected first dns server udp %s, got %v", proxyDNSCNUpstream, srvList[0])
+	if srvList[0]["server"] != "127.0.0.1" || srvList[0]["type"] != "udp" {
+		t.Errorf("expected first dns server udp 127.0.0.1, got %v", srvList[0])
 	}
 	if srvList[2]["tag"] != "dns-node" || srvList[2]["type"] != "tcp" {
 		t.Errorf("expected third dns server tcp dns-node, got %v", srvList[2])
@@ -119,8 +119,8 @@ func TestParseVLESS(t *testing.T) {
 	cfgNoTunnel := buildSingBoxConfig(out, "bypass_cn", nil, false)
 	dnsNoTunnel := cfgNoTunnel["dns"].(map[string]interface{})
 	srvNoTunnel, ok := dnsNoTunnel["servers"].([]map[string]interface{})
-	if !ok || len(srvNoTunnel) != 3 || srvNoTunnel[0]["server"] != proxyDNSCNUpstream {
-		t.Errorf("expected 3 cn/node dns servers when dns tunnel off, got %v", dnsNoTunnel["servers"])
+	if !ok || len(srvNoTunnel) != 3 || srvNoTunnel[0]["server"] != "127.0.0.1" {
+		t.Errorf("expected 3 cn/node dns servers with local 127.0.0.1 when dns tunnel off, got %v", dnsNoTunnel["servers"])
 	}
 	if dnsNoTunnel["final"] != "dns-cn" {
 		t.Errorf("expected dns final=dns-cn when tunnel off, got %v", dnsNoTunnel["final"])
@@ -1205,16 +1205,18 @@ proxies:
     skip-cert-verify: true
   - {name: "日本 Hy2", type: hysteria2, server: jp1.example.com, port: 443, ports: 20000-25000, password: hy2pw, obfs: salamander, obfs-password: obfsp, sni: jp.cdn.net, skip-cert-verify: true}
   - {name: "新加坡 Reality", type: vless, server: sg1.example.com, port: 443, uuid: 2298af9d-cfed-4135-b26d-cfa06b95ffdd, flow: xtls-rprx-vision, network: tcp, tls: true, reality-opts: {public-key: pubk123, short-id: abcd}, servername: cloudflare.com, client-fingerprint: chrome}
+  - {name: "内联 WS", type: vless, server: ws1.example.com, port: 443, uuid: 2298af9d-cfed-4135-b26d-cfa06b95ffdd, network: ws, tls: true, servername: ws.cdn.com, ws-opts: {path: /ws, headers: {Host: cdn.example.com}}}
+  - {name: "内联 gRPC", type: vless, server: grpc1.example.com, port: 443, uuid: 2298af9d-cfed-4135-b26d-cfa06b95ffdd, network: grpc, tls: true, servername: grpc.cdn.com, grpc-opts: {grpc-service-name: grpcSvc}}
 `
 	nodes, err := parseSubscriptionText(yamlText)
 	if err != nil {
 		t.Fatalf("parse Clash YAML failed: %v", err)
 	}
-	if len(nodes) != 3 {
-		t.Fatalf("expected 3 nodes from Clash YAML, got %d", len(nodes))
+	if len(nodes) != 5 {
+		t.Fatalf("expected 5 nodes from Clash YAML, got %d", len(nodes))
 	}
-	if nodes[0].Protocol != "anytls" || nodes[1].Protocol != "hysteria2" || nodes[2].Protocol != "vless" {
-		t.Errorf("unexpected protocols: %s, %s, %s", nodes[0].Protocol, nodes[1].Protocol, nodes[2].Protocol)
+	if nodes[0].Protocol != "anytls" || nodes[1].Protocol != "hysteria2" || nodes[2].Protocol != "vless" || nodes[3].Protocol != "vless" || nodes[4].Protocol != "vless" {
+		t.Errorf("unexpected protocols: %s, %s, %s, %s, %s", nodes[0].Protocol, nodes[1].Protocol, nodes[2].Protocol, nodes[3].Protocol, nodes[4].Protocol)
 	}
 	hyOut, err := parseProxyLink(nodes[1].Link)
 	if err != nil {
@@ -1223,6 +1225,53 @@ proxies:
 	ports, _ := hyOut.Config["server_ports"].([]string)
 	if len(ports) != 1 || ports[0] != "20000:25000" {
 		t.Errorf("expected mport preserved across Clash YAML conversion, got %+v", hyOut.Config["server_ports"])
+	}
+
+	// 验证单行 Clash YAML 中的 Reality 参数（public-key/short-id/servername/client-fingerprint/flow）完整保留到 sing-box 与 Xray 出站
+	vlessOut, err := parseProxyLink(nodes[2].Link)
+	if err != nil {
+		t.Fatalf("re-parse converted inline vless reality link failed: %v", err)
+	}
+	if vlessOut.Config["flow"] != "xtls-rprx-vision" {
+		t.Errorf("expected flow=xtls-rprx-vision, got %v", vlessOut.Config["flow"])
+	}
+	tlsCfg, _ := vlessOut.Config["tls"].(map[string]interface{})
+	if tlsCfg == nil || tlsCfg["server_name"] != "cloudflare.com" {
+		t.Fatalf("expected sing-box tls.server_name=cloudflare.com, got %+v", tlsCfg)
+	}
+	utlsCfg, _ := tlsCfg["utls"].(map[string]interface{})
+	if utlsCfg == nil || utlsCfg["fingerprint"] != "chrome" {
+		t.Errorf("expected sing-box tls.utls.fingerprint=chrome, got %+v", utlsCfg)
+	}
+	sbReality, _ := tlsCfg["reality"].(map[string]interface{})
+	if sbReality == nil || sbReality["enabled"] != true || sbReality["public_key"] != "pubk123" || sbReality["short_id"] != "abcd" {
+		t.Errorf("expected sing-box reality pubk123/abcd preserved, got %+v", sbReality)
+	}
+	xStream, _ := vlessOut.XrayConfig["streamSettings"].(map[string]interface{})
+	if xStream == nil || xStream["security"] != "reality" {
+		t.Fatalf("expected xray streamSettings.security=reality, got %+v", xStream)
+	}
+	xReality, _ := xStream["realitySettings"].(map[string]interface{})
+	if xReality == nil || xReality["publicKey"] != "pubk123" || xReality["shortId"] != "abcd" || xReality["serverName"] != "cloudflare.com" {
+		t.Errorf("expected xray realitySettings pubk123/abcd/cloudflare.com preserved, got %+v", xReality)
+	}
+
+	// 验证单行内联 ws-opts 与 grpc-opts
+	wsOut, err := parseProxyLink(nodes[3].Link)
+	if err != nil {
+		t.Fatalf("re-parse inline ws node failed: %v", err)
+	}
+	wsTr, _ := wsOut.Config["transport"].(map[string]interface{})
+	if wsTr == nil || wsTr["type"] != "ws" || wsTr["path"] != "/ws" {
+		t.Errorf("expected ws transport path=/ws, got %+v", wsTr)
+	}
+	grpcOut, err := parseProxyLink(nodes[4].Link)
+	if err != nil {
+		t.Fatalf("re-parse inline grpc node failed: %v", err)
+	}
+	grpcTr, _ := grpcOut.Config["transport"].(map[string]interface{})
+	if grpcTr == nil || grpcTr["type"] != "grpc" || grpcTr["service_name"] != "grpcSvc" {
+		t.Errorf("expected grpc transport service_name=grpcSvc, got %+v", grpcTr)
 	}
 }
 

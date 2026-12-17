@@ -296,3 +296,65 @@ RETURN     tcp  --  0.0.0.0/0            192.168.0.25         tcp spt:12345`
 	}
 }
 
+func TestHTBBurstAndIfbQueueRebuild(t *testing.T) {
+	if got := htbBurstForRate(rateUnlim); got != "256k" {
+		t.Fatalf("unlim burst = %q, want 256k", got)
+	}
+	if got := htbBurstForRate(rateBlock); got != "2k" {
+		t.Fatalf("block burst = %q, want 2k", got)
+	}
+	if got := htbBurstForRate("50000kbit"); got != "32k" {
+		t.Fatalf("limited burst = %q, want 32k", got)
+	}
+
+	var cmds []string
+	s := newTrafficService(t.TempDir() + "/traffic.json")
+	s.run = func(name string, args ...string) (string, error) {
+		cmds = append(cmds, name+" "+strings.Join(args, " "))
+		return "", nil
+	}
+	err := s.rebuild([]*clientTraffic{
+		{MAC: "aa:bb:cc:dd:ee:01", IP: "192.168.0.200", iface: "sipa_usb0"},
+	})
+	if err != nil {
+		t.Fatalf("rebuild failed: %v", err)
+	}
+	joined := strings.Join(cmds, "\n")
+	if !strings.Contains(joined, "link set dev ifb0 txqueuelen 1000") {
+		t.Fatalf("expected ifb0 txqueuelen 1000 in cmds:\n%s", joined)
+	}
+	if !strings.Contains(joined, "burst 256k cburst 256k") {
+		t.Fatalf("expected burst 256k cburst 256k on unlimited htb classes:\n%s", joined)
+	}
+}
+
+func TestSyncProxyBypassIPv6(t *testing.T) {
+	var cmds []string
+	s := newTrafficService(t.TempDir() + "/traffic.json")
+	s.run = func(name string, args ...string) (string, error) {
+		cmds = append(cmds, name+" "+strings.Join(args, " "))
+		if name == ip6tablesBin && len(args) >= 4 && args[2] == "-L" && args[3] == "AIR_PROXY6_BYPASS" {
+			return "Chain AIR_PROXY6_BYPASS (1 references)\ntarget prot source destination\n", nil
+		}
+		if name == iptablesBin && len(args) >= 4 && args[2] == "-L" {
+			return "Chain " + args[3] + " (1 references)\ntarget prot opt source destination\n", nil
+		}
+		return "", nil
+	}
+	s.syncProxyBypass([]*clientTraffic{
+		{
+			MAC:           "aa:bb:cc:dd:ee:02",
+			IP:            "192.168.0.150",
+			ipv6Addrs:     []string{"240e:864:8:1f40::150"},
+			ProxyDisabled: true,
+		},
+	}, true)
+	joined := strings.Join(cmds, "\n")
+	if !strings.Contains(joined, ip6tablesBin+" -t nat -I AIR_PROXY6_BYPASS 1 -s 240e:864:8:1f40::150 -j ACCEPT") {
+		t.Fatalf("expected IPv6 nat bypass ACCEPT rule, got:\n%s", joined)
+	}
+	if !strings.Contains(joined, ip6tablesBin+" -t filter -I AIR_PROXY6_BYPASS 1 -s 240e:864:8:1f40::150 -j RETURN") {
+		t.Fatalf("expected IPv6 filter bypass RETURN rule, got:\n%s", joined)
+	}
+}
+

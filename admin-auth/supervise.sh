@@ -106,6 +106,21 @@ apply_conntrack_tuning() {
         echo 3 > /proc/sys/net/ipv4/tcp_keepalive_probes 2>/dev/null || true
         echo 6 > /proc/sys/net/ipv4/tcp_retries2 2>/dev/null || true
     fi
+    ic6="/proc/sys/net/ipv6/icmp/ratelimit"
+    if [ -w "$ic6" ] && [ "$(cat "$ic6" 2>/dev/null)" != "0" ]; then
+        echo 0 > "$ic6" 2>/dev/null || true
+    fi
+    smax="/proc/sys/net/core/somaxconn"
+    if [ -w "$smax" ] && [ "$(cat "$smax" 2>/dev/null)" != "1024" ]; then
+        echo 1024 > "$smax" 2>/dev/null || true
+    fi
+    mtup="/proc/sys/net/ipv4/tcp_mtu_probing"
+    if [ -w "$mtup" ] && [ "$(cat "$mtup" 2>/dev/null)" != "1" ]; then
+        echo 1 > "$mtup" 2>/dev/null || true
+    fi
+    if [ -w /sys/power/wake_lock ] && ! grep -qw "sz50_always_on" /sys/power/wake_lock 2>/dev/null; then
+        echo "sz50_always_on" > /sys/power/wake_lock 2>/dev/null || true
+    fi
 }
 
 trim_tmpfs_logs() {
@@ -121,6 +136,35 @@ trim_tmpfs_logs() {
     done
 }
 
+sync_local_dns_redirect() {
+    # 网关内置高并发本省 DNS (1053=0x041D) 在线时，在 IPv4/IPv6 PREROUTING 接管下游 :53 查询，
+    # 彻底替代原厂单线程丢包 connmand :53（开启代理时排在 AIR_PROXY / ip6tables PREROUTING 1054 之后；掉线自动 Fail-Open 摘除）
+    if awk '$2 ~ /:(041D|041d)$/ {found=1} END{exit(found?0:1)}' /proc/net/udp /proc/net/udp6 2>/dev/null; then
+        for FW in iptables ip6tables; do
+            $FW -w 5 -t nat -N AIR_LOCAL_DNS 2>/dev/null || true
+            $FW -w 5 -t nat -C AIR_LOCAL_DNS -p udp --dport 53 -j REDIRECT --to-ports 1053 2>/dev/null || {
+                $FW -w 5 -t nat -F AIR_LOCAL_DNS 2>/dev/null || true
+                $FW -w 5 -t nat -A AIR_LOCAL_DNS -p udp --dport 53 -j REDIRECT --to-ports 1053 2>/dev/null || true
+                $FW -w 5 -t nat -A AIR_LOCAL_DNS -p tcp --dport 53 -j REDIRECT --to-ports 1053 2>/dev/null || true
+            }
+        done
+        iptables -w 5 -t nat -C PREROUTING -i tether -m addrtype --dst-type LOCAL -p udp --dport 53 -j AIR_LOCAL_DNS 2>/dev/null ||
+            iptables -w 5 -t nat -A PREROUTING -i tether -m addrtype --dst-type LOCAL -p udp --dport 53 -j AIR_LOCAL_DNS 2>/dev/null || true
+        iptables -w 5 -t nat -C PREROUTING -i tether -m addrtype --dst-type LOCAL -p tcp --dport 53 -j AIR_LOCAL_DNS 2>/dev/null ||
+            iptables -w 5 -t nat -A PREROUTING -i tether -m addrtype --dst-type LOCAL -p tcp --dport 53 -j AIR_LOCAL_DNS 2>/dev/null || true
+        # 关代理时下游终端若向公网/链路本地 IPv6 DNS 发起查询，也统一重定向至本机双栈 :1053
+        ip6tables -w 5 -t nat -C PREROUTING -i tether -p udp --dport 53 -j AIR_LOCAL_DNS 2>/dev/null ||
+            ip6tables -w 5 -t nat -A PREROUTING -i tether -p udp --dport 53 -j AIR_LOCAL_DNS 2>/dev/null || true
+        ip6tables -w 5 -t nat -C PREROUTING -i tether -p tcp --dport 53 -j AIR_LOCAL_DNS 2>/dev/null ||
+            ip6tables -w 5 -t nat -A PREROUTING -i tether -p tcp --dport 53 -j AIR_LOCAL_DNS 2>/dev/null || true
+    else
+        iptables -w 5 -t nat -D PREROUTING -i tether -m addrtype --dst-type LOCAL -p udp --dport 53 -j AIR_LOCAL_DNS 2>/dev/null || true
+        iptables -w 5 -t nat -D PREROUTING -i tether -m addrtype --dst-type LOCAL -p tcp --dport 53 -j AIR_LOCAL_DNS 2>/dev/null || true
+        ip6tables -w 5 -t nat -D PREROUTING -i tether -p udp --dport 53 -j AIR_LOCAL_DNS 2>/dev/null || true
+        ip6tables -w 5 -t nat -D PREROUTING -i tether -p tcp --dport 53 -j AIR_LOCAL_DNS 2>/dev/null || true
+    fi
+}
+
 while true; do
     check_wifi_driver
     apply_conntrack_tuning
@@ -128,12 +172,15 @@ while true; do
     check_proxy_memory
     check_gateway_health
     check_proxy_fail_open
+    sync_local_dns_redirect
 
     if ! pidof admin-gateway >/dev/null 2>&1; then
         chmod +x /home/root/admin-auth/admin-gateway 2>/dev/null
         /home/root/admin-auth/admin-gateway &
         CHILD=$!
         echo "$CHILD" >/var/run/admin-auth.pid
+        sleep 2
+        sync_local_dns_redirect
     fi
 
     # 由自研 NetlinkBridge 内核事件驱动网桥自愈，轮询降低 90% 唤醒频率，严守低功耗

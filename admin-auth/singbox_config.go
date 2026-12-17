@@ -182,12 +182,13 @@ func buildSingBoxConfigWithOptions(outbound *ParsedOutbound, chainOutbound *Pars
 	})
 
 	// 4. 构建 sing-box v1.13+ 原生 DNS 模块
-	// 使用 TCP 53 (223.5.5.5) 直连解析机场节点域名，防 UDP 53 劫持的同时避免蜂窝网下 DoH 443 TLS 握手超时风险
+	// 国内 DNS 对接网关内置高并发本省运营商 DNS 竞速缓存引擎 (127.0.0.1:1053)，消除原厂 connmand :53 高并发 40-50% 丢包与阿里跨网烂 IP；节点域名走 dns-node tcp://223.5.5.5 防劫持
 	dnsServers := []map[string]interface{}{
 		{
-			"type":   "udp",
-			"tag":    "dns-cn",
-			"server": proxyDNSCNUpstream,
+			"type":        "udp",
+			"tag":         "dns-cn",
+			"server":      "127.0.0.1",
+			"server_port": localDNSPort,
 		},
 		{
 			"type":   "udp",
@@ -241,7 +242,7 @@ func buildSingBoxConfigWithOptions(outbound *ParsedOutbound, chainOutbound *Pars
 		"final":             dnsFinal,
 		"strategy":          "ipv4_only",
 		"independent_cache": true,
-		"cache_capacity":    512,
+		"cache_capacity":    2048,
 	}
 
 	// 5. 构建 Inbounds（v1.13 移除所有 inbound sniff/domain_strategy）
@@ -261,7 +262,7 @@ func buildSingBoxConfigWithOptions(outbound *ParsedOutbound, chainOutbound *Pars
 		{
 			"type":        "direct",
 			"tag":         "dns-in",
-			"listen":      "0.0.0.0",
+			"listen":      "::",
 			"listen_port": proxyDNSPort,
 		},
 		{
@@ -278,14 +279,37 @@ func buildSingBoxConfigWithOptions(outbound *ParsedOutbound, chainOutbound *Pars
 		// 防回环铁闸：严禁透明重定向入口将裸回环连接或自身端口转发至 direct 造成无限自连风暴
 		{"inbound": []string{"redirect-in"}, "ip_cidr": []string{"127.0.0.0/8", "::1/128"}, "action": "reject"},
 		{"inbound": []string{"redirect-in"}, "port": proxyTCPPort, "ip_is_private": true, "action": "reject"},
-		{"action": "sniff", "timeout": "300ms"},
+		{"action": "sniff", "timeout": "100ms"},
 		{"protocol": "dns", "action": "hijack-dns"},
-		{"ip_is_private": true, "outbound": "direct"},
-		{
+	}
+	if ipv6Mode != "direct" || opts.DnsTunnel {
+		routeRules = append(routeRules,
+			map[string]interface{}{
+				"inbound": []string{"redirect-in"},
+				"port":    853,
+				"action":  "reject",
+			},
+			map[string]interface{}{
+				"inbound": []string{"redirect-in"},
+				"domain":  dohRejectDomains,
+				"port":    []int{443, 853},
+				"action":  "reject",
+			},
+			map[string]interface{}{
+				"inbound": []string{"redirect-in"},
+				"ip_cidr": dohRejectIPs,
+				"port":    []int{443, 853},
+				"action":  "reject",
+			},
+		)
+	}
+	routeRules = append(routeRules,
+		map[string]interface{}{"ip_is_private": true, "outbound": "direct"},
+		map[string]interface{}{
 			"ip_cidr":  []string{proxyDNSCNUpstream + "/32", proxyDNSCNUpstream2 + "/32"},
 			"outbound": "direct",
 		},
-	}
+	)
 	if len(nodeDomains) > 0 {
 		routeRules = append(routeRules, map[string]interface{}{
 			"domain":   nodeDomains,
@@ -769,13 +793,7 @@ func cleanYAMLValue(v string) string {
 	return strings.TrimSpace(v)
 }
 
-func parseClashKV(line string, dst map[string]string) {
-	idx := strings.Index(line, ":")
-	if idx <= 0 {
-		return
-	}
-	k := strings.ToLower(strings.TrimSpace(line[:idx]))
-	v := cleanYAMLValue(line[idx+1:])
+func assignClashField(dst map[string]string, k, v string) {
 	if v == "" || v == "{" || v == "[" {
 		return
 	}
@@ -799,6 +817,16 @@ func parseClashKV(line string, dst map[string]string) {
 	default:
 		dst[k] = v
 	}
+}
+
+func parseClashKV(line string, dst map[string]string) {
+	idx := strings.Index(line, ":")
+	if idx <= 0 {
+		return
+	}
+	k := strings.ToLower(strings.TrimSpace(line[:idx]))
+	v := cleanYAMLValue(line[idx+1:])
+	assignClashField(dst, k, v)
 }
 
 func parseClashInlineFields(body string, dst map[string]string) {
@@ -846,10 +874,10 @@ func parseClashInlineFields(body string, dst map[string]string) {
 		if strings.HasPrefix(valRaw, "[") && strings.HasSuffix(valRaw, "]") {
 			valRaw = strings.Trim(valRaw, "[]")
 			valRaw = strings.ReplaceAll(strings.ReplaceAll(valRaw, "\"", ""), "'", "")
-			dst[k] = strings.TrimSpace(valRaw)
+			assignClashField(dst, k, strings.TrimSpace(valRaw))
 			continue
 		}
-		dst[k] = cleanYAMLValue(valRaw)
+		assignClashField(dst, k, cleanYAMLValue(valRaw))
 	}
 }
 
